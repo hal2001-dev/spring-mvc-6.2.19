@@ -1,7 +1,7 @@
 # Requirements Traceability
 
 **상태**: active
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-23
 **관련 페이지**: [../roadmap.md](../roadmap.md), [../architecture/code-map.md](../architecture/code-map.md), [../testing/strategy.md](../testing/strategy.md)
 
 ## 요약
@@ -31,3 +31,4 @@
 | FR-20 | 보안에 위배되지 않는 한도에서 메시지·설정·서버 환경 조회 UI | done | `/actions/system-info`, `admin/*`, `web/admin/*` | SystemInfoTest 4, E2E 3 |
 | FR-21 | context.properties 암호화 | done | `common/crypto/*`, `@PropertySource(factory)` | ConfigCryptoTest 4, 실측 (키 없음 기동 실패·키 있음 정상) |
 | FR-22 | URL `contextroot/actions/{서비스ID}/…` 통일, 서비스 ID 로 권한 제어 (권한은 정의만, 화면 단위 서비스, API 는 서비스 아래 /api) | done | `common/service/*`, `web/service/*`, 모든 컨트롤러 `@ServiceId`, `BoardUI.url` | ServiceRuleTest 4, GridApiControllerTest, E2E 35 |
+| FR-23 | Oracle 12c 옵션 (기본 PostgreSQL, 소스만) | needs-review | `config/DbType`, `common/sql/GeneratedKey`, `db/oracle/*.sql`, `resources/mapper/*.xml`, pom 프로필 `oracle` | DbTypeTest 4, MapperXmlTest 5, PostgreSQL E2E 35. Oracle 실서버 미검증 |

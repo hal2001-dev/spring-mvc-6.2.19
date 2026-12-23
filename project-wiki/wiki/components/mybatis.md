@@ -1,7 +1,7 @@
 # 데이터 접근 (MyBatis Mapper)
 
 **상태**: active
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-23
 **관련 페이지**: [paging.md](paging.md), [grid.md](grid.md), [../onboarding/new-screen.md](../onboarding/new-screen.md), ADR-018
 
 ## 요약
@@ -21,7 +21,12 @@ public interface MemberMapper {
     List<Member> findPage(@Param("keyword") String keyword, @Param("offset") int offset, @Param("limit") int limit);
     long count(@Param("keyword") String keyword);
     Optional<Member> findById(@Param("id") long id);
-    long insert(@Param("form") MemberForm form);          // 생성 id
+    default long insert(MemberForm form) {                // 생성 id
+        GeneratedKey key = new GeneratedKey();
+        insertRow(form, key);
+        return key.getId();
+    }
+    int insertRow(@Param("form") MemberForm form, @Param("key") GeneratedKey key);
     int update(@Param("id") long id, @Param("form") MemberForm form);
 }
 ```
@@ -36,7 +41,7 @@ public interface MemberMapper {
         <where>
             <if test="keyword != null and keyword.trim() != ''">
                 <bind name="pattern" value="@com.example.board.common.sql.SqlLike@contains(keyword)"/>
-                AND name ILIKE #{pattern}
+                AND UPPER(name) LIKE UPPER(#{pattern}) ESCAPE '\'
             </if>
         </where>
     </sql>
@@ -45,7 +50,7 @@ public interface MemberMapper {
         SELECT <include refid="columns"/> FROM member
         <include refid="searchWhere"/>
          ORDER BY id DESC
-         LIMIT #{limit} OFFSET #{offset}
+         OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
     </select>
 
     <select id="count" resultType="long">
@@ -56,10 +61,10 @@ public interface MemberMapper {
         SELECT <include refid="columns"/> FROM member WHERE id = #{id}
     </select>
 
-    <!-- 생성 id: PostgreSQL RETURNING 을 select 로 (flushCache 로 1차 캐시 비움) -->
-    <select id="insert" resultType="long" flushCache="true">
-        INSERT INTO member (name, region) VALUES (#{form.name}, #{form.region}) RETURNING id
-    </select>
+    <!-- 생성 id 는 key.id 로. keyColumn 필수 (없으면 Oracle 은 ROWID 를 돌려준다) -->
+    <insert id="insertRow" useGeneratedKeys="true" keyProperty="key.id" keyColumn="id">
+        INSERT INTO member (name, region) VALUES (#{form.name}, #{form.region})
+    </insert>
 
     <update id="update">
         UPDATE member SET name = #{form.name}, region = #{form.region} WHERE id = #{id}
@@ -80,7 +85,25 @@ public interface MemberMapper {
 | 결과는 record 로 (`resultType`) | 컬럼 snake_case → 생성자 인자 camelCase 자동 (`mapUnderscoreToCamelCase` + `argNameBasedConstructorAutoMapping`). **record 의 모든 인자에 해당하는 컬럼을 SELECT** |
 | `SELECT *` 금지, `<sql id="columns">` | 컬럼 추가 시 record 매핑 깨짐 방지. 매핑할 곳 없는 컬럼은 경고 로그 (`AutoMappingUnknownColumnBehavior.WARNING`) |
 | XML 에서 `<` `>` 는 `&lt;` `&gt;`, OGNL 비교는 `gt` `gte` `lt` `lte` | XML 파싱 |
-| 생성 id 는 `INSERT … RETURNING id` + `<select resultType="long" flushCache="true">` | 폼 객체에 id 필드를 만들지 않아도 된다 |
+| 생성 id 는 `useGeneratedKeys` + `GeneratedKey` 파라미터 | 폼 객체에 id 필드를 만들지 않아도 된다 |
+
+### PostgreSQL · Oracle 12c 공용 SQL
+Mapper XML 은 두 DB 가 함께 쓴다. 한쪽 전용 문법을 쓰면 `MapperXmlTest` 가 실패한다 (ADR-022).
+
+| 쓰지 말 것 | 대신 |
+|---|---|
+| `LIMIT n OFFSET m` | `OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY` |
+| `ILIKE` | `UPPER(col) LIKE UPPER(#{pattern}) ESCAPE '\'` |
+| `LIKE` 에 `ESCAPE` 생략 | `ESCAPE '\'` 필수 (Oracle 은 기본 escape 문자가 없다) |
+| `count(*) FILTER (WHERE …)` | `count(CASE WHEN … THEN 1 END)` |
+| `DISTINCT ON` | `ROW_NUMBER() OVER (PARTITION BY …)` |
+| `now()`, `SYSDATE` | `CURRENT_TIMESTAMP` |
+| `RETURNING id` | `useGeneratedKeys` + `keyColumn` |
+| `resultType="map"` | `<resultMap type="map">` (Oracle 은 키가 대문자로 온다) |
+
+- 공용으로 쓸 수 없으면 같은 id 의 문장을 `databaseId="oracle"` / `databaseId="postgresql"` 로 나눈다.
+- Oracle 은 빈 문자열을 NULL 로 저장한다. NOT NULL 컬럼에는 빈 값이 오지 않게 검증한다.
+- Oracle 은 CLOB 컬럼(`post.content`)으로 정렬·GROUP BY·DISTINCT 를 할 수 없다.
 
 ### 그리드 정렬 (`${}` 를 쓰는 유일한 곳)
 ```xml
@@ -116,5 +139,5 @@ record 는 OGNL 에서 `s.column()` 처럼 **메서드 호출**로 쓴다 (`s.co
 - 하나의 트랜잭션 안에서 같은 select 를 두 번 하면 1차 캐시 결과 (SESSION 범위). 다른 트랜잭션의 변경을 보려면 새 트랜잭션
 
 ## 테스트
-- `mapper.MapperXmlTest` (DB 불필요): XML 파싱, 인터페이스 메서드 ↔ SQL id, 동적 SQL 결과(그리드 ORDER BY, 검색 조건, enum), LIKE 이스케이프
+- `mapper.MapperXmlTest` (DB 불필요): XML 파싱, 인터페이스 메서드 ↔ SQL id, 동적 SQL 결과(그리드 ORDER BY, 검색 조건, enum), LIKE 이스케이프, 한쪽 DB 전용 문법 금지
 - 실제 실행·매핑: 실서버 curl + E2E (roadmap: Testcontainers)

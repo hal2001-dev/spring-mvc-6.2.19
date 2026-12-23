@@ -1,7 +1,7 @@
 # Overview
 
 **상태**: active
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-23
 **관련 페이지**: [index.md](index.md), [features/requirements.md](features/requirements.md), [architecture/stack.md](architecture/stack.md)
 
 ## 무엇
@@ -19,9 +19,10 @@ Spring Boot 없이 **Spring MVC 6.2.19 + Java Config + WAR** 로 만든 게시�
 eGovFrame 같은 전통 Spring MVC 구조(Root/Servlet 컨텍스트, WAR 배포, 명시적 빈 구성)를 최신 버전으로 옮겼을 때의 기준 틀.
 Boot 가 숨기는 설정(메시지 컨버터, 리졸버 순서, 정적 리소스, 검증기)을 코드로 드러낸다. 비교: [related-projects.md](related-projects.md).
 
-## 현재 상태 (2026-12-22)
+## 현재 상태 (2026-12-23)
 - 요구 FR-1 ~ FR-15 구현 완료, FR-8·9 (Filter·XSS 대응)는 제안 후 결정 대기
-- `mvn test` 65 통과, 브라우저 E2E 21항목 통과
+- `mvn test` 98 통과, 브라우저 E2E 35항목 통과 (PostgreSQL)
+- Oracle 12c 는 옵션 (`-Poracle`) — 실서버 미검증
 - 실행: `docker compose up -d --wait && mvn jetty:run` → http://127.0.0.1:8007
 
 ## 다음

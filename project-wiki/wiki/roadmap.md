@@ -1,7 +1,7 @@
 # Roadmap
 
 **상태**: active
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-23
 **관련 페이지**: [features/requirements.md](features/requirements.md), [issues/resolved/ISSUE-006.md](issues/resolved/ISSUE-006.md)
 
 ## 결정 대기 (사용자)
@@ -12,6 +12,7 @@
 ## 다음 후보
 | 우선 | 항목 | 이유 |
 |---|---|---|
+| 높음 | Oracle 12c 실서버 검증 | 소스와 단위 테스트까지만 됨 (FR-23) |
 | 높음 | Mapper SQL 통합 테스트 (Testcontainers) | XML 구조는 MapperXmlTest, 실제 실행·결과 매핑은 지금 실서버로만 확인 |
 | 높음 | 실제 인증 (Spring Security 또는 사용자 테이블) + 역할 | 데모 로그인은 아무 ID 나 통과 → 시스템 정보(admin.user-ids)도 이름만으로 통과 |
 | 중간 | 공통코드 DB 테이블 + 캐시 | 지금은 코드에 고정 |

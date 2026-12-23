@@ -1,12 +1,13 @@
 package com.example.board.common.sql;
 
 /**
- * LIKE 검색 패턴. 사용자가 입력한 %, _ 를 와일드카드가 아닌 글자로 검색되게 이스케이프한다 (PostgreSQL 기본 escape = \).
+ * LIKE 검색 패턴. 사용자가 입력한 %, _ 를 와일드카드가 아닌 글자로 검색되게 이스케이프한다 (escape 문자 = \).
+ * Oracle 은 기본 escape 문자가 없으므로 SQL 에 {@code ESCAPE '\'} 를 반드시 붙인다.
  *
  * <p>Mapper XML 에서 OGNL 정적 호출로 쓴다 — 패턴 만드는 규칙을 한곳에 둔다:
  * <pre>{@code
  * <bind name="pattern" value="@com.example.board.common.sql.SqlLike@contains(keyword)"/>
- * ... WHERE title ILIKE #{pattern}
+ * ... WHERE UPPER(title) LIKE UPPER(#{pattern}) ESCAPE '\'
  * }</pre>
  */
 public final class SqlLike {

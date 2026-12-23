@@ -1,7 +1,7 @@
 # Architecture Decision Records
 
 **상태**: active
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-23
 **관련 페이지**: [stack.md](stack.md), [request-flow.md](request-flow.md), [../components/README.md](../components/README.md)
 
 ---
@@ -224,3 +224,13 @@ SQL 로그는 Mapper 로거(DEBUG 에 바인딩 값 = 개인정보 → 운영 IN
 권한은 `ServiceAuthorizer` 인터페이스 + 기본 구현(로그인 허용)만. 서비스 ID 는 요청 속성·MDC·접속 로그 컬럼에.
 ### 결과
 모든 화면·API·템플릿·JS·테스트·E2E 주소 변경 (호환성 깨짐, 리다이렉트 없음). JS 는 `BoardUI.url()` 로 주소 생성(contextRoot 대응).
+
+## ADR-022: Oracle 12c 는 공용 SQL + DB 별 DDL, 드라이버는 Maven 프로필
+**날짜**: 2026-12-23 · **상태**: accepted (Oracle 실서버 검증 전)
+### 선택지
+1. DB 별 Mapper XML 폴더 / 2. 모든 문장을 `databaseId` 로 이중 작성 / 3. 두 DB 가 모두 지원하는 표준 문법으로 SQL 하나
+### 결정
+3. 12c 부터 `OFFSET … FETCH` 와 IDENTITY 가 있어 가능하다. PostgreSQL 에서 매일 쓰는 SQL 이 곧 Oracle SQL 이라 한쪽만 낡지 않는다. 꼭 갈라야 할 때만 `databaseId`.
+DB 종류는 설정 키를 추가하지 않고 `db.url` 로 판단 (`DbType`). 기본은 PostgreSQL, Oracle 드라이버는 `-Poracle` 에서만 포함.
+### 결과
+PostgreSQL 전용 문법(ILIKE, FILTER, DISTINCT ON, RETURNING)을 쓰지 않는다 — `MapperXmlTest` 가 검사. 스키마 변경 시 DDL 두 벌을 함께 고친다 — `DbTypeTest` 가 컬럼을 비교.

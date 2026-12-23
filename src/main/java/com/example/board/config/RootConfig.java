@@ -6,6 +6,7 @@ import javax.sql.DataSource;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.session.AutoMappingUnknownColumnBehavior;
 import org.apache.ibatis.session.SqlSessionFactory;
+import org.apache.ibatis.type.JdbcType;
 import org.mybatis.spring.SqlSessionFactoryBean;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
@@ -17,7 +18,6 @@ import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.context.support.ResourceBundleMessageSource;
 import org.springframework.core.env.Environment;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.init.DataSourceInitializer;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
@@ -48,9 +48,10 @@ public class RootConfig {
 
     @Bean(destroyMethod = "close")
     public HikariDataSource dataSource(Environment env) {
+        String url = env.getRequiredProperty("db.url");
         HikariConfig config = new HikariConfig();
-        config.setDriverClassName("org.postgresql.Driver");
-        config.setJdbcUrl(env.getRequiredProperty("db.url"));
+        config.setDriverClassName(DbType.fromUrl(url).requireDriver());
+        config.setJdbcUrl(url);
         config.setUsername(env.getRequiredProperty("db.username"));
         config.setPassword(env.getRequiredProperty("db.password"));
         config.setMaximumPoolSize(env.getProperty("db.pool-size", Integer.class, 10));
@@ -75,6 +76,11 @@ public class RootConfig {
     @Bean
     public SqlSessionFactory sqlSessionFactory(DataSource dataSource, Environment env) throws Exception {
         org.apache.ibatis.session.Configuration config = new org.apache.ibatis.session.Configuration();
+        DbType dbType = DbType.fromUrl(env.getRequiredProperty("db.url"));
+        config.setDatabaseId(dbType.databaseId());            // XML 에서 databaseId="oracle" 로 구분할 수 있게
+        if (dbType == DbType.ORACLE) {
+            config.setJdbcTypeForNull(JdbcType.NULL);         // 기본값 OTHER 로 null 을 넣으면 ORA-17004 (잘못된 열 유형)
+        }
         config.setMapUnderscoreToCamelCase(true);             // view_count → viewCount
         config.setArgNameBasedConstructorAutoMapping(true);   // record 는 생성자 인자 이름으로 매핑
         // 결과에 매핑할 곳 없는 컬럼이 있으면 경고 (오타·SELECT * 감지). 개발 중 놓치지 않게 WARNING
@@ -95,12 +101,13 @@ public class RootConfig {
         return new DataSourceTransactionManager(dataSource);
     }
 
-    /** 기동 시 schema.sql / data.sql 실행 (테이블이 없을 때만 생성, 비어 있을 때만 샘플 입력). */
+    /** 기동 시 schema.sql / data.sql 실행 (PostgreSQL 은 db/, Oracle 은 db/oracle/. 테이블이 없을 때만 생성, 비어 있을 때만 샘플 입력). */
     @Bean
     public DataSourceInitializer dataSourceInitializer(DataSource dataSource, Environment env) {
+        DbType dbType = DbType.fromUrl(env.getRequiredProperty("db.url"));
         ResourceDatabasePopulator populator = new ResourceDatabasePopulator(
-                new ClassPathResource("db/schema.sql"),
-                new ClassPathResource("db/data.sql"));
+                dbType.script("schema.sql"), dbType.script("data.sql"));
+        populator.setSeparator(dbType.scriptSeparator());
         populator.setSqlScriptEncoding("UTF-8");
 
         DataSourceInitializer initializer = new DataSourceInitializer();

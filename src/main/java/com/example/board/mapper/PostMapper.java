@@ -1,5 +1,6 @@
 package com.example.board.mapper;
 
+import com.example.board.common.sql.GeneratedKey;
 import com.example.board.domain.Post;
 import com.example.board.domain.PostForm;
 import com.example.board.grid.GridSort;
@@ -37,8 +38,15 @@ public interface PostMapper {
 
     Optional<Post> findById(@Param("id") long id);
 
-    /** 등록 후 생성된 id (PostgreSQL INSERT … RETURNING). */
-    long insert(@Param("form") PostForm form);
+    /** 등록 후 생성된 id. */
+    default long insert(PostForm form) {
+        GeneratedKey key = new GeneratedKey();
+        insertRow(form, key);
+        return key.getId();
+    }
+
+    /** {@link #insert} 의 SQL. 생성된 id 는 key 에 담긴다. */
+    int insertRow(@Param("form") PostForm form, @Param("key") GeneratedKey key);
 
     int update(@Param("id") long id, @Param("form") PostForm form);
 

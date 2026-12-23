@@ -1,11 +1,11 @@
 # Testing Strategy
 
 **상태**: active
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-23
 **관련 페이지**: [../features/requirements.md](../features/requirements.md)
 
 ## 요약
-`mvn test` — **93 tests, DB 불필요** (MockMvc standalone + Mockito). DB·렌더링·실제 흐름은 실서버에서 curl·psql 로 확인 (`raw/research/2026-12-22-verification.md`).
+`mvn test` — **98 tests, DB 불필요** (MockMvc standalone + Mockito). DB·렌더링·실제 흐름은 실서버에서 curl·psql 로 확인 (`raw/research/2026-12-22-verification.md`).
 
 | 테스트 클래스 | 수 | 대상 |
 |---|---|---|
@@ -24,7 +24,8 @@
 | `common.task.TaskProgressRegistryTest` | 2 | 진행·완료·실패, 다른 사용자 차단 |
 | `web.security.SecurityTest` | 6 | CSRF 토큰 없음 403·헤더/파라미터·다른 세션 토큰, 보안 헤더·nonce, 정적 파일 캐시, JSON escape, GET form 토큰 제외 |
 | `web.service.ServiceRuleTest` | 4 | 주소 → 서비스 ID·API 여부, 규칙 준수 → 서비스 목록, 위반 4종 → 기동 실패 메시지, 인터셉터 404·403·요청 속성·권한 재료 |
-| `mapper.MapperXmlTest` | 4 | Mapper XML 파싱, 인터페이스 메서드 ↔ SQL id 전부, 동적 SQL(그리드 ORDER BY·검색 조건·enum), LIKE 이스케이프 |
+| `config.DbTypeTest` | 4 | db.url → DB 종류, Oracle null 바인딩, Oracle 스크립트 문장 분리, 두 스키마의 컬럼 일치 |
+| `mapper.MapperXmlTest` | 5 | Mapper XML 파싱, 인터페이스 메서드 ↔ SQL id 전부, 동적 SQL(그리드 ORDER BY·검색 조건·enum), LIKE 이스케이프 |
 | `admin.SystemInfoTest` | 4 | 값 가리기, 관리자 접근(403/404), 설정 = 파일 키만·실제 값·출처·주석, 메시지 번역 누락 |
 | `common.crypto.ConfigCryptoTest` | 4 | 왕복·매번 다른 암호문, 키 불일치·위조·형식, 파일 값 지연 복호화·키 없음 오류, 화면 미복호화 |
 | `web.i18n.I18nTest` | 5 | 기본 한국어, ?lang=en + 쿠키, 미지원 언어, 영어 검증·인자 메시지, 공통코드·JS 문구 |
@@ -53,6 +54,7 @@ node e2e/ui-e2e.mjs "$PWD/e2e/profile"      # 프로필은 매번 새로 (rm -rf
 
 ## 빈 곳 (roadmap)
 - 저장소 SQL 통합 테스트 (Testcontainers PostgreSQL)
+- **Oracle 12c 실행 확인** — SQL·DDL·드라이버를 실제 Oracle 에서 돌려 본 적이 없다
 - Thymeleaf 렌더링 테스트 (폼 조각·오류 화면) — 지금은 실서버·E2E 확인
 - E2E 를 `mvn verify` 단계에 연결 (지금은 수동 실행)
 - 전체 컨텍스트 기동 테스트 (`@SpringJUnitWebConfig(RootConfig, WebConfig)`)

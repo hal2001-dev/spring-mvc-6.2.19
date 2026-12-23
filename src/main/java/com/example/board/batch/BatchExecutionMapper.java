@@ -1,5 +1,6 @@
 package com.example.board.batch;
 
+import com.example.board.common.sql.GeneratedKey;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
@@ -10,13 +11,22 @@ import org.apache.ibatis.annotations.Param;
 public interface BatchExecutionMapper {
 
     /** RUNNING 으로 시작 기록 → 생성된 id. */
-    long insertRunning(@Param("jobName") String jobName,
-                       @Param("description") String description,
-                       @Param("serverName") String serverName,
-                       @Param("serverIp") String serverIp,
-                       @Param("processId") long processId,
-                       @Param("threadName") String threadName,
-                       @Param("startTime") LocalDateTime startTime);
+    default long insertRunning(String jobName, String description, String serverName, String serverIp,
+                               long processId, String threadName, LocalDateTime startTime) {
+        GeneratedKey key = new GeneratedKey();
+        insertRunningRow(jobName, description, serverName, serverIp, processId, threadName, startTime, key);
+        return key.getId();
+    }
+
+    /** {@link #insertRunning} 의 SQL. 생성된 id 는 key 에 담긴다. */
+    int insertRunningRow(@Param("jobName") String jobName,
+                         @Param("description") String description,
+                         @Param("serverName") String serverName,
+                         @Param("serverIp") String serverIp,
+                         @Param("processId") long processId,
+                         @Param("threadName") String threadName,
+                         @Param("startTime") LocalDateTime startTime,
+                         @Param("key") GeneratedKey key);
 
     void finish(@Param("id") long id,
                 @Param("status") BatchStatus status,

@@ -1,7 +1,7 @@
 # 새 화면 만들기 (따라하기)
 
 **상태**: active
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-23
 **관련 페이지**: [../components/README.md](../components/README.md), [../components/form.md](../components/form.md), [../components/exception.md](../components/exception.md)
 
 ## 요약
@@ -41,7 +41,12 @@ MEMBER_NOT_FOUND(HttpStatus.NOT_FOUND, "회원 정보를 찾을 수 없습니다
 @Mapper
 public interface MemberMapper {
     Optional<Member> findById(@Param("id") long id);
-    long insert(@Param("form") MemberForm form);
+    default long insert(MemberForm form) {
+        GeneratedKey key = new GeneratedKey();
+        insertRow(form, key);
+        return key.getId();
+    }
+    int insertRow(@Param("form") MemberForm form, @Param("key") GeneratedKey key);
 }
 ```
 ```xml
@@ -49,9 +54,9 @@ public interface MemberMapper {
     <select id="findById" resultType="Member">
         SELECT id, name, region, created_at FROM member WHERE id = #{id}
     </select>
-    <select id="insert" resultType="long" flushCache="true">
-        INSERT INTO member (name, region) VALUES (#{form.name}, #{form.region}) RETURNING id
-    </select>
+    <insert id="insertRow" useGeneratedKeys="true" keyProperty="key.id" keyColumn="id">
+        INSERT INTO member (name, region) VALUES (#{form.name}, #{form.region})
+    </insert>
 </mapper>
 ```
 목록·검색(`<where><if>`, LIKE 이스케이프 `SqlLike`)과 규칙(`#{}` 만, `@Param` 필수)은 [mybatis.md](../components/mybatis.md).

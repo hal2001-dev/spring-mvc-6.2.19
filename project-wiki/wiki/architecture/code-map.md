@@ -1,7 +1,7 @@
 # Code Map
 
 **상태**: active
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-23
 **관련 페이지**: [request-flow.md](request-flow.md), [../features/requirements.md](../features/requirements.md)
 
 ## 요약
@@ -45,6 +45,8 @@
 | `context.properties` | 기본 설정 ([config/files.md](../config/files.md)) |
 | `messages.properties` | typeMismatch 문구 |
 | `logback.xml` | `[%X{traceId:--}]` 패턴, JDBC SQL DEBUG |
+| `config/DbType` | db.url → 드라이버·기동 스크립트 선택 (PostgreSQL / Oracle) |
+| `db/oracle/*.sql` | Oracle 12c 용 스키마·샘플 글·계정 생성 예 |
 | `db/schema.sql`, `db/data.sql` | 테이블 3개, 샘플 글 23건 (비어 있을 때만) |
 | `templates/fragments/common.html` | head, header(메뉴·로그인 상태), flash |
 | `templates/fragments/form.html` | 폼 컴포넌트 ([components/form.md](../components/form.md)) |

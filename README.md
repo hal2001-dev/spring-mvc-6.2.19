@@ -12,7 +12,7 @@ Spring Boot 없이 **순수 Spring MVC 6.2.19 + Java Config** 로 만든 게시�
 | Web | Spring MVC 6.2.19, Servlet 6.0 (`web.xml` 없음, `WebAppInitializer`) |
 | View | Thymeleaf 3.1 (`thymeleaf-spring6`) |
 | DB 접근 | MyBatis 3.5.19 + mybatis-spring 3.0.6 + HikariCP (`resources/mapper/*.xml`) |
-| DB | PostgreSQL 16 (Docker) |
+| DB | PostgreSQL 16 (Docker, 기본) / Oracle 12c (옵션, `-Poracle`) |
 | 검증 | Bean Validation (Hibernate Validator 8) |
 | JSON | Jackson 2.20 |
 | AOP | AspectJ (`@Aspect`, Spring AOP 프록시) |
@@ -41,6 +41,21 @@ mvn jetty:run                 # http://127.0.0.1:8007
 처음 기동할 때 `db/schema.sql` 로 테이블(post, batch_execution, access_log)을 만들고, 비어 있으면 샘플 글 23건을 넣는다.
 모든 화면은 로그인이 필요하다. `/login` 에서 아무 사용자 ID 로 로그인한다 (데모: 비밀번호 없음).
 
+### Oracle 12c 로 실행 (옵션)
+
+기본은 PostgreSQL 이다. DB 종류는 `db.url` 로 정해지고, Oracle 드라이버는 `-Poracle` 일 때만 들어간다.
+
+```sh
+# 1) DBA 가 PDB 에 계정 생성 (한 번): src/main/resources/db/oracle/create-user.sql
+# 2) 실행 — 비밀번호는 명령행에 남지 않게 환경 변수로
+export DB_PASSWORD=...
+mvn jetty:run -Poracle "-Ddb.url=jdbc:oracle:thin:@//호스트:1521/PDB서비스명" -Ddb.username=board
+mvn package -Poracle          # Oracle 드라이버가 든 WAR (접속 정보는 DB_URL 등 환경 변수)
+```
+
+처음 기동하면 그 계정에 테이블 3개와 샘플 글을 만든다. 원하지 않으면 `-Ddb.init.enabled=false`.
+**실제 Oracle 에서는 아직 실행해 보지 않았다** (단위 테스트까지만 확인).
+
 ### 설정 파일: `src/main/resources/context.properties`
 
 기본 설정 파일이다 (`RootConfig` 의 `@PropertySource`). 같은 키의 시스템 속성(`-Ddb.url=...`)이나
@@ -64,7 +79,7 @@ mvn jetty:run "-Dbatch.post-statistics.cron=*/15 * * * * *" "-Dbatch.external-sy
 ```
 
 ```sh
-mvn test                      # 단위·MockMvc 테스트 39개 (DB 불필요)
+mvn test                      # 단위·MockMvc 테스트 98개 (DB 불필요)
 mvn package                   # target/board.war
 ```
 
@@ -243,7 +258,7 @@ java -cp target/classes com.example.board.common.crypto.ConfigCrypto encrypt   #
 ## 테스트
 
 ```sh
-mvn test                                   # 93 tests (DB 불필요)
+mvn test                                   # 98 tests (DB 불필요)
 node e2e/ui-e2e.mjs "$PWD/e2e/profile"     # 브라우저 E2E 21항목 (서버·DB 실행 중, 헤드리스 Chrome)
 ```
 

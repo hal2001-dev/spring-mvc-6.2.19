@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<!-- access_log 테이블. com.example.board.access.AccessLogMapper -->
+<!-- PostgreSQL·Oracle 12c 공용 SQL (표준 문법만). access_log 테이블. com.example.board.access.AccessLogMapper -->
 <mapper namespace="com.example.board.access.AccessLogMapper">
 
     <sql id="columns">
@@ -33,7 +33,7 @@
             </if>
             <if test="search.uri != null and search.uri.trim() != ''">
                 <bind name="uriPattern" value="@com.example.board.common.sql.SqlLike@contains(search.uri)"/>
-                AND uri LIKE #{uriPattern}
+                AND uri LIKE #{uriPattern} ESCAPE '\'
             </if>
             <if test="search.statusClass != null and search.statusClass gte 1 and search.statusClass lte 5">
                 AND status BETWEEN #{search.statusClass} * 100 AND #{search.statusClass} * 100 + 99
@@ -61,8 +61,8 @@
                avg(duration_ms)                                          AS avg_ms,
                percentile_cont(0.95) WITHIN GROUP (ORDER BY duration_ms) AS p95_ms,
                max(duration_ms)                                          AS max_ms,
-               count(*) FILTER (WHERE status BETWEEN 400 AND 499)        AS client_errors,
-               count(*) FILTER (WHERE status &gt;= 500)                  AS server_errors
+               count(CASE WHEN status BETWEEN 400 AND 499 THEN 1 END)    AS client_errors,
+               count(CASE WHEN status &gt;= 500 THEN 1 END)              AS server_errors
           FROM access_log
          WHERE start_time &gt;= #{since}
     </select>
@@ -70,12 +70,12 @@
     <select id="slowEndpoints" resultType="com.example.board.access.AccessStats$Endpoint">
         SELECT method, coalesce(handler_pattern, uri) AS handler_pattern,
                count(*) AS request_count, avg(duration_ms) AS avg_ms, max(duration_ms) AS max_ms,
-               count(*) FILTER (WHERE status &gt;= 400) AS error_count
+               count(CASE WHEN status &gt;= 400 THEN 1 END) AS error_count
           FROM access_log
          WHERE start_time &gt;= #{since}
          GROUP BY method, coalesce(handler_pattern, uri)
          ORDER BY avg(duration_ms) DESC
-         LIMIT #{limit}
+         FETCH FIRST #{limit} ROWS ONLY
     </select>
 
     <select id="sessions" resultType="com.example.board.access.AccessStats$Session">
@@ -87,7 +87,7 @@
          WHERE start_time &gt;= #{since} AND session_id IS NOT NULL
          GROUP BY session_id
          ORDER BY max(end_time) DESC
-         LIMIT #{limit}
+         FETCH FIRST #{limit} ROWS ONLY
     </select>
 
     <select id="search" resultType="com.example.board.access.AccessLog">
@@ -95,7 +95,7 @@
           FROM access_log
         <include refid="searchWhere"/>
          ORDER BY start_time DESC, id DESC
-         LIMIT #{limit} OFFSET #{offset}
+         OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
     </select>
 
     <select id="count" resultType="long">

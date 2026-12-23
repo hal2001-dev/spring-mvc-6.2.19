@@ -1,9 +1,15 @@
 # Log
 
 **상태**: active
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-23
 
 작업 기록 (최신이 위). 형식: 날짜 — 무엇을 / 왜 / 검증 / 관련 문서.
+
+## 2026-12-23 — Oracle 12c 옵션 (FR-23)
+- 요청: Oracle 12c 버전을 옵션으로, DB 설치 없이 소스만, 기본은 PostgreSQL
+- 방식: Mapper 를 복제하지 않고 공용 SQL 로 통일, DDL·샘플 데이터만 DB 별 (ADR-022)
+- 실패·수정: 스크립트 구분자 `"\n/"` 는 Spring 이 끝에 `/` 를 덧붙여 마지막에 `/` 만 있는 문장이 실행됨 → `/` 로 변경 (DbTypeTest 가 발견). mock Statement 의 `getUpdateCount()` 0 → 무한 반복, -1 로 지정
+- 검증: mvn test 98 (기본·`-Poracle`), PostgreSQL 실서버 curl + E2E 35 PASS. **Oracle 실서버 실행은 하지 않음**
 
 ## 2026-12-22 — URL 규칙 /actions/{서비스ID} (FR-22)
 - 요청: actions 다음을 서비스 ID 로 인식·권한 제어, 통일. 질문 → 답: 권한은 정의만(구현은 직접), 화면 단위 서비스, API 는 서비스 아래 /api

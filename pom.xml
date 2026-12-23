@@ -9,7 +9,7 @@
     <version>0.0.1-SNAPSHOT</version>
     <packaging>war</packaging>
     <name>board</name>
-    <description>Spring MVC 6.2 + PostgreSQL 게시판 샘플</description>
+    <description>Spring MVC 6.2 + PostgreSQL(옵션: Oracle 12c) 게시판 샘플</description>
 
     <properties>
         <java.version>17</java.version>
@@ -19,6 +19,8 @@
         <spring.version>6.2.19</spring.version>
         <thymeleaf.version>3.1.8.RELEASE</thymeleaf.version>
         <postgresql.version>42.7.15</postgresql.version>
+        <!-- Oracle 12c(12.1·12.2) 접속을 지원하는 21c 드라이버 계열. 23.x 로 올리지 말 것 (-Poracle 에서만 사용) -->
+        <ojdbc.version>21.21.0.0</ojdbc.version>
         <hikaricp.version>6.3.3</hikaricp.version>
         <!-- mybatis-spring 3.0.x = Spring 6 계열 (4.x 는 Spring 7). 3.0.6 은 Spring 6.2.19 + MyBatis 3.5.19 로 검증된 조합 -->
         <mybatis.version>3.5.19</mybatis.version>
@@ -224,4 +226,19 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!-- Oracle 12c: mvn jetty:run -Poracle "-Ddb.url=jdbc:oracle:thin:@//호스트:1521/서비스명" -->
+        <profile>
+            <id>oracle</id>
+            <dependencies>
+                <dependency>
+                    <groupId>com.oracle.database.jdbc</groupId>
+                    <artifactId>ojdbc11</artifactId>
+                    <version>${ojdbc.version}</version>
+                    <scope>runtime</scope>
+                </dependency>
+            </dependencies>
+        </profile>
+    </profiles>
 </project>

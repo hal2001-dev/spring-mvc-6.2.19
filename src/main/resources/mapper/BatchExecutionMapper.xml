@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<!-- batch_execution 테이블. com.example.board.batch.BatchExecutionMapper -->
+<!-- PostgreSQL·Oracle 12c 공용 SQL (표준 문법만). batch_execution 테이블. com.example.board.batch.BatchExecutionMapper -->
 <mapper namespace="com.example.board.batch.BatchExecutionMapper">
 
     <sql id="columns">
@@ -16,12 +16,12 @@
         </where>
     </sql>
 
-    <select id="insertRunning" resultType="long" flushCache="true">
+    <!-- 생성 id 는 key.id 로. keyColumn 이 없으면 Oracle 은 ROWID 를 돌려준다 -->
+    <insert id="insertRunningRow" useGeneratedKeys="true" keyProperty="key.id" keyColumn="id">
         INSERT INTO batch_execution
             (job_name, description, server_name, server_ip, process_id, thread_name, status, start_time)
         VALUES (#{jobName}, #{description}, #{serverName}, #{serverIp}, #{processId}, #{threadName}, 'RUNNING', #{startTime})
-        RETURNING id
-    </select>
+    </insert>
 
     <update id="finish">
         UPDATE batch_execution
@@ -39,15 +39,16 @@
     <select id="findSummaries" resultType="com.example.board.batch.BatchJobSummary">
         SELECT l.job_name, l.description, l.status, l.start_time, l.end_time, l.duration_ms,
                l.server_name, l.error_message, s.run_count, s.fail_count
-          FROM (SELECT DISTINCT ON (job_name) *
-                  FROM batch_execution
-                 ORDER BY job_name, start_time DESC) l
+          FROM (SELECT job_name, description, status, start_time, end_time, duration_ms, server_name, error_message,
+                       ROW_NUMBER() OVER (PARTITION BY job_name ORDER BY start_time DESC, id DESC) AS rn
+                  FROM batch_execution) l
           LEFT JOIN (SELECT job_name,
                             count(*) AS run_count,
-                            count(*) FILTER (WHERE status IN ('FAILED', 'ABORTED')) AS fail_count
+                            count(CASE WHEN status IN ('FAILED', 'ABORTED') THEN 1 END) AS fail_count
                        FROM batch_execution
                       WHERE start_time &gt;= #{since}
                       GROUP BY job_name) s ON s.job_name = l.job_name
+         WHERE l.rn = 1
          ORDER BY l.job_name
     </select>
 
@@ -56,7 +57,7 @@
           FROM batch_execution
         <include refid="searchWhere"/>
          ORDER BY start_time DESC, id DESC
-         LIMIT #{limit} OFFSET #{offset}
+         OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
     </select>
 
     <select id="count" resultType="long">

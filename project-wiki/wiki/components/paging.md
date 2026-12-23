@@ -1,7 +1,7 @@
 # 페이징 (PageResult)
 
 **상태**: active
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-23
 **관련 페이지**: [README.md](README.md), [../api/endpoints.md](../api/endpoints.md)
 
 ## 요약
@@ -20,8 +20,8 @@ public PageResult<Member> getPage(int page, String keyword) {
 }
 ```
 ```sql
--- 저장소: LIMIT/OFFSET
-SELECT ... FROM member ORDER BY id DESC LIMIT :limit OFFSET :offset
+-- 저장소: OFFSET/FETCH (PostgreSQL·Oracle 12c 공용)
+SELECT ... FROM member ORDER BY id DESC OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
 ```
 ```html
 <!-- 템플릿: 검색 조건을 링크에 유지 -->

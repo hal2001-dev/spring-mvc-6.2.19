@@ -1,7 +1,7 @@
 # 설정 파일
 
 **상태**: active
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-23
 **관련 페이지**: [../deployment/runbook.md](../deployment/runbook.md), ADR-012
 
 ## 요약
@@ -12,7 +12,7 @@
 
 | 키 | 기본값 | 설명 | 사용처 |
 |---|---|---|---|
-| `db.url` | `jdbc:postgresql://127.0.0.1:5439/board` | | RootConfig |
+| `db.url` | `jdbc:postgresql://127.0.0.1:5439/board` | DB 종류도 이 값으로 정해진다. Oracle: `jdbc:oracle:thin:@//호스트:1521/서비스명` + `-Poracle` 빌드 | RootConfig |
 | `db.username` / `db.password` | board / board | 로컬 고정값 | RootConfig |
 | `db.pool-size` | 10 | Hikari 최대 풀 | RootConfig |
 | `db.init.enabled` | true | schema.sql·data.sql 실행 | RootConfig |

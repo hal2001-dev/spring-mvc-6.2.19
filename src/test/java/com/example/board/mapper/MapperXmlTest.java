@@ -10,16 +10,21 @@ import com.example.board.common.sql.SqlLike;
 import com.example.board.config.RootConfig;
 import com.example.board.grid.GridSort;
 import java.lang.reflect.Method;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.MatchResult;
+import java.util.regex.Pattern;
 import org.apache.ibatis.mapping.BoundSql;
 import org.apache.ibatis.session.Configuration;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.springframework.core.env.StandardEnvironment;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.jdbc.datasource.SimpleDriverDataSource;
+import org.springframework.mock.env.MockEnvironment;
 
 /**
  * Mapper XML 검사 (DB 불필요): XML 이 파싱되는지, 인터페이스 메서드마다 SQL 이 있는지, 동적 SQL 이 기대대로 만들어지는지.
@@ -32,7 +37,8 @@ class MapperXmlTest {
     @BeforeAll
     static void build() throws Exception {
         // 연결하지 않는 DataSource — 팩토리 생성(XML 파싱)에는 연결이 필요 없다
-        SqlSessionFactory factory = new RootConfig().sqlSessionFactory(new SimpleDriverDataSource(), new StandardEnvironment());
+        SqlSessionFactory factory = new RootConfig().sqlSessionFactory(new SimpleDriverDataSource(),
+                new MockEnvironment().withProperty("db.url", "jdbc:postgresql://localhost/board"));
         config = factory.getConfiguration();
     }
 
@@ -60,7 +66,7 @@ class MapperXmlTest {
 
         String none = sql("com.example.board.mapper.PostMapper.findGridPage", Map.of(
                 "keyword", "글", "sorts", List.of(), "offset", 0, "limit", 20));
-        assertThat(none).contains("WHERE title ILIKE ? OR content ILIKE ?").contains("ORDER BY id DESC");
+        assertThat(none).contains("WHERE UPPER(title) LIKE UPPER(?) ESCAPE '\\' OR UPPER(content) LIKE UPPER(?) ESCAPE '\\'").contains("ORDER BY id DESC");
     }
 
     @Test
@@ -84,6 +90,23 @@ class MapperXmlTest {
         batch.put("limit", 10);
         assertThat(sql("com.example.board.batch.BatchExecutionMapper.search", batch))
                 .contains("FROM batch_execution WHERE status = ? ORDER BY");
+    }
+
+    /** Mapper XML 은 PostgreSQL·Oracle 12c 공용. 한쪽 전용 문법이 들어오면 여기서 잡는다. */
+    @Test
+    void 한쪽_DB_전용_문법을_쓰지_않는다() throws Exception {
+        Pattern vendorOnly = Pattern.compile(
+                "\\bILIKE\\b|\\bLIMIT\\s+#|\\bRETURNING\\b|\\bFILTER\\s*\\(|\\bDISTINCT\\s+ON\\b|\\bnow\\(\\)|::|\\bTRUE\\b|\\bFALSE\\b"
+                        + "|\\bNVL\\(|\\bSYSDATE\\b|\\bROWNUM\\b|\\bDUAL\\b|resultType=\"map\"|LIKE\\s+(UPPER\\()?#\\{\\w+}\\)?(?!\\s*\\)?\\s*ESCAPE)",
+                Pattern.CASE_INSENSITIVE);
+        Resource[] files = new PathMatchingResourcePatternResolver().getResources("classpath*:mapper/**/*.xml");
+        assertThat(files).isNotEmpty();
+        for (Resource file : files) {
+            String xml = file.getContentAsString(StandardCharsets.UTF_8)
+                    .replaceAll("(?s)<!--.*?-->", "").replaceAll("useGeneratedKeys=\"true\"", "");
+            assertThat(vendorOnly.matcher(xml).results().map(MatchResult::group).toList())
+                    .as(file.getFilename()).isEmpty();
+        }
     }
 
     @Test

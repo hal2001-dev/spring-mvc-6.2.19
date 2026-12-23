@@ -1,7 +1,13 @@
 # Changelog
 
 **상태**: active
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-23
+
+## 2026-12-23
+### 추가
+- Oracle 12c 옵션 (기본은 PostgreSQL): Maven 프로필 `oracle`, `DbType`, `db/oracle/{schema,data,create-user}.sql`, `GeneratedKey`
+### 변경
+- Mapper XML 을 PostgreSQL·Oracle 공용 SQL 로 변경. `PostMapper#insert`·`BatchExecutionMapper#insertRunning` 은 default 메서드 (호출하는 쪽은 그대로), SQL id 는 `insertRow`·`insertRunningRow`
 
 ## 2026-12-22
 ### 변경 (호환성 깨짐) — URL 규칙 `{contextRoot}/actions/{서비스ID}/…`

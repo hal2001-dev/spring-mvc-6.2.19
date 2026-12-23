@@ -1,7 +1,7 @@
 # 기술 스택
 
 **상태**: active
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-23
 **관련 페이지**: [decisions.md](decisions.md), [code-map.md](code-map.md), [../related-projects.md](../related-projects.md)
 
 ## 요약
@@ -17,6 +17,7 @@ Spring Boot 없이 Spring Framework 6.2.19 를 Java Config 로 직접 구성. �
 | 커넥션 풀 | HikariCP | 6.3.3 | Java 11+ 라인 |
 | DB | PostgreSQL | 16 (Docker) | 요구사항 |
 | JDBC | postgresql | 42.7.15 | |
+| DB (옵션) | Oracle 12c + ojdbc11 | 21.21.0.0 | Maven 프로필 `oracle`. 12c 를 지원하는 21c 드라이버 계열 (ADR-022) |
 | 검증 | Hibernate Validator + Expressly(EL) | 8.0.6 / 5.0.0 | Jakarta Validation 3.0 |
 | JSON | Jackson databind + jsr310 | 2.20.2 (BOM) | REST API, 오류 JSON |
 | AOP | AspectJ weaver (Spring AOP 프록시) | 1.9.27 | `@Aspect` 배치 모니터링 |

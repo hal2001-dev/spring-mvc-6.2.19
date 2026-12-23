@@ -1,7 +1,7 @@
 # Runbook
 
 **상태**: active
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-23
 **관련 페이지**: [ports.md](ports.md), [../config/files.md](../config/files.md), [../onboarding/setup.md](../onboarding/setup.md)
 
 ## 기동 / 종료
@@ -19,9 +19,10 @@ mvn jetty:run "-Dbatch.post-statistics.cron=*/15 * * * * *" "-Dbatch.external-sy
 
 ## 빌드 / 배포
 ```sh
-mvn test             # 42 tests
+mvn test             # 98 tests
 mvn package          # target/board.war → Tomcat 10.1+ webapps/ROOT.war
 ```
+Oracle 12c 용 WAR 는 `mvn package -Poracle` (드라이버 포함), 접속 정보는 `DB_URL`·`DB_USERNAME`·`DB_PASSWORD`.
 WAR 배포 시 `context.properties` 값은 환경 변수(`DB_URL` 등)나 `-D` 로 덮어쓴다.
 
 ## DB

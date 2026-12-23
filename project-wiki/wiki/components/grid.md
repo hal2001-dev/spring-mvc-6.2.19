@@ -1,12 +1,12 @@
 # 그리드 (Tabulator + 서버 XML 정의)
 
 **상태**: active
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-23
 **관련 페이지**: [ui.md](ui.md), [paging.md](paging.md), [exception.md](exception.md), [form.md](form.md), ADR-013
 
 ## 요약
 컬럼(제목·필드·정렬 가능·**정렬 위치(서버/브라우저)**·출력 변환 Class·넓이·수정 가능 등)을 **서버의 `grids/{id}.xml`** 에서 관리하고,
-화면은 `/actions/{서비스ID}/api/grids/{id}/meta` 로 받아서 그린다. **정렬·페이징은 서버에서** (ORDER BY + LIMIT/OFFSET), 셀 수정은 PATCH.
+화면은 `/actions/{서비스ID}/api/grids/{id}/meta` 로 받아서 그린다. **정렬·페이징은 서버에서** (ORDER BY + OFFSET/FETCH), 셀 수정은 PATCH.
 새 그리드 = **XML 1개 + 데이터 제공자(GridDataProvider) 1개 + 화면 div 1개**. 컨트롤러·화면 JS 는 만들지 않는다.
 
 라이브러리: **Tabulator 6.7.1** (MIT, 의존성 없음, `static/vendor/tabulator/6.7.1/` 에 포함 — CDN 불필요). 선정 이유는 아래 "라이브러리 비교".
@@ -138,7 +138,7 @@ public class MemberGridProvider implements GridDataProvider {
         ${s.column()} <choose><when test="s.ascending()">ASC</when><otherwise>DESC</otherwise></choose>
     </foreach>
         id DESC                                          <!-- 같은 값 정렬 시 페이지 경계 고정 -->
-     LIMIT #{limit} OFFSET #{offset}
+     OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
 </select>
 ```
 ```java
