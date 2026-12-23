@@ -112,3 +112,18 @@
     .attachment-move { margin: 0; }
     .attachment-delete { padding: 3px 6px; }
 }
+
+/* ---------- 자동완성 (js/components/autocomplete.js) ---------- */
+.autocomplete { position: relative; max-width: 480px; }
+.autocomplete-input { width: 100%; }
+.autocomplete-panel { position: absolute; z-index: 50; top: 100%; left: 0; right: 0; margin-top: 4px; background: #fff; border: 1px solid #ccc;
+    border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,.15); overflow: hidden; font-size: 14px; }
+.autocomplete-panel[hidden], .autocomplete-head[hidden] { display: none; }
+.autocomplete-list { max-height: 260px; overflow-y: auto; }
+.autocomplete-row { display: grid; grid-template-columns: repeat(var(--autocomplete-columns, 1), minmax(0, 1fr)); gap: 10px; padding: 7px 10px; }
+.autocomplete-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.autocomplete-head { background: #fafafa; border-bottom: 1px solid #e5e7eb; color: #666; font-size: 12px; }
+.autocomplete-option { cursor: pointer; }
+.autocomplete-option:hover { background: #f0f3f6; }
+.autocomplete-option[aria-selected="true"] { background: #dbe7fb; }
+.autocomplete-note { padding: 6px 10px; border-top: 1px solid #eee; color: #666; font-size: 12px; }

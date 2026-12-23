@@ -38,7 +38,7 @@ docker compose up -d          # PostgreSQL 기동
 mvn jetty:run                 # http://127.0.0.1:8007
 ```
 
-처음 기동할 때 `db/schema.sql` 로 테이블(post, batch_execution, access_log)을 만들고, 비어 있으면 샘플 글 23건을 넣는다.
+처음 기동할 때 `db/schema.sql` 로 테이블(post, batch_execution, access_log, attachment, app_user)을 만들고, 비어 있으면 샘플 글 23건과 샘플 사용자 13명을 넣는다.
 모든 화면은 로그인이 필요하다. `/login` 에서 아무 사용자 ID 로 로그인한다 (데모: 비밀번호 없음).
 
 ### Oracle 12c 로 실행 (옵션)
@@ -79,7 +79,7 @@ mvn jetty:run "-Dbatch.post-statistics.cron=*/15 * * * * *" "-Dbatch.external-sy
 ```
 
 ```sh
-mvn test                      # 단위·MockMvc 테스트 137개 (DB 불필요)
+mvn test                      # 단위·MockMvc 테스트 142개 (DB 불필요)
 mvn package                   # target/board.war
 ```
 
@@ -91,12 +91,14 @@ com.example.xiper                 시스템
 ├── access                        접속 모니터링: controller / service / mapper / domain / filter
 ├── batch                         배치 모니터링: controller / service / mapper / domain
 ├── system                        시스템 정보: controller / service
+├── user                          사용자: service / mapper / domain (자동완성 검색 대상)
 ├── login                         로그인: controller
 ├── sample                        견본 화면: controller / domain
 └── common                        업무가 아닌 공통
     ├── config                    WebAppInitializer, RootConfig, BatchConfig, WebConfig, DbType
     ├── exception, error          ErrorCode·BusinessException / GlobalExceptionResolver·ErrorResponse
     ├── file                      첨부 파일 (API·서비스·저장소, 업무는 AttachmentOwner 구현)
+    ├── autocomplete              자동완성 (업무는 AutocompleteSource 구현)
     ├── http, sftp, ftp           외부 연동 (HttpApiClient / SftpClient / FtpClient)
     ├── grid, grid.format         그리드 (XML 정의·서비스·API) / 출력 변환 Class
     ├── security, interceptor     CSRF·보안 헤더 / 로그인 체크(ControlInterceptor)
@@ -223,6 +225,13 @@ XiperUI.tree(el, { url: '/actions/sample-ui/api/tree', checkable: true, onSelect
 업무는 `AttachmentOwner`(이 사용자가 조회·추가·순서 변경·삭제할 수 있는지)만 구현한다. 파일은 `file.upload-dir`(기본 `data/files`)에 저장하고, 개수·크기·확장자 제한은 `context.properties` 의 `file.*`.
 자세히: [`project-wiki/wiki/components/attachment.md`](project-wiki/wiki/components/attachment.md)
 
+## 자동완성
+검색해서 고르는 입력칸. 지금 검색 대상은 사용자(`users`), 목록에 보일 항목은 `data-columns` 로 화면마다 정한다. 견본: `/actions/sample-ui`.
+```html
+<div data-component="autocomplete" data-name="owner" data-source="users" data-columns="userName,deptName" data-field="ownerId"></div>
+```
+다른 대상은 `AutocompleteSource` 구현 하나로 추가한다. 자세히: [`project-wiki/wiki/components/autocomplete.md`](project-wiki/wiki/components/autocomplete.md)
+
 ## 외부 연동 (HTTP · SFTP · FTP)
 접속 정보는 `context.properties` 의 `http.{이름}.*`, `sftp.{이름}.*`, `ftp.{이름}.*`, 코드는 `HttpApiClients`·`SftpClients`·`FtpClients` 를 주입받아 이름으로 꺼낸다.
 ```java
@@ -273,8 +282,8 @@ java -cp target/classes com.example.xiper.common.crypto.ConfigCrypto encrypt   #
 ## 테스트
 
 ```sh
-mvn test                                   # 128 tests (DB 불필요)
-node e2e/ui-e2e.mjs "$PWD/e2e/profile"     # 브라우저 E2E 41항목 (서버·DB 실행 중, 헤드리스 Chrome)
+mvn test                                   # 142 tests (DB 불필요)
+node e2e/ui-e2e.mjs "$PWD/e2e/profile"     # 브라우저 E2E 45항목 (서버·DB 실행 중, 헤드리스 Chrome)
 ```
 
 ## URL

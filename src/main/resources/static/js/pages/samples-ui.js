@@ -11,6 +11,7 @@ XiperPage.define('samples-ui', {
         inlinePopup: '#inlinePopup',
         inlineMemo: '#inlineMemo',
         treeResult: '#treeResult',
+        userResult: '#userResult',
         attachResult: '#attachResult',
         memoResult: '#memoResult'
     },
@@ -45,6 +46,7 @@ XiperPage.define('samples-ui', {
         'click #treeCollapse': 'collapseTree',
         'click #treeChecked': 'showChecked',
 
+        'change @user': 'showUser',              // 자동완성에서 고름 (지우면 null)
         'change @attach': 'showAttach',          // 사용자 정의 컴포넌트 이벤트
         'memo-box:saved': 'showMemo',            // 안쪽 정의(memo-box)가 보낸 이벤트
         'click .js-save': 'outerSave'            // 같은 class 가 memo-box 안에도 있지만 이 영역 것만 받는다
@@ -145,6 +147,11 @@ XiperPage.define('samples-ui', {
         showChecked() {
             var names = this.components.sample.getChecked().map(function (n) { return n.label; });
             return XiperUI.alert(names.length ? names.join(', ') : '체크된 항목이 없습니다.', { title: '체크된 항목' });
+        },
+
+        // ---- 자동완성 (data-component="autocomplete" data-name="user")
+        showUser(user) {
+            this.el.userResult.textContent = user ? '선택: ' + user.text + ' (' + user.value + ', ' + user.fields.deptName + ')' : '선택: 없음';
         },
 
         // ---- 사용자 정의 컴포넌트 · 안쪽 정의

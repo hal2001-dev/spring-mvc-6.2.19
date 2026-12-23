@@ -68,6 +68,11 @@ curl -b c.txt -H 'Content-Type: application/json' -d '{"title":"t","author":"a",
 | PUT | `/actions/{서비스ID}/api/files/{refId}/order` | 순서 변경 `{"ids":[…]}` |
 | GET, DELETE | `/actions/{서비스ID}/api/files/{refId}/{id}` | 다운로드 · 삭제 |
 
+## 자동완성 API (`AutocompleteApiController`) — [components/autocomplete.md](../components/autocomplete.md)
+| 메서드 | URL | 설명 |
+|---|---|---|
+| GET | `/actions/{서비스ID}/api/autocomplete/{대상}?q=&fields=&limit=` | 검색. 대상은 `AutocompleteSource` id (지금은 `users`) |
+
 ## UI 견본 API (`SampleUiController`) — [components/ui.md](../components/ui.md)
 | 메서드 | URL | 설명 |
 |---|---|---|

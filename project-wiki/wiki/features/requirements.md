@@ -39,3 +39,4 @@
 | FR-28 | HTTP Client·SFTP Wrapper 클래스 | done | `common/http/*`, `common/sftp/*` ([external](../components/external.md)) | HttpApiClientTest 8, SftpClientTest 7 (내장 서버) |
 | FR-29 | FTP Wrapper 클래스 (FTPS 포함) | done | `common/ftp/*` ([external](../components/external.md)) | FtpClientTest 9 (내장 서버) |
 | FR-30 | 배치 실행 이력에 클래스명·메서드명 | done | `BatchMonitorAspect`, `BatchExecution#methodText`, `batch/monitor.html` ([batch-job](../components/batch-job.md)) | BatchMonitorAspectTest 7, DbTypeTest 4, 임시 DB 실측. Oracle 미실행 |
+| FR-31 | 자동완성: 사용자 검색, 다른 대상에도 적용, 결과 항목 정의 가능 | done | `common/autocomplete/*`, `components/autocomplete.js`, `user/*` ([autocomplete](../components/autocomplete.md)) | AutocompleteApiControllerTest 5, E2E 45. Oracle 미실행 |

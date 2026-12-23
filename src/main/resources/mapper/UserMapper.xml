@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- PostgreSQL·Oracle 12c 공용 SQL (표준 문법만). app_user 테이블. com.example.xiper.user.mapper.UserMapper -->
+<mapper namespace="com.example.xiper.user.mapper.UserMapper">
+
+    <select id="search" resultType="com.example.xiper.user.domain.User">
+        <bind name="pattern" value="@com.example.xiper.common.sql.SqlLike@contains(keyword)"/>
+        SELECT user_id, user_name, dept_name, position_name, email
+          FROM app_user
+         WHERE use_yn = 'Y'
+           AND (UPPER(user_name) LIKE UPPER(#{pattern}) ESCAPE '\'
+                OR UPPER(user_id) LIKE UPPER(#{pattern}) ESCAPE '\'
+                OR UPPER(dept_name) LIKE UPPER(#{pattern}) ESCAPE '\')
+         ORDER BY user_name, user_id
+         FETCH FIRST #{limit} ROWS ONLY
+    </select>
+</mapper>

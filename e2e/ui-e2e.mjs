@@ -36,6 +36,7 @@ try {
     else if (d.method === 'Network.requestWillBeSent' && d.params.request.url.includes('/api/')) events.push('req ' + d.params.request.method + ' ' + d.params.request.url.replace('http://127.0.0.1:8007', ''));
   };
   await send('Page.enable'); await send('Runtime.enable'); await send('Network.enable'); await send('Log.enable');
+  await send('Emulation.setFocusEmulationEnabled', { enabled: true });   // 창에 초점이 없어도 focus·blur 이벤트가 나게
 
   // 로그인
   await go('http://127.0.0.1:8007/actions/post-grid');
@@ -255,7 +256,7 @@ try {
      && bp.memo === '메모: 메모A' && bp.toasts1.some(t => t.startsWith('memo-box → samples-ui')) && !bp.toasts1.includes('바깥 영역의 저장 버튼')
      && bp.toasts2.includes('바깥 영역의 저장 버튼'), JSON.stringify(bp));
   check('XiperPage: 사용자 정의 컴포넌트(file-upload)·컴포넌트 이벤트·공개 기능', bp.attach === '첨부: 2개 (a.txt, b.txt)' && bp.api === 2
-     && bp.over === '첨부: 0개' && bp.warn && bp.comps.join() === 'attach,sample,task', JSON.stringify(bp));
+     && bp.over === '첨부: 0개' && bp.warn && bp.comps.join() === 'approver,attach,sample,task,user', JSON.stringify(bp));
 
   events.length = 0;
   const lock = await evalJs(`(async () => {
@@ -310,7 +311,7 @@ try {
   check('시스템 정보: 관리자 메뉴·#해시 탭·비밀번호 가림·검색·결과 없음 안내', sys.nav && sys.selected === 'config' && sys.serverHidden
      && sys.password === '******' && sys.filtered === 1 && sys.empty, JSON.stringify(sys));
   check('시스템 정보: 메시지 탭·번역 누락 0·키보드 탭 이동·DB·SQL 목록', sys.hash === '#messages' && sys.messages > 100
-     && sys.missing === 0 && sys.afterKey === 'codes' && sys.dbOk && sys.sqls === 30, JSON.stringify(sys));
+     && sys.missing === 0 && sys.afterKey === 'codes' && sys.dbOk && sys.sqls === 31, JSON.stringify(sys));
 
   // ---------------- 첨부 파일: 시험용 글을 만들어 쓰고 지운다
   const attachId = await evalJs(`XiperUI.request('POST', '/actions/post/api/posts', { title: '첨부 E2E', author: 'e2e', content: 'x' }).then(p => p.id)`);
@@ -361,6 +362,37 @@ try {
   check('첨부: 상세 화면은 조회·다운로드만, 순서 유지, 한글 파일명', view.names.join('|') === 'b.txt|보고서 1차.txt' && view.buttons === 0 && view.icons === 'TXT"TXT",TXT"TXT"' && view.body === '가나다'
      && view.type.startsWith('application/octet-stream') && view.disposition.includes("filename*=UTF-8''" + encodeURIComponent('보고서 1차.txt')), JSON.stringify(view));
   await evalJs(`XiperUI.request('DELETE', '/actions/post/api/posts/${attachId}').then(() => true)`);
+
+  // ---------------- 자동완성
+  await go('http://127.0.0.1:8007/actions/sample-ui');
+  const ac = await evalJs(`(async () => {
+     const page = await XiperPage.of(document.body); const sleep = ms => new Promise(z => setTimeout(z, ms));
+     const wait = async f => { for (let i = 0; i < 50; i++) { if (f()) return f(); await sleep(50); } throw new Error('시간 초과 ' + f); };
+     const box = document.querySelector('[data-name=user]'), input = box.querySelector('input'), panel = box.querySelector('.autocomplete-panel');
+     const type = v => { input.focus(); input.value = v; input.dispatchEvent(new Event('input', { bubbles: true })); };
+     const key = k => { const e = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }); input.dispatchEvent(e); return e.defaultPrevented; };
+     const rows = () => [...box.querySelectorAll('[role=option]')].map(o => [...o.children].map(c => c.textContent).join('/'));
+     const result = () => document.querySelector('#userResult').textContent; const hidden = box.querySelector('input[type=hidden]');
+     const r = {};
+     type('홍'); await wait(() => !panel.hidden); r.rows = rows(); r.head = [...box.querySelectorAll('.autocomplete-head span')].map(e => e.textContent).join();
+     r.invalid = input.validity.customError; key('ArrowDown'); key('ArrowDown'); r.active = document.getElementById(input.getAttribute('aria-activedescendant')).textContent;
+     r.enter = key('Enter'); r.picked = [input.value, hidden.name, hidden.value, result(), panel.hidden, input.validity.valid].join('|');
+     type('홍길'); r.edited = [hidden.value, result()].join('|'); await wait(() => !panel.hidden); key('Escape'); r.esc = panel.hidden;
+     type('김'); await wait(() => rows().some(x => x.startsWith('김'))); r.kim = rows().join();
+     box.querySelectorAll('[role=option]')[0].click(); r.click = hidden.value;
+     type('%'); await wait(() => !panel.hidden); r.wildcard = rows().length + box.querySelector('.autocomplete-note').textContent;
+     // 먼저 보낸 검색이 늦게 끝나도 마지막 검색 결과만 보인다
+     const real = XiperUI.ajax; XiperUI.ajax = (m, u, ...a) => real(m, u, ...a).then(async v => { if (u.includes(encodeURIComponent('박'))) await sleep(800); return v; });
+     type('박'); await sleep(350); type('최'); await sleep(1300); r.latest = rows().join(); XiperUI.ajax = real; input.blur(); r.blur = panel.hidden;
+     const two = document.querySelector('[data-name=approver]'), i2 = two.querySelector('input'); r.initial = i2.value + two.querySelector('input[type=hidden]').value;
+     i2.focus(); i2.value = '팀'; i2.dispatchEvent(new Event('input', { bubbles: true })); await wait(() => !two.querySelector('.autocomplete-panel').hidden);
+     r.second = [two.querySelectorAll('[role=option]').length, [...two.querySelectorAll('.autocomplete-head span')].map(e => e.textContent).join(), two.querySelector('.autocomplete-note').textContent].join('|');
+     return r; })()`);
+  check('자동완성: 고른 항목만 표시', ac.head === '이름,부서,직위' && ac.rows.join() === '홍길동/정보시스템팀/과장,홍길동/영업1팀/대리', JSON.stringify(ac));
+  check('자동완성: 키보드·마우스 선택, 고치면 값 지움, Esc', ac.invalid && ac.active === '홍길동영업1팀대리' && ac.enter
+     && ac.picked === '홍길동|userId|hong2|선택: 홍길동 (hong2, 영업1팀)|true|true' && ac.edited === '|선택: 없음' && ac.esc && ac.click === 'kimms' && ac.blur, ac.picked);
+  check('자동완성: 사용 안 함 제외·와일드카드는 글자·늦은 응답 버림', !ac.kim.includes('김퇴사') && ac.kim.split(',').length === 3 && ac.wildcard === '0검색 결과가 없습니다.' && ac.latest === '최민정/재무팀/차장', ac.kim + ' / ' + ac.latest);
+  check('자동완성: 화면마다 다른 항목·처음 값·건수 제한', ac.initial === '박서연parksy' && /^3\|사용자 ID,이름,이메일\|3건까지/.test(ac.second), ac.second);
 
   events.length = 0;
   for (const path of ['/actions/system-info', '/actions/post', '/actions/post/23', '/actions/post/new', '/actions/post/23/edit', '/actions/batch-monitor', '/actions/access-monitor', '/actions/post-grid',

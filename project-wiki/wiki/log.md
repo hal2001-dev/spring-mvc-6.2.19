@@ -5,6 +5,11 @@
 
 작업 기록 (최신이 위). 형식: 날짜 — 무엇을 / 왜 / 검증 / 관련 문서.
 
+## 2026-12-23 — 자동완성 (FR-31)
+- 요청: 자동완성, 우선 사용자 검색, 다른 대상에도 적용, 결과 항목은 정의 가능 — [components/autocomplete.md](components/autocomplete.md), ADR-027
+- 사용자 테이블이 없어 `app_user` 와 샘플 13명 추가. 로그인은 바꾸지 않음
+- mvn test 142, E2E 45 통과 (임시 PostgreSQL). Oracle 은 스크립트 비교 테스트만
+
 ## 2026-12-23 — 배치 실행 이력에 클래스·메서드 (FR-30)
 - 요청: 이력에서 어느 클래스·메서드인지 보이게 → `batch_execution.class_name`·`method_name`, 화면은 배치 이름 아래 — [components/batch-job.md](components/batch-job.md)
 - mvn test 137 통과. 예전 스키마의 임시 PostgreSQL 로 기동해 컬럼 자동 추가·성공/실패 기록·화면 확인. Oracle 은 미실행, E2E 안 돌림

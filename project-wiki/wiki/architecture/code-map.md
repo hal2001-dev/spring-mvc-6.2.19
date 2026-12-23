@@ -13,12 +13,14 @@ com.example.xiper                 시스템
 ├── access                        접속 모니터링: controller / service / mapper / domain / filter
 ├── batch                         배치 모니터링: controller / service / mapper / domain
 ├── system                        시스템 정보: controller / service
+├── user                          사용자: service / mapper / domain (화면 없음, 자동완성 검색 대상)
 ├── login                         로그인: controller
 ├── sample                        견본 화면: controller / domain
 └── common                        업무가 아닌 공통
     ├── config                    WebAppInitializer, RootConfig, BatchConfig, WebConfig, DbType
     ├── exception, error          ErrorCode·BusinessException / GlobalExceptionResolver·ErrorResponse
     ├── file                      첨부 파일 (API·서비스·저장소, 업무는 AttachmentOwner 구현)
+    ├── autocomplete              자동완성 (API·서비스, 업무는 AutocompleteSource 구현)
     ├── http, sftp, ftp           외부 연동 (HttpApiClient / SftpClient / FtpClient)
     ├── grid, grid.format         그리드 (XML 정의·서비스·API) / 출력 변환 Class
     ├── security, interceptor     CSRF·보안 헤더 / 로그인 체크(ControlInterceptor)
@@ -63,10 +65,12 @@ com.example.xiper                 시스템
 | `batch/service` | `BatchExecutionRecorder`, `BatchHistoryCleanupJob`, `BatchMonitorAspect`, `BatchMonitorService`, `ExternalSyncDemoJob` | @BatchJob 감싸기(@Aspect), 이력 기록, 정리·데모 배치 |
 | `system/controller` | `AdminInterceptor`, `SystemInfoController`, `SystemWebConfigurer` | 화면, 관리자 검사와 등록 |
 | `system/service` | `AdminAccess`, `Masking`, `SystemInfoService` | 조회 항목, 접근 규칙, 값 가리기 ([system-info.md](../components/system-info.md)) |
+| `user/service`, `user/mapper`, `user/domain` | `UserAutocompleteSource`, `UserMapper`, `User` | 사용자 검색 |
 | `login/controller` | `LoginController` |  |
 | `sample/controller` | `SampleFormController`, `SampleUiController` | 폼·UI 견본 |
 | `sample/domain` | `SampleForm` |  |
 | `common` | `RequestContext`, `ServerInfo` | 서버 이름·IP / traceId·세션 키 |
+| `common/autocomplete` | `AutocompleteApiController`, `AutocompleteItem`, `AutocompleteService`, `AutocompleteSource` | 자동완성 ([autocomplete.md](../components/autocomplete.md)) |
 | `common/batch` | `BatchJob` | 배치 표시 어노테이션 ([batch-job.md](../components/batch-job.md)) |
 | `common/code` | `CodeItem`, `CodeService` | 공통코드 (`@codes`) |
 | `common/config` | `BatchConfig`, `DbType`, `RootConfig`, `WebAppInitializer`, `WebConfig` | 기동 구성. `DbType`: db.url → 드라이버·스크립트 |
@@ -114,7 +118,7 @@ com.example.xiper                 시스템
 | `static/js/xiper-grid.js` | 그리드 (XML 메타 → Tabulator) |
 | `static/js/xiper-page.js` | 화면 스크립트 틀 XiperPage + 기본 컴포넌트 grid·tree·progress ([page-script.md](../components/page-script.md)) |
 | `static/js/pages/*.js` | 화면별 스크립트 (정의·생성·이벤트·액션) |
-| `static/js/components/*.js` | 사용자 정의 컴포넌트 (`attachment.js` 첨부 파일, `file-upload.js` 예) |
+| `static/js/components/*.js` | 사용자 정의 컴포넌트 (`attachment.js` 첨부 파일, `autocomplete.js` 자동완성, `file-upload.js` 예) |
 | `messages*.properties` | 다국어 ([i18n.md](../components/i18n.md)) |
 | `static/vendor/tabulator/6.7.1/` | Tabulator min.js·css·LICENSE (MIT) |
 

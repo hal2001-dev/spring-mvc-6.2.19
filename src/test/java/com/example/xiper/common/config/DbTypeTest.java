@@ -45,16 +45,17 @@ class DbTypeTest {
     @Test
     void Oracle_스크립트는_블록_단위로_나뉜다() throws Exception {
         List<String> schema = statements("schema.sql");
-        assertThat(schema).hasSize(15)   // 테이블 4 + 컬럼 추가 1 + 인덱스 10
+        assertThat(schema).hasSize(16)   // 테이블 5 + 컬럼 추가 1 + 인덱스 10
                 .allSatisfy(sql -> assertThat(sql).startsWith("BEGIN").endsWith("END;"));
-        assertThat(statements("data.sql")).singleElement().asString()
-                .startsWith("INSERT INTO post").endsWith("FROM post)");
+        assertThat(statements("data.sql")).satisfiesExactly(
+                post -> assertThat(post).startsWith("INSERT INTO post").endsWith("FROM post)"),
+                user -> assertThat(user).endsWith("FROM app_user)"));
     }
 
     @Test
     void 두_스키마의_테이블과_컬럼이_같고_이름은_30자_이하() throws Exception {
         TreeSet<String> oracle = columns(DbType.ORACLE);
-        assertThat(oracle).hasSize(7 + 16 + 19 + 9).isEqualTo(columns(DbType.POSTGRESQL));
+        assertThat(oracle).hasSize(7 + 16 + 19 + 9 + 6).isEqualTo(columns(DbType.POSTGRESQL));
 
         String ddl = DbType.ORACLE.script("schema.sql").getContentAsString(StandardCharsets.UTF_8);
         assertThat(Pattern.compile("\\b[a-z_]{31,}\\b").matcher(ddl).find()).isFalse();   // 12.1 제한

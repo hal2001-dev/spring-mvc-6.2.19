@@ -5,7 +5,7 @@
 **관련 페이지**: [../features/requirements.md](../features/requirements.md)
 
 ## 요약
-`mvn test` — **128 tests, DB 불필요** (MockMvc standalone + Mockito). DB·렌더링·실제 흐름은 실서버에서 curl·psql 로 확인 (`raw/research/2026-12-22-verification.md`).
+`mvn test` — **142 tests, DB 불필요** (MockMvc standalone + Mockito). DB·렌더링·실제 흐름은 실서버에서 curl·psql 로 확인 (`raw/research/2026-12-22-verification.md`).
 
 | 테스트 클래스 | 수 | 대상 |
 |---|---|---|
@@ -24,6 +24,7 @@
 | `common.task.TaskProgressRegistryTest` | 2 | 진행·완료·실패, 다른 사용자 차단 |
 | `common.security.SecurityTest` | 6 | CSRF 토큰 없음 403·헤더/파라미터·다른 세션 토큰, 보안 헤더·nonce, 정적 파일 캐시, JSON escape, GET form 토큰 제외 |
 | `common.service.ServiceRuleTest` | 4 | 주소 → 서비스 ID·API 여부, 규칙 준수 → 서비스 목록, 위반 4종 → 기동 실패 메시지, 인터셉터 404·403·요청 속성·권한 재료 |
+| `common.autocomplete.AutocompleteApiControllerTest` | 5 | 고른 항목만·순서, 선언하지 않은 항목 400·없는 대상 404·권한 403, 건수 상한, id 중복 → 기동 실패 |
 | `ArchitectureTest` | 5 | 패키지 참조 규칙 (ArchUnit) — [code-map](../architecture/code-map.md) |
 | `common.config.DbTypeTest` | 4 | db.url → DB 종류, Oracle null 바인딩, Oracle 스크립트 문장 분리, 두 스키마의 컬럼 일치 |
 | `common.config.MapperXmlTest` | 5 | Mapper XML 파싱, 인터페이스 메서드 ↔ SQL id 전부, 동적 SQL(그리드 ORDER BY·검색 조건·enum), LIKE 이스케이프 |
@@ -39,7 +40,7 @@
 ```sh
 node e2e/ui-e2e.mjs "$PWD/e2e/profile"      # 프로필은 매번 새로 (rm -rf e2e/profile)
 ```
-검사 41항목 (첨부 6항목 포함): 로그인 리다이렉트, 그리드 렌더링·XML 컬럼·링크, **헤더 클릭 → 서버 sort**, 페이지·검색 파라미터, 셀 수정 PATCH·toast,
+검사 45항목 (첨부 6, 자동완성 4항목 포함): 로그인 리다이렉트, 그리드 렌더링·XML 컬럼·링크, **헤더 클릭 → 서버 sort**, 페이지·검색 파라미터, 셀 수정 PATCH·toast,
 금지어 → 값 복원, 그리드 XSS, toast role, confirm 포커스·Esc, ajax 오류 + 추적 ID, 팝업(서버 조각·내부 검색·선택값), 화면 영역 팝업 복귀,
 로딩 표시/숨김, 진행률 폴링, 트리(지연 로딩·체크 연쇄·부분 체크·키보드), CSRF 403·삭제 확인 form 토큰, 영어 화면·그리드 제목·검증 메시지·한국어 복귀,
 **XiperPage**(영역 분리·정의 간 이벤트, 사용자 정의 컴포넌트, 비동기 액션 버튼 잠금, 그리드 rowClick), **시스템 정보**(비관리자 403·메뉴 숨김, 탭·비밀번호 가림·검색, 번역 누락 0·키보드·DB·SQL 목록), **11개 화면 CSP 위반 0**. 2026-12-22 전부 PASS (콘솔 오류는 의도한 404 하나).

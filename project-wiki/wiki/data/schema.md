@@ -70,6 +70,15 @@ PostgreSQL 16, DB/계정 `board`. 기동 시 `db/schema.sql`(CREATE … IF NOT E
 | created_by, created_at | VARCHAR(50), TIMESTAMP | 올린 사용자, 시각 |
 인덱스: `(service_id, ref_id, sort_order)`
 
+## app_user — 사용자 ([autocomplete](../components/autocomplete.md))
+| 컬럼 | 타입 | 설명 |
+|---|---|---|
+| user_id | VARCHAR(50) PK | |
+| user_name, dept_name, position_name, email | VARCHAR(50/100/50/200) | 이름(필수), 부서, 직위, 이메일 |
+| use_yn | CHAR(1) DEFAULT 'Y' | `N` 이면 검색되지 않는다 |
+
+로그인과는 연결되어 있지 않다 (데모 로그인은 아무 ID 나 통과). 비어 있으면 기동 시 샘플 13명이 들어간다.
+
 ## 보관
 `batch-history-cleanup`(03:00), `access-log-cleanup`(03:10) 배치가 30일 이전 행 삭제.
 

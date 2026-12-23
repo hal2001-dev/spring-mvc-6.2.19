@@ -164,6 +164,9 @@ XiperPage.define('members-form', {
 ### 첨부 파일이 필요하면
 `AttachmentOwner` 구현 하나 + 템플릿에 `fragments/attachment :: box` 한 줄 + 삭제 메서드에서 `deleteAll` ([attachment.md](../components/attachment.md)).
 
+### 검색해서 고르는 입력칸이 필요하면
+`data-component="autocomplete" data-source="users" data-columns="…"`. 다른 대상은 `AutocompleteSource` 구현 하나 ([autocomplete.md](../components/autocomplete.md)).
+
 ## 9. 테스트
 - 컨트롤러: `MockMvcBuilders.standaloneSetup(new MemberController(service)).setHandlerExceptionResolvers(new GlobalExceptionResolver(mapper, true))`
   — `PostControllerTest` 를 복사해서 시작.

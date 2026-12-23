@@ -159,3 +159,19 @@ EXCEPTION WHEN OTHERS THEN
     IF SQLCODE != -955 THEN RAISE; END IF;
 END;
 /
+
+-- 사용자 (자동완성 검색 대상). 로그인과는 아직 연결되지 않음
+BEGIN
+    EXECUTE IMMEDIATE '
+        CREATE TABLE app_user (
+            user_id       VARCHAR2(50 CHAR)  PRIMARY KEY,
+            user_name     VARCHAR2(50 CHAR)  NOT NULL,
+            dept_name     VARCHAR2(100 CHAR),
+            position_name VARCHAR2(50 CHAR),
+            email         VARCHAR2(200 CHAR),
+            use_yn        CHAR(1)            DEFAULT ''Y'' NOT NULL
+        )';
+EXCEPTION WHEN OTHERS THEN
+    IF SQLCODE != -955 THEN RAISE; END IF;
+END;
+/

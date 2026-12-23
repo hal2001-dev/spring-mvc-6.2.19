@@ -82,6 +82,18 @@
     </section>
 
     <section class="ui-card">
+        <h2>자동완성 (사용자 검색)</h2>
+        <p class="muted">이름·ID·부서로 찾습니다 (예: 홍, 영업). 키보드: ↑↓ Enter Esc. 같은 검색 대상이라도 화면마다 보일 항목을 정합니다.</p>
+        <p>이름 · 부서 · 직위</p>
+        <div data-component="autocomplete" data-name="user" data-source="users" data-columns="userName,deptName,positionName"
+             data-field="userId" data-label="사용자 검색" data-placeholder="이름, ID 또는 부서"></div>
+        <p>사용자 ID · 이름 · 이메일, 처음 값 있음</p>
+        <div data-component="autocomplete" data-name="approver" data-source="users" data-columns="userId,userName,email"
+             data-field="approverId" data-label="결재자 검색" data-limit="3" data-value="parksy" data-text="박서연"></div>
+        <p class="ui-result" id="userResult">선택: 없음</p>
+    </section>
+
+    <section class="ui-card">
         <h2>사용자 정의 컴포넌트 · 화면 안의 다른 정의</h2>
         <!-- 사용자 정의 컴포넌트: /js/components/file-upload.js 가 XiperPage.component('file-upload', …) 로 등록 -->
         <div data-component="file-upload" data-name="attach" data-max="3" class="file-upload">
@@ -102,6 +114,7 @@
     </section>
 </main>
 
+<script th:src="@{/js/components/autocomplete.js}"></script>
 <script th:src="@{/js/components/file-upload.js}"></script>
 <script th:src="@{/js/pages/memo-box.js}"></script>
 <script th:src="@{/js/pages/samples-ui.js}"></script>

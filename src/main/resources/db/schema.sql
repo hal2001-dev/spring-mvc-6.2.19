@@ -82,3 +82,13 @@ CREATE TABLE IF NOT EXISTS attachment (
 );
 
 CREATE INDEX IF NOT EXISTS idx_attachment_ref ON attachment (service_id, ref_id, sort_order);
+
+-- 사용자 (자동완성 검색 대상). 로그인과는 아직 연결되지 않음. user 는 예약어라 app_user
+CREATE TABLE IF NOT EXISTS app_user (
+    user_id       VARCHAR(50)  PRIMARY KEY,
+    user_name     VARCHAR(50)  NOT NULL,
+    dept_name     VARCHAR(100),
+    position_name VARCHAR(50),
+    email         VARCHAR(200),
+    use_yn        CHAR(1)      DEFAULT 'Y' NOT NULL
+);

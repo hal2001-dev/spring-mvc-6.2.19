@@ -45,7 +45,7 @@ class MapperXmlTest {
     @Test
     void 모든_Mapper_메서드에_SQL이_있다() {
         for (Class<?> mapper : List.of(PostMapper.class, AccessLogMapper.class, BatchExecutionMapper.class,
-                com.example.xiper.common.file.AttachmentMapper.class)) {
+                com.example.xiper.common.file.AttachmentMapper.class, com.example.xiper.user.mapper.UserMapper.class)) {
             for (Method m : mapper.getDeclaredMethods()) {
                 if (m.isDefault() || m.isSynthetic()) {
                     continue;

@@ -7,6 +7,7 @@
 ### 변경
 - `AttachmentOwner`: `checkReadable/checkWritable(refId)` → `allows(refId, userId, action)`, `storeId()` 추가. 첨부 목록 응답에 `actions`, 허용된 버튼만 표시
 ### 추가
+- 자동완성: `common/autocomplete/*`, 컴포넌트 `autocomplete`, API `/actions/{서비스ID}/api/autocomplete/{대상}`, 사용자 검색(`users`), 테이블 `app_user`(PostgreSQL·Oracle, 비어 있으면 샘플 13명)
 - 배치 실행 이력에 클래스·메서드: `batch_execution.class_name`·`method_name` (기동 시 `ALTER`, `db.init.enabled=false` 면 배포 전에 직접 실행)
 - 외부 연동 FTP·FTPS: `FtpClient(s)`, 설정 `ftp.{이름}.*`, 의존성 `commons-net` (테스트용 `ftpserver-core`)
 - 외부 연동: `HttpApiClient(s)`, `SftpClient(s)`, `ExternalException`, `ErrorCode` `EXTERNAL_ERROR`·`EXTERNAL_TIMEOUT`, 의존성 `com.github.mwiede:jsch` (테스트용 `sshd-sftp`)
