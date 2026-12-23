@@ -38,3 +38,4 @@
 | FR-27 | 첨부 조회·추가·순서 변경·삭제를 업무 권한과 연동, 다른 화면에서 같은 파일 사용 | done | `AttachmentOwner#allows`·`storeId` ([attachment](../components/attachment.md)) | AttachmentServiceTest 8, AttachmentApiControllerTest 1, E2E 41 |
 | FR-28 | HTTP Client·SFTP Wrapper 클래스 | done | `common/http/*`, `common/sftp/*` ([external](../components/external.md)) | HttpApiClientTest 8, SftpClientTest 7 (내장 서버) |
 | FR-29 | FTP Wrapper 클래스 (FTPS 포함) | done | `common/ftp/*` ([external](../components/external.md)) | FtpClientTest 9 (내장 서버) |
+| FR-30 | 배치 실행 이력에 클래스명·메서드명 | done | `BatchMonitorAspect`, `BatchExecution#methodText`, `batch/monitor.html` ([batch-job](../components/batch-job.md)) | BatchMonitorAspectTest 7, DbTypeTest 4, 임시 DB 실측. Oracle 미실행 |

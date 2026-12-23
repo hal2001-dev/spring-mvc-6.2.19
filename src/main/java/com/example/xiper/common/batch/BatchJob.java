@@ -8,7 +8,7 @@ import java.lang.annotation.Target;
 
 /**
  * 배치 메서드 표시. 이 어노테이션이 붙은 메서드는 {@code BatchMonitorAspect} 가
- * 시작·종료 시간, 실행 서버, 성공 여부, 오류 원인을 batch_execution 테이블에 기록한다.
+ * 클래스·메서드, 시작·종료 시간, 실행 서버, 성공 여부, 오류 원인을 batch_execution 테이블에 기록한다.
  *
  * <pre>
  * &#64;BatchJob(name = "post-statistics", description = "게시글 통계 집계")

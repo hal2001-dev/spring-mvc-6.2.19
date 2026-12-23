@@ -42,10 +42,10 @@ public class BatchExecutionRecorder implements SmartInitializingSingleton {
     }
 
     /** @return 실행 기록 id. 저장 실패 시 null */
-    public Long start(String jobName, String description, LocalDateTime startTime) {
+    public Long start(String jobName, String description, String className, String methodName, LocalDateTime startTime) {
         try {
-            return requiresNew.execute(status -> repository.insertRunning(jobName, description, server.name(), server.ip(),
-                    server.processId(), Thread.currentThread().getName(), startTime));
+            return requiresNew.execute(status -> repository.insertRunning(jobName, description, className, methodName,
+                    server.name(), server.ip(), server.processId(), Thread.currentThread().getName(), startTime));
         } catch (RuntimeException e) {
             log.warn("[BATCH] {} 시작 기록 저장 실패: {}", jobName, e.toString());
             return null;

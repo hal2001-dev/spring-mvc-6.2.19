@@ -14,16 +14,19 @@ import org.apache.ibatis.annotations.Param;
 public interface BatchExecutionMapper {
 
     /** RUNNING 으로 시작 기록 → 생성된 id. */
-    default long insertRunning(String jobName, String description, String serverName, String serverIp,
-                               long processId, String threadName, LocalDateTime startTime) {
+    default long insertRunning(String jobName, String description, String className, String methodName,
+                               String serverName, String serverIp, long processId, String threadName, LocalDateTime startTime) {
         GeneratedKey key = new GeneratedKey();
-        insertRunningRow(jobName, description, serverName, serverIp, processId, threadName, startTime, key);
+        insertRunningRow(jobName, description, className, methodName, serverName, serverIp, processId, threadName,
+                startTime, key);
         return key.getId();
     }
 
     /** {@link #insertRunning} 의 SQL. 생성된 id 는 key 에 담긴다. */
     int insertRunningRow(@Param("jobName") String jobName,
                          @Param("description") String description,
+                         @Param("className") String className,
+                         @Param("methodName") String methodName,
                          @Param("serverName") String serverName,
                          @Param("serverIp") String serverIp,
                          @Param("processId") long processId,

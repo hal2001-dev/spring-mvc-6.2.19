@@ -66,7 +66,11 @@
         <tr th:if="${result.content.isEmpty()}"><td colspan="8" class="empty">기록이 없습니다.</td></tr>
         <tr th:each="e : ${result.content}">
             <td class="col-no" th:text="${e.id}">1</td>
-            <td th:text="${e.jobName}">job</td>
+            <td>
+                <span th:text="${e.jobName}">job</span>
+                <div class="sub" th:if="${e.className}" th:text="${e.methodText()}"
+                     th:title="${e.className + '.' + e.methodName}">클래스.메서드</div>
+            </td>
             <td><span class="badge" th:classappend="${#strings.toLowerCase(e.status)}" th:text="${e.status}">SUCCESS</span></td>
             <td th:text="${#temporals.format(e.startTime, 'MM-dd HH:mm:ss')}">시작</td>
             <td th:text="${e.endTime} ? ${#temporals.format(e.endTime, 'MM-dd HH:mm:ss')} : '-'">종료</td>

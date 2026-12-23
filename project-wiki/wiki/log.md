@@ -5,6 +5,11 @@
 
 작업 기록 (최신이 위). 형식: 날짜 — 무엇을 / 왜 / 검증 / 관련 문서.
 
+## 2026-12-23 — 배치 실행 이력에 클래스·메서드 (FR-30)
+- 요청: 이력에서 어느 클래스·메서드인지 보이게 → `batch_execution.class_name`·`method_name`, 화면은 배치 이름 아래 — [components/batch-job.md](components/batch-job.md)
+- mvn test 137 통과. 예전 스키마의 임시 PostgreSQL 로 기동해 컬럼 자동 추가·성공/실패 기록·화면 확인. Oracle 은 미실행, E2E 안 돌림
+- 정정: 아래 FTP 요청의 상대 서버는 기존 코드(J2SSH)를 보니 21번 포트의 SFTP → `SftpClient` 대상. `ssh-keygen` 예전 버전용 지문 조회 명령 추가
+
 ## 2026-12-23 — FTP·FTPS 연동 클래스 (FR-29)
 - 요청: 상대가 21번 포트(FTP)를 써서 FTP Wrapper — [components/external.md](components/external.md), ADR-026
 - 없는 폴더의 목록을 "빈 목록, 성공" 으로 답하는 서버가 있어 비어 있으면 폴더가 있는지 다시 확인

@@ -11,13 +11,14 @@ import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.aop.support.AopUtils;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.AnnotatedElementUtils;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 /**
- * {@link BatchJob} 메서드 실행을 감싸서 시작/종료 시간, 실행 서버, 성공 여부, 오류 원인을 기록한다.
+ * {@link BatchJob} 메서드 실행을 감싸서 클래스·메서드, 시작/종료 시간, 실행 서버, 성공 여부, 오류 원인을 기록한다.
  *
  * <p>가장 바깥에서 실행되도록 순서를 최우선으로 둔다. 배치 메서드에 @Transactional 이 있으면
  * 커밋 실패까지 포함해서 성공/실패를 판단하게 된다.
@@ -48,7 +49,8 @@ public class BatchMonitorAspect {
         LocalDateTime startTime = LocalDateTime.now();
         long startNanos = System.nanoTime();
 
-        Long executionId = recorder.start(jobName, batchJob.description(), startTime);
+        Long executionId = recorder.start(jobName, batchJob.description(),
+                AopUtils.getTargetClass(joinPoint.getTarget()).getName(), method.getName(), startTime);
         log.info("[BATCH] {} 시작 (executionId={}, server={})", jobName, executionId, recorder.server().name());
 
         try {

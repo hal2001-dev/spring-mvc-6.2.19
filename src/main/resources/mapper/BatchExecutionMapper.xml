@@ -4,7 +4,7 @@
 <mapper namespace="com.example.xiper.batch.mapper.BatchExecutionMapper">
 
     <sql id="columns">
-        id, job_name, description, server_name, server_ip, process_id, thread_name, status,
+        id, job_name, description, class_name, method_name, server_name, server_ip, process_id, thread_name, status,
         start_time, end_time, duration_ms, result_message, error_message, error_stack
     </sql>
 
@@ -19,8 +19,8 @@
     <!-- 생성 id 는 key.id 로. keyColumn 이 없으면 Oracle 은 ROWID 를 돌려준다 -->
     <insert id="insertRunningRow" useGeneratedKeys="true" keyProperty="key.id" keyColumn="id">
         INSERT INTO batch_execution
-            (job_name, description, server_name, server_ip, process_id, thread_name, status, start_time)
-        VALUES (#{jobName}, #{description}, #{serverName}, #{serverIp}, #{processId}, #{threadName}, 'RUNNING', #{startTime})
+            (job_name, description, class_name, method_name, server_name, server_ip, process_id, thread_name, status, start_time)
+        VALUES (#{jobName}, #{description}, #{className}, #{methodName}, #{serverName}, #{serverIp}, #{processId}, #{threadName}, 'RUNNING', #{startTime})
     </insert>
 
     <update id="finish">

@@ -159,6 +159,7 @@ public String run() { ... return "게시글 23건 ..."; }   // 반환값 = 실�
 | 기록 | 내용 |
 |---|---|
 | 시작/종료 시간, 소요 ms | 시작 시 RUNNING 으로 넣고 종료 시 갱신 (실행 중인 배치도 보임) |
+| 클래스·메서드 | 실행한 클래스(패키지 포함)와 메서드 |
 | 실행 서버 | 서버 이름, IP, PID, 스레드 |
 | 성공 여부 | SUCCESS / FAILED / ABORTED(실행 중 서버 종료 → 재기동 시 정리) |
 | 오류 원인 | cause 체인 한 줄 (`IllegalStateException: ... ← ConnectException: ...`) + 스택(8000자) |

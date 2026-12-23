@@ -15,6 +15,8 @@ CREATE TABLE IF NOT EXISTS batch_execution (
     id             BIGSERIAL     PRIMARY KEY,
     job_name       VARCHAR(100)  NOT NULL,
     description    VARCHAR(200),
+    class_name     VARCHAR(255),             -- 패키지 포함
+    method_name    VARCHAR(100),
     server_name    VARCHAR(100)  NOT NULL,
     server_ip      VARCHAR(45),
     process_id     BIGINT,
@@ -28,6 +30,9 @@ CREATE TABLE IF NOT EXISTS batch_execution (
     error_stack    TEXT
 );
 
+-- 기존 DB 에 클래스·메서드 추가 (2026-12-23). 이전 기록은 NULL
+ALTER TABLE batch_execution ADD COLUMN IF NOT EXISTS class_name VARCHAR(255);
+ALTER TABLE batch_execution ADD COLUMN IF NOT EXISTS method_name VARCHAR(100);
 CREATE INDEX IF NOT EXISTS idx_batch_execution_job_start ON batch_execution (job_name, start_time DESC);
 CREATE INDEX IF NOT EXISTS idx_batch_execution_start ON batch_execution (start_time DESC);
 CREATE INDEX IF NOT EXISTS idx_batch_execution_status ON batch_execution (status);

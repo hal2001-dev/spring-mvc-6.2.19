@@ -55,7 +55,7 @@ class BatchMonitorAspectTest {
 
     @Test
     void 성공하면_시작과_성공을_기록하고_결과를_넘긴다() {
-        given(recorder.start(eq("ok-job"), eq("정상"), any())).willReturn(1L);
+        given(recorder.start(eq("ok-job"), eq("정상"), eq(SampleJobs.class.getName()), eq("ok"), any())).willReturn(1L);
 
         assertThat(jobs.ok()).isEqualTo("처리 10건");
 
@@ -65,7 +65,7 @@ class BatchMonitorAspectTest {
 
     @Test
     void 실패하면_실패를_기록하고_예외를_그대로_다시_던진다() {
-        given(recorder.start(eq("fail-job"), any(), any())).willReturn(2L);
+        given(recorder.start(eq("fail-job"), any(), any(), any(), any())).willReturn(2L);
 
         assertThatThrownBy(() -> jobs.fail())
                 .isInstanceOf(IllegalStateException.class)
@@ -78,12 +78,12 @@ class BatchMonitorAspectTest {
     @Test
     void 이름이_없으면_클래스명_메서드명() {
         jobs.unnamed();
-        verify(recorder).start(eq("SampleJobs.unnamed"), eq(""), any());
+        verify(recorder).start(eq("SampleJobs.unnamed"), eq(""), eq(SampleJobs.class.getName()), eq("unnamed"), any());
     }
 
     @Test
     void 기록_저장에_실패해도_배치는_실행된다() {
-        given(recorder.start(any(), any(), any())).willReturn(null);
+        given(recorder.start(any(), any(), any(), any(), any())).willReturn(null);
 
         assertThat(jobs.ok()).isEqualTo("처리 10건");
         verify(recorder).success(isNull(), any(), anyLong(), same("처리 10건"));
@@ -92,7 +92,7 @@ class BatchMonitorAspectTest {
     @Test
     void BatchJob_이_없는_메서드는_기록하지_않는다() {
         jobs.notBatch();
-        verify(recorder, never()).start(any(), any(), any());
+        verify(recorder, never()).start(any(), any(), any(), any(), any());
     }
 
     @Test

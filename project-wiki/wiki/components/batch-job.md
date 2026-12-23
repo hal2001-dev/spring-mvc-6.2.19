@@ -41,6 +41,7 @@ batch.daily-settlement.cron=0 30 2 * * *
 | 컬럼 | 내용 |
 |---|---|
 | `status` | 시작 시 `RUNNING` → `SUCCESS` / `FAILED`. 실행 중 서버가 죽으면 다음 기동 때 `ABORTED` |
+| `class_name`, `method_name` | 실행한 클래스(패키지 포함)와 메서드. 자동으로 채워진다. 2026-12-23 이전 기록은 NULL |
 | `start_time`, `end_time`, `duration_ms` | Java 시각 기준, 소요는 nanoTime |
 | `server_name`, `server_ip`, `process_id`, `thread_name` | 어느 서버·프로세스·스레드에서 돌았나 |
 | `result_message` | 반환값 문자열 |
@@ -57,7 +58,7 @@ batch.daily-settlement.cron=0 30 2 * * *
 
 ## 화면 `/actions/batch-monitor`
 - 배치별 현황: 마지막 상태·시작·종료·소요·서버·오류 요약, 최근 24시간 실행/실패 횟수
-- 실행 이력: 배치·상태 필터, 20건/페이지, 오류 원인 펼치면 스택 트레이스
+- 실행 이력: 배치 이름 아래 `클래스.메서드`(마우스를 올리면 패키지까지), 배치·상태 필터, 20건/페이지, 오류 원인 펼치면 스택 트레이스
 - "10초마다 새로고침" 체크 (localStorage 유지)
 
 ## 주의

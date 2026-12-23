@@ -75,7 +75,11 @@ bank.execute(s -> {                                        // 여러 작업을 �
 | `host-key-fingerprint` 또는 `known-hosts-file` | 하나 필수 | 지문은 쉼표로 여러 개 |
 | `port` · `connect-timeout-seconds` · `read-timeout-seconds` | 22 · 10 · 60 | |
 
-- **호스트 키 확인은 끌 수 없다.** 다르면 비밀번호를 보내기 전에 중단한다. 지문은 `ssh-keyscan 호스트 | ssh-keygen -lf -` 로 보고 **상대 기관에 맞는 값인지 확인**한 뒤 적는다.
+- **호스트 키 확인은 끌 수 없다.** 다르면 비밀번호를 보내기 전에 중단한다. 지문은 `ssh-keyscan 호스트 | ssh-keygen -lf -` 로 보고 **상대 기관에 맞는 값인지 확인**한 뒤 적는다. 키가 여러 종류면 쉼표로 모두 적는다.
+  예전 `ssh-keygen` 이라 `-: No such file or directory` 가 나오면:
+  ```bash
+  ssh-keyscan -p 22 -t rsa,ecdsa 호스트 2>/dev/null | grep -v '^#' | while read h t k; do echo "$t SHA256:$(echo "$k" | openssl base64 -d -A | openssl dgst -sha256 -binary | openssl base64)"; done
+  ```
 - 올릴 때는 `이름.part` 로 보낸 뒤 이름을 바꾸고, 받을 때도 끝까지 받은 뒤에만 파일이 생긴다. `list` 에 상대가 올리는 중인 파일이 보일 수 있으니 상대의 완료 규칙(완료 파일, 이름 변경)을 확인한다.
 - 경로에 `*` `?` `\` 를 쓸 수 없다 (라이브러리가 여러 파일로 풀어 한꺼번에 지우는 것을 막음).
 - 오류: `SftpFailure#isNotFound()`, `isTimeout()`.

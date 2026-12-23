@@ -37,6 +37,7 @@ PostgreSQL 16, DB/계정 `board`. 기동 시 `db/schema.sql`(CREATE … IF NOT E
 |---|---|---|
 | id | BIGSERIAL PK | |
 | job_name / description | VARCHAR(100) / VARCHAR(200) | `@BatchJob` |
+| class_name / method_name | VARCHAR(255) / VARCHAR(100) | 실행한 클래스(패키지 포함)·메서드. 2026-12-23 추가(기동 시 `ALTER`), 이전 기록은 NULL |
 | server_name, server_ip, process_id, thread_name | | 실행 위치 |
 | status | VARCHAR(20) | RUNNING / SUCCESS / FAILED / ABORTED |
 | start_time, end_time, duration_ms | TIMESTAMP, TIMESTAMP, BIGINT | |
