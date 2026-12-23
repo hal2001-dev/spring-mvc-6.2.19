@@ -310,7 +310,46 @@ try {
   check('시스템 정보: 관리자 메뉴·#해시 탭·비밀번호 가림·검색·결과 없음 안내', sys.nav && sys.selected === 'config' && sys.serverHidden
      && sys.password === '******' && sys.filtered === 1 && sys.empty, JSON.stringify(sys));
   check('시스템 정보: 메시지 탭·번역 누락 0·키보드 탭 이동·DB·SQL 목록', sys.hash === '#messages' && sys.messages > 100
-     && sys.missing === 0 && sys.afterKey === 'codes' && sys.dbOk && sys.sqls === 24, JSON.stringify(sys));
+     && sys.missing === 0 && sys.afterKey === 'codes' && sys.dbOk && sys.sqls === 30, JSON.stringify(sys));
+
+  // ---------------- 첨부 파일: 시험용 글을 만들어 쓰고 지운다
+  const attachId = await evalJs(`XiperUI.request('POST', '/actions/post/api/posts', { title: '첨부 E2E', author: 'e2e', content: 'x' }).then(p => p.id)`);
+  await go(`http://127.0.0.1:8007/actions/post/${attachId}/edit`);
+  const att = await evalJs(`(async () => {
+     const wait = async f => { for (let i = 0; i < 50; i++) { const v = f(); if (v) return v; await new Promise(r => setTimeout(r, 100)); } return f(); };
+     const box = document.querySelector('.attachment'); const idle = () => !box.querySelector('.attachment-bar button').disabled;
+     const rows = () => [...box.querySelectorAll('tbody tr[data-id]')].map(tr => [...tr.querySelectorAll('td')].slice(0, 3).map(td => td.textContent));
+     const names = () => rows().map(r => r[1]).join('|');
+     const pick = files => { const dt = new DataTransfer(); files.forEach(f => dt.items.add(f)); const i = box.querySelector('input[type=file]'); i.files = dt.files; i.dispatchEvent(new Event('change')); };
+     const r = { head: [...box.querySelectorAll('th')].map(e => e.textContent), empty: box.querySelector('.empty')?.textContent };
+     pick([new File(['가나다'], '보고서 1차.txt'), new File(['x'.repeat(2048)], 'b.txt'), new File(['c'], '<img src=x onerror=window.__att=1>.txt')]);
+     await wait(() => rows().length === 3 && idle()); r.uploaded = rows();
+     r.xss = !!window.__att || !!box.querySelector('img');
+     pick([new File(['x'], 'bad.exe')]); await new Promise(z => setTimeout(z, 300));
+     r.badType = document.querySelector('.ui-toast-warn')?.textContent; r.afterBad = rows().length;
+     box.querySelectorAll('tbody tr')[1].querySelector('[data-move=up]').click();
+     await wait(() => names().startsWith('b.txt') && idle()); r.moved = names(); r.focus = document.activeElement.dataset.move;
+     const tr = box.querySelectorAll('tbody tr'); const dt = new DataTransfer(); const fire = (e, t) => e.dispatchEvent(new DragEvent(t, { bubbles: true, cancelable: true, dataTransfer: dt }));
+     fire(tr[2], 'dragstart'); fire(tr[0], 'dragover'); fire(tr[0], 'drop');
+     await wait(() => names().startsWith('<img') && idle()); r.dragged = names();
+     box.querySelector('tbody tr .attachment-delete').click();
+     (await wait(() => document.querySelector('.ui-dialog .btn.danger, .ui-dialog .ui-dialog-footer button:last-child'))).click();
+     await wait(() => rows().length === 2 && idle()); r.deleted = rows();
+     return r; })()`);
+  check('첨부: 표 항목(순번·파일명·사이즈)·업로드·XSS 텍스트', att.head.slice(0, 3).join() === '순번,파일명,사이즈' && att.empty === '첨부 파일이 없습니다.'
+     && JSON.stringify(att.uploaded.slice(0, 2)) === JSON.stringify([['1', '보고서 1차.txt', '9 B'], ['2', 'b.txt', '2 KB']]) && att.uploaded.length === 3 && !att.xss, JSON.stringify(att));
+  check('첨부: 허용하지 않는 형식 안내·올리지 않음', /bad\.exe/.test(att.badType || '') && att.afterBad === 3, att.badType);
+  check('첨부: 순서 변경(버튼·끌어 놓기)·초점 유지', att.moved.startsWith('b.txt|보고서') && att.focus === 'down' && att.dragged.startsWith('<img') , att.moved + ' → ' + att.dragged);
+  check('첨부: 개별 삭제 후 순번 다시 매김', JSON.stringify(att.deleted.map(r => r[0] + r[1])) === JSON.stringify(['1b.txt', '2보고서 1차.txt']), JSON.stringify(att.deleted));
+  await go(`http://127.0.0.1:8007/actions/post/${attachId}`);
+  const view = await evalJs(`(async () => {
+     const box = document.querySelector('.attachment'); const links = [...box.querySelectorAll('tbody a')];
+     const res = await fetch(links[1].href);
+     return { names: links.map(a => a.textContent), buttons: box.querySelectorAll('button').length, icons: [...box.querySelectorAll('.attachment-icon')].map(i => i.dataset.ext + getComputedStyle(i, '::before').content).join(), status: res.status, body: await res.text(),
+              type: res.headers.get('content-type'), disposition: res.headers.get('content-disposition') }; })()`);
+  check('첨부: 상세 화면은 조회·다운로드만, 순서 유지, 한글 파일명', view.names.join('|') === 'b.txt|보고서 1차.txt' && view.buttons === 0 && view.icons === 'TXT"TXT",TXT"TXT"' && view.body === '가나다'
+     && view.type.startsWith('application/octet-stream') && view.disposition.includes("filename*=UTF-8''" + encodeURIComponent('보고서 1차.txt')), JSON.stringify(view));
+  await evalJs(`XiperUI.request('DELETE', '/actions/post/api/posts/${attachId}').then(() => true)`);
 
   events.length = 0;
   for (const path of ['/actions/system-info', '/actions/post', '/actions/post/23', '/actions/post/new', '/actions/post/23/edit', '/actions/batch-monitor', '/actions/access-monitor', '/actions/post-grid',

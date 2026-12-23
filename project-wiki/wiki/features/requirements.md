@@ -34,3 +34,4 @@
 | FR-23 | Oracle 12c 옵션 (기본 PostgreSQL, 소스만) | needs-review | `common/config/DbType`, `common/sql/GeneratedKey`, `db/oracle/*.sql`, `resources/mapper/*.xml`, pom 프로필 `oracle` | DbTypeTest 4, MapperXmlTest 5, PostgreSQL E2E 35. Oracle 실서버 미검증 |
 | FR-24 | 패키지 `xiper`(시스템) / 업무 / 계층, 화면 스크립트 `xiper-*`·`Xiper*` | done | `com.example.xiper.*` ([code-map](../architecture/code-map.md)), `static/js/xiper-*.js`, `static/css/xiper-ui.css` | mvn test 98, E2E 35 |
 | FR-25 | 패키지 참조 규칙을 테스트로 강제 | done | `src/test/.../ArchitectureTest`, `system/controller/SystemWebConfigurer` | ArchitectureTest 5, 위반 코드로 실패 확인 |
+| FR-26 | 첨부 파일 표(순번·파일명·사이즈): 업로드·목록·순서 변경·개별 삭제·다운로드, 확장자 아이콘 | done | `common/file/*`, `components/attachment.js`, `fragments/attachment.html`, `PostAttachmentOwner` ([attachment](../components/attachment.md)) | AttachmentServiceTest 6, E2E 40 |

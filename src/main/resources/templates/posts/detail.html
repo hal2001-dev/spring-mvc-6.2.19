@@ -19,6 +19,8 @@
         <div class="content" th:text="${post.content}">내용</div>
     </article>
 
+    <div th:replace="~{fragments/attachment :: box(refId=${post.id}, readonly=true)}"></div>
+
     <div class="actions">
         <a th:href="@{/actions/post}" class="btn" th:text="#{common.list}">목록</a>
         <a th:href="@{/actions/post/{id}/edit(id=${post.id})}" class="btn" th:text="#{common.edit}">수정</a>

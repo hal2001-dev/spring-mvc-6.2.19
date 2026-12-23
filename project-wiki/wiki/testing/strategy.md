@@ -5,7 +5,7 @@
 **관련 페이지**: [../features/requirements.md](../features/requirements.md)
 
 ## 요약
-`mvn test` — **103 tests, DB 불필요** (MockMvc standalone + Mockito). DB·렌더링·실제 흐름은 실서버에서 curl·psql 로 확인 (`raw/research/2026-12-22-verification.md`).
+`mvn test` — **110 tests, DB 불필요** (MockMvc standalone + Mockito). DB·렌더링·실제 흐름은 실서버에서 curl·psql 로 확인 (`raw/research/2026-12-22-verification.md`).
 
 | 테스트 클래스 | 수 | 대상 |
 |---|---|---|
@@ -39,7 +39,7 @@
 ```sh
 node e2e/ui-e2e.mjs "$PWD/e2e/profile"      # 프로필은 매번 새로 (rm -rf e2e/profile)
 ```
-검사 35항목: 로그인 리다이렉트, 그리드 렌더링·XML 컬럼·링크, **헤더 클릭 → 서버 sort**, 페이지·검색 파라미터, 셀 수정 PATCH·toast,
+검사 40항목 (첨부 5항목 포함): 로그인 리다이렉트, 그리드 렌더링·XML 컬럼·링크, **헤더 클릭 → 서버 sort**, 페이지·검색 파라미터, 셀 수정 PATCH·toast,
 금지어 → 값 복원, 그리드 XSS, toast role, confirm 포커스·Esc, ajax 오류 + 추적 ID, 팝업(서버 조각·내부 검색·선택값), 화면 영역 팝업 복귀,
 로딩 표시/숨김, 진행률 폴링, 트리(지연 로딩·체크 연쇄·부분 체크·키보드), CSRF 403·삭제 확인 form 토큰, 영어 화면·그리드 제목·검증 메시지·한국어 복귀,
 **XiperPage**(영역 분리·정의 간 이벤트, 사용자 정의 컴포넌트, 비동기 액션 버튼 잠금, 그리드 rowClick), **시스템 정보**(비관리자 403·메뉴 숨김, 탭·비밀번호 가림·검색, 번역 누락 0·키보드·DB·SQL 목록), **11개 화면 CSP 위반 0**. 2026-12-22 전부 PASS (콘솔 오류는 의도한 404 하나).

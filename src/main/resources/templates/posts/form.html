@@ -23,6 +23,12 @@
             <button type="submit" class="btn primary" th:text="${postId == null} ? #{post.register} : #{common.save}">등록</button>
         </div>
     </form>
+
+    <!-- 첨부는 글 번호가 있어야 하므로 수정 화면에서만. 새 글은 안내만 -->
+    <div th:if="${postId != null}">
+        <div th:replace="~{fragments/attachment :: box(refId=${postId}, readonly=false)}"></div>
+    </div>
+    <p th:if="${postId == null}" class="form-help" th:text="#{attach.afterCreate}">첨부 안내</p>
 </main>
 </body>
 </html>

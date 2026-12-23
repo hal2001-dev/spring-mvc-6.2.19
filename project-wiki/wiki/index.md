@@ -20,6 +20,7 @@ Spring MVC 6.2.19(Boot 없음) + JDK 17 + PostgreSQL 게시판 샘플. 공통 �
 | [components/grid.md](components/grid.md) | **그리드** — 서버 XML 컬럼 정의, 서버 정렬·페이징, 출력 변환 Class, 셀 수정, 라이브러리 비교 |
 | [components/ui.md](components/ui.md) | **UI** — toast, alert/confirm, 레이어 팝업, ajax 로딩, 진행률, 트리 |
 | [components/page-script.md](components/page-script.md) | **화면 스크립트 (XiperPage)** — 정의·생성·이벤트·액션 한 파일, 컴포넌트 여러 개·사용자 정의 컴포넌트·정의 여러 개 |
+| [components/attachment.md](components/attachment.md) | **첨부 파일** — 순번·파일명·사이즈 표, 업로드·순서 변경·삭제·다운로드 |
 | [components/service-url.md](components/service-url.md) | **URL 규칙 · 서비스 ID · 권한** — `/actions/{서비스ID}/…`, `@ServiceId`, `ServiceAuthorizer`, `XiperUI.url` |
 | [components/mybatis.md](components/mybatis.md) | **데이터 접근 (MyBatis)** — Mapper 규칙, 동적 SQL, `#{}`/`${}`, record 매핑, SQL 로그 |
 | [components/system-info.md](components/system-info.md) | **시스템 정보 화면** — 서버 환경·설정·메시지 조회, 보여 주지 않는 것, 접근 제어 |
@@ -40,7 +41,7 @@ Spring MVC 6.2.19(Boot 없음) + JDK 17 + PostgreSQL 게시판 샘플. 공통 �
 
 ## 참조
 - [api/endpoints.md](api/endpoints.md) · [data/schema.md](data/schema.md) · [config/files.md](config/files.md)
-- [testing/strategy.md](testing/strategy.md) — 93 단위 테스트 + 브라우저 E2E 35항목
+- [testing/strategy.md](testing/strategy.md) — 110 단위 테스트 + 브라우저 E2E 40항목
 - [deployment/ports.md](deployment/ports.md) · [deployment/runbook.md](deployment/runbook.md)
 - [onboarding/setup.md](onboarding/setup.md) · [onboarding/new-screen.md](onboarding/new-screen.md)
 - [troubleshooting/common.md](troubleshooting/common.md)

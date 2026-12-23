@@ -1,5 +1,6 @@
 package com.example.xiper.post.service;
 
+import com.example.xiper.common.file.AttachmentService;
 import com.example.xiper.common.paging.PageResult;
 import com.example.xiper.post.domain.Post;
 import com.example.xiper.post.domain.PostForm;
@@ -20,9 +21,11 @@ public class PostService {
     static final List<String> FORBIDDEN_WORDS = List.of("광고", "도박", "스팸");
 
     private final PostMapper postMapper;
+    private final AttachmentService attachments;
 
-    public PostService(PostMapper postMapper) {
+    public PostService(PostMapper postMapper, AttachmentService attachments) {
         this.postMapper = postMapper;
+        this.attachments = attachments;
     }
 
     public PageResult<Post> getPage(int page, String keyword) {
@@ -65,6 +68,7 @@ public class PostService {
         if (postMapper.delete(id) == 0) {
             throw new PostNotFoundException(id);
         }
+        attachments.deleteAll(PostAttachmentOwner.SERVICE_ID, id);
     }
 
     private static void checkForbiddenWords(PostForm form) {

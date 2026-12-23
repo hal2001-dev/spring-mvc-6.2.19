@@ -58,6 +58,17 @@ PostgreSQL 16, DB/계정 `board`. 기동 시 `db/schema.sql`(CREATE … IF NOT E
 | error_code | VARCHAR(50) | GlobalExceptionResolver 가 처리한 코드 |
 인덱스: `(start_time DESC)`, `(user_id, start_time DESC)`, `(client_ip, start_time DESC)`, `(session_id)`
 
+## attachment — 첨부 파일 정보 ([attachment](../components/attachment.md))
+| 컬럼 | 타입 | 설명 |
+|---|---|---|
+| id | BIGSERIAL PK | |
+| service_id, ref_id | VARCHAR(50), BIGINT | 파일이 달린 대상 (예: `post` + 글 번호). 외래 키 없음 |
+| file_name, file_size | VARCHAR(200), BIGINT | 원래 이름, 바이트 |
+| stored_path | VARCHAR(200) | `file.upload-dir` 아래 상대 경로 |
+| sort_order | INTEGER | 표시 순서 |
+| created_by, created_at | VARCHAR(50), TIMESTAMP | 올린 사용자, 시각 |
+인덱스: `(service_id, ref_id, sort_order)`
+
 ## 보관
 `batch-history-cleanup`(03:00), `access-log-cleanup`(03:10) 배치가 30일 이전 행 삭제.
 

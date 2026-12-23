@@ -60,6 +60,14 @@ curl -b c.txt -H 'Content-Type: application/json' -d '{"title":"t","author":"a",
 | GET | `/actions/{서비스ID}/api/grids/{id}/data?page=&size=&sort=field,dir&sort=…&검색조건…` | `{data, page, size, totalCount, totalPages, last_page, last_row}` |
 | PATCH | `/actions/{서비스ID}/api/grids/{id}/rows/{key}` | `{"field": 값}` editable 컬럼만 → 수정 후 행 |
 
+## 첨부 파일 API (`AttachmentApiController`) — [components/attachment.md](../components/attachment.md)
+`{서비스ID}` 에 `AttachmentOwner` 구현이 있어야 한다 (지금은 `post`). 없으면 404.
+| 메서드 | URL | 설명 |
+|---|---|---|
+| GET, POST | `/actions/{서비스ID}/api/files/{refId}` | 목록 · 업로드(multipart `file`) |
+| PUT | `/actions/{서비스ID}/api/files/{refId}/order` | 순서 변경 `{"ids":[…]}` |
+| GET, DELETE | `/actions/{서비스ID}/api/files/{refId}/{id}` | 다운로드 · 삭제 |
+
 ## UI 견본 API (`SampleUiController`) — [components/ui.md](../components/ui.md)
 | 메서드 | URL | 설명 |
 |---|---|---|

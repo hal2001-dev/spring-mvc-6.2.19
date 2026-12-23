@@ -5,6 +5,11 @@
 
 작업 기록 (최신이 위). 형식: 날짜 — 무엇을 / 왜 / 검증 / 관련 문서.
 
+## 2026-12-23 — 첨부 파일 (FR-26)
+- 공통 첨부 API·컴포넌트 추가, 게시글에 적용 — [components/attachment.md](components/attachment.md), ADR-024
+- 50MB 초과 요청이 컨테이너 오류 화면/500 으로 나가던 원인: `HiddenHttpMethodFilter`·언어 인터셉터의 `getParameter` 가 본문을 먼저 해석 → 업로드는 건너뛰게 해서 413 JSON
+- mvn test 110, E2E 40 통과 (PostgreSQL). Oracle 은 스크립트 비교 테스트만
+
 ## 2026-12-23 — 패키지 참조 규칙 테스트 (FR-25)
 - 요청: 업무 간 참조 규칙을 테스트로 강제
 - 발견: import 만 보고 "지켜짐" 이라 판단했으나 `WebConfig` 가 전체 클래스 이름으로 `system` 의 `AdminAccess`·`AdminInterceptor` 를 참조 (공통 → 업무, 순환). 예외를 두지 않고 `SystemWebConfigurer` 로 등록 이동

@@ -7,6 +7,7 @@ import static org.mockito.Mockito.verify;
 
 import com.example.xiper.common.exception.BusinessException;
 import com.example.xiper.common.exception.ErrorCode;
+import com.example.xiper.common.file.AttachmentService;
 import com.example.xiper.post.domain.PostForm;
 import com.example.xiper.post.exception.PostNotFoundException;
 import com.example.xiper.post.mapper.PostMapper;
@@ -21,6 +22,9 @@ class PostServiceTest {
 
     @Mock
     PostMapper repository;
+
+    @Mock
+    AttachmentService attachments;
 
     @InjectMocks
     PostService service;
@@ -48,5 +52,12 @@ class PostServiceTest {
         assertThatThrownBy(() -> service.update(9L, form("제목", "내용")))
                 .isInstanceOf(PostNotFoundException.class)
                 .hasMessageContaining("id=9");
+    }
+
+    @Test
+    void 글을_지우면_첨부도_지운다() {
+        org.mockito.BDDMockito.given(repository.delete(3L)).willReturn(1);
+        service.delete(3L);
+        verify(attachments).deleteAll("post", 3L);
     }
 }

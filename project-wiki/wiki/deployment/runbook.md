@@ -19,7 +19,7 @@ mvn jetty:run "-Dbatch.post-statistics.cron=*/15 * * * * *" "-Dbatch.external-sy
 
 ## 빌드 / 배포
 ```sh
-mvn test             # 103 tests
+mvn test             # 110 tests
 mvn package          # target/board.war → Tomcat 10.1+ webapps/ROOT.war
 ```
 Oracle 12c 용 WAR 는 `mvn package -Poracle` (드라이버 포함), 접속 정보는 `DB_URL`·`DB_USERNAME`·`DB_PASSWORD`.

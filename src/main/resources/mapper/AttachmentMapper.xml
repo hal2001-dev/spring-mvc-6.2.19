@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- PostgreSQL·Oracle 12c 공용 SQL (표준 문법만). attachment 테이블. com.example.xiper.common.file.AttachmentMapper -->
+<mapper namespace="com.example.xiper.common.file.AttachmentMapper">
+
+    <sql id="columns">
+        id, service_id, ref_id, file_name, file_size, stored_path, sort_order, created_by, created_at
+    </sql>
+
+    <select id="findAll" resultType="com.example.xiper.common.file.Attachment">
+        SELECT <include refid="columns"/>
+          FROM attachment
+         WHERE service_id = #{serviceId} AND ref_id = #{refId}
+         ORDER BY sort_order, id
+    </select>
+
+    <select id="findOne" resultType="com.example.xiper.common.file.Attachment">
+        SELECT <include refid="columns"/>
+          FROM attachment
+         WHERE id = #{id} AND service_id = #{serviceId} AND ref_id = #{refId}
+    </select>
+
+    <insert id="insertRow" useGeneratedKeys="true" keyProperty="key.id" keyColumn="id">
+        INSERT INTO attachment (service_id, ref_id, file_name, file_size, stored_path, sort_order, created_by)
+        VALUES (#{serviceId}, #{refId}, #{fileName}, #{fileSize}, #{storedPath}, #{sortOrder}, #{createdBy})
+    </insert>
+
+    <update id="updateSortOrder">
+        UPDATE attachment SET sort_order = #{sortOrder} WHERE id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM attachment WHERE id = #{id}
+    </delete>
+
+    <delete id="deleteAll">
+        DELETE FROM attachment WHERE service_id = #{serviceId} AND ref_id = #{refId}
+    </delete>
+</mapper>

@@ -26,7 +26,15 @@ public enum ErrorCode {
     // 그리드
     GRID_NOT_FOUND(HttpStatus.NOT_FOUND, "요청하신 목록 정의를 찾을 수 없습니다."),
     GRID_INVALID_SORT(HttpStatus.BAD_REQUEST, "정렬할 수 없는 항목입니다."),
-    GRID_FIELD_NOT_EDITABLE(HttpStatus.BAD_REQUEST, "수정할 수 없는 항목입니다.");
+    GRID_FIELD_NOT_EDITABLE(HttpStatus.BAD_REQUEST, "수정할 수 없는 항목입니다."),
+
+    // 첨부 파일
+    FILE_NOT_FOUND(HttpStatus.NOT_FOUND, "파일을 찾을 수 없습니다. 이미 삭제되었을 수 있습니다."),
+    FILE_EMPTY(HttpStatus.BAD_REQUEST, "내용이 없는 파일은 올릴 수 없습니다."),
+    FILE_TOO_LARGE(HttpStatus.PAYLOAD_TOO_LARGE, "파일이 너무 큽니다."),
+    FILE_TOO_MANY(HttpStatus.BAD_REQUEST, "더 이상 첨부할 수 없습니다."),
+    FILE_TYPE_NOT_ALLOWED(HttpStatus.BAD_REQUEST, "첨부할 수 없는 파일 형식입니다."),
+    FILE_LIST_CHANGED(HttpStatus.CONFLICT, "첨부 목록이 그사이 바뀌었습니다. 다시 시도해 주세요.");
 
     private final HttpStatus status;
     private final String message;

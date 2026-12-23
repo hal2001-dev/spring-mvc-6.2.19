@@ -62,3 +62,18 @@ CREATE INDEX IF NOT EXISTS idx_access_log_session ON access_log (session_id);
 -- 기존 DB 에 service_id 추가 (2026-12-22 URL 규칙 /actions/{서비스ID}). schema.sql 은 IF NOT EXISTS 방식이라 컬럼 추가는 ALTER 로
 ALTER TABLE access_log ADD COLUMN IF NOT EXISTS service_id VARCHAR(50);
 CREATE INDEX IF NOT EXISTS idx_access_log_service ON access_log (service_id, start_time DESC);
+
+-- 첨부 파일 정보 (본문은 디스크 file.upload-dir). service_id + ref_id = 파일이 달린 대상 (예: post + 게시글 id)
+CREATE TABLE IF NOT EXISTS attachment (
+    id          BIGSERIAL    PRIMARY KEY,
+    service_id  VARCHAR(50)  NOT NULL,
+    ref_id      BIGINT       NOT NULL,
+    file_name   VARCHAR(200) NOT NULL,
+    file_size   BIGINT       NOT NULL,
+    stored_path VARCHAR(200) NOT NULL,
+    sort_order  INTEGER      NOT NULL,
+    created_by  VARCHAR(50),
+    created_at  TIMESTAMP    NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_attachment_ref ON attachment (service_id, ref_id, sort_order);

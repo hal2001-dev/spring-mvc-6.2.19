@@ -383,14 +383,15 @@
             return Promise.reject(new Error('사이트 내부 경로만 호출할 수 있습니다: ' + url));
         }
         var headers = { 'Accept': opts.accept || 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
-        if (body !== undefined) { headers['Content-Type'] = 'application/json'; }
+        var multipart = body instanceof FormData;      // 파일 업로드: Content-Type(boundary 포함)은 브라우저가 붙인다
+        if (body !== undefined && !multipart) { headers['Content-Type'] = 'application/json'; }
         if (!/^(GET|HEAD|OPTIONS)$/i.test(method)) {
             var token = csrfToken();          // 상태를 바꾸는 요청에는 CSRF 토큰 (서버 CsrfInterceptor)
             if (token) { headers['X-CSRF-TOKEN'] = token; }
         }
         return fetch(url, {
             method: method, headers: headers, credentials: 'same-origin',
-            body: body === undefined ? undefined : JSON.stringify(body)
+            body: body === undefined || multipart ? body : JSON.stringify(body)
         }).then(function (res) {
             return res.text().then(function (text) {
                 var isJson = (res.headers.get('Content-Type') || '').indexOf('json') >= 0;
@@ -410,7 +411,7 @@
     }
 
     /**
-     * JSON 호출.
+     * JSON 호출. body 가 FormData 면 파일 업로드(multipart)로 보낸다.
      * @param {{loader?: boolean|string, errorAlert?: boolean}} [options]
      *        loader 기본 true(문자열이면 안내 문구), errorAlert 기본 true(실패 시 메시지 창)
      * @returns {Promise<*>} 실패하면 reject(error) — error.response 에 서버 ErrorResponse

@@ -27,6 +27,9 @@ import org.springframework.web.method.annotation.HandlerMethodValidationExceptio
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
@@ -188,6 +191,17 @@ public class GlobalExceptionResolver implements HandlerExceptionResolver {
         }
         if (ex instanceof NoHandlerFoundException || ex instanceof NoResourceFoundException) {
             return new Resolved(ErrorCode.NOT_FOUND, ex.getMessage());
+        }
+        // 컨테이너 한도(AttachmentService.REQUEST_LIMIT_MB) 초과. 설정 한도 초과는 AttachmentService 가 먼저 잡는다
+        if (ex instanceof MaxUploadSizeExceededException) {
+            return new Resolved(ErrorCode.FILE_TOO_LARGE, ex.getMessage());
+        }
+        if (ex instanceof MultipartException) {
+            return new Resolved(ErrorCode.BAD_REQUEST, "업로드 본문을 읽을 수 없음: "
+                    + NestedExceptionUtils.getMostSpecificCause(ex).getMessage());
+        }
+        if (ex instanceof MissingServletRequestPartException mp) {
+            return new Resolved(ErrorCode.BAD_REQUEST, "업로드 항목 '" + mp.getRequestPartName() + "' 누락");
         }
         // 그 밖의 Spring MVC 표준 예외 (상태 코드를 알고 있음)
         if (ex instanceof org.springframework.web.ErrorResponse er) {

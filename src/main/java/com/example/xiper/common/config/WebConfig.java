@@ -135,6 +135,14 @@ public class WebConfig implements WebMvcConfigurer {
         // 업무 전용 인터셉터는 여기 적지 않는다 — 그 업무의 WebMvcConfigurer 가 order(1 이상)로 등록 (예: SystemWebConfigurer)
     }
 
+    /** multipart 요청 해석. 빈 이름 고정 ("multipartResolver"). 한도는 WebAppInitializer. */
+    @Bean
+    public org.springframework.web.multipart.MultipartResolver multipartResolver() {
+        var resolver = new org.springframework.web.multipart.support.StandardServletMultipartResolver();
+        resolver.setResolveLazily(true);   // 로그인·CSRF 검사를 통과한 뒤에 본문을 해석
+        return resolver;
+    }
+
     /** th:action form 에 hidden _csrf 자동 추가. 빈 이름 고정 ("requestDataValueProcessor"). */
     @Bean
     public RequestDataValueProcessor requestDataValueProcessor() {

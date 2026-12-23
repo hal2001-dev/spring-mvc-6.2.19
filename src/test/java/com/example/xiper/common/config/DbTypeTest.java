@@ -45,7 +45,7 @@ class DbTypeTest {
     @Test
     void Oracle_스크립트는_블록_단위로_나뉜다() throws Exception {
         List<String> schema = statements("schema.sql");
-        assertThat(schema).hasSize(12)   // 테이블 3 + 인덱스 9
+        assertThat(schema).hasSize(14)   // 테이블 4 + 인덱스 10
                 .allSatisfy(sql -> assertThat(sql).startsWith("BEGIN").endsWith("END;"));
         assertThat(statements("data.sql")).singleElement().asString()
                 .startsWith("INSERT INTO post").endsWith("FROM post)");
@@ -54,7 +54,7 @@ class DbTypeTest {
     @Test
     void 두_스키마의_테이블과_컬럼이_같고_이름은_30자_이하() throws Exception {
         TreeSet<String> oracle = columns(DbType.ORACLE);
-        assertThat(oracle).hasSize(7 + 14 + 19).isEqualTo(columns(DbType.POSTGRESQL));
+        assertThat(oracle).hasSize(7 + 14 + 19 + 9).isEqualTo(columns(DbType.POSTGRESQL));
 
         String ddl = DbType.ORACLE.script("schema.sql").getContentAsString(StandardCharsets.UTF_8);
         assertThat(Pattern.compile("\\b[a-z_]{31,}\\b").matcher(ddl).find()).isFalse();   // 12.1 제한

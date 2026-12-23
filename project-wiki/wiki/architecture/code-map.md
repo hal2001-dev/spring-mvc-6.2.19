@@ -18,6 +18,7 @@ com.example.xiper                 시스템
 └── common                        업무가 아닌 공통
     ├── config                    WebAppInitializer, RootConfig, BatchConfig, WebConfig, DbType
     ├── exception, error          ErrorCode·BusinessException / GlobalExceptionResolver·ErrorResponse
+    ├── file                      첨부 파일 (API·서비스·저장소, 업무는 AttachmentOwner 구현)
     ├── grid, grid.format         그리드 (XML 정의·서비스·API) / 출력 변환 Class
     ├── security, interceptor     CSRF·보안 헤더 / 로그인 체크(ControlInterceptor)
     ├── service                   @ServiceId, URL 규칙 검사, ServiceAuthorizer
@@ -49,7 +50,7 @@ com.example.xiper                 시스템
 | `post/domain` | `Post`, `PostForm` | 조회 record, 입력 폼 |
 | `post/exception` | `ForbiddenWordException`, `PostNotFoundException` |  |
 | `post/mapper` | `PostMapper` |  |
-| `post/service` | `PostGridProvider`, `PostService`, `PostStatisticsJob` | 조회수·금지어 규칙, 그리드 제공자, 통계 배치 |
+| `post/service` | `PostAttachmentOwner`, `PostGridProvider`, `PostService`, `PostStatisticsJob` | 조회수·금지어 규칙, 그리드 제공자, 통계 배치 |
 | `access/controller` | `AccessMonitorController` |  |
 | `access/domain` | `AccessLog`, `AccessLogSearch`, `AccessStats` |  |
 | `access/filter` | `AccessLogFilter` | 요청별 접속 정보 수집 |
@@ -71,6 +72,7 @@ com.example.xiper                 시스템
 | `common/crypto` | `ConfigCrypto`, `EncryptablePropertySourceFactory` | 설정 암호화 ([config-encryption.md](../components/config-encryption.md)) |
 | `common/error` | `ErrorResponse`, `GlobalExceptionResolver` | 예외 → 화면/JSON ([exception.md](../components/exception.md)) |
 | `common/exception` | `BusinessException`, `ErrorCode` |  |
+| `common/file` | `Attachment`, `AttachmentApiController`, `AttachmentList`, `AttachmentMapper`, `AttachmentOwner`, `AttachmentService`, `FileStorage` | 첨부 파일 ([attachment.md](../components/attachment.md)) |
 | `common/form` | `FormMetadata` | 검증 어노테이션 → 입력 속성 (`@formMeta`) |
 | `common/grid` | `GridApiController`, `GridColumn`, `GridDataProvider`, `GridDefinition`, `GridDefinitionLoader`, `GridFormatter`, `GridQuery`, `GridRegistry`, `GridService`, `GridSort`, `GridValidationException`, `RowReader` | 그리드 ([grid.md](../components/grid.md)) |
 | `common/grid/format` | `CodeLabelFormatter`, `DateTimeFormatter`, `NumberFormatter`, `RelativeTimeFormatter` | 출력 변환 Class |
@@ -93,7 +95,7 @@ com.example.xiper                 시스템
 | `messages.properties` | typeMismatch 문구 |
 | `logback.xml` | `[%X{traceId:--}]` 패턴, JDBC SQL DEBUG |
 | `db/oracle/*.sql` | Oracle 12c 용 스키마·샘플 글·계정 생성 예 |
-| `db/schema.sql`, `db/data.sql` | 테이블 3개, 샘플 글 23건 (비어 있을 때만) |
+| `db/schema.sql`, `db/data.sql` | 테이블 4개, 샘플 글 23건 (비어 있을 때만) |
 | `mapper/*.xml` | MyBatis SQL (PostgreSQL·Oracle 공용) |
 | `templates/fragments/common.html` | head, header(메뉴·로그인 상태), flash |
 | `templates/fragments/form.html` | 폼 컴포넌트 ([components/form.md](../components/form.md)) |
@@ -108,7 +110,7 @@ com.example.xiper                 시스템
 | `static/js/xiper-grid.js` | 그리드 (XML 메타 → Tabulator) |
 | `static/js/xiper-page.js` | 화면 스크립트 틀 XiperPage + 기본 컴포넌트 grid·tree·progress ([page-script.md](../components/page-script.md)) |
 | `static/js/pages/*.js` | 화면별 스크립트 (정의·생성·이벤트·액션) |
-| `static/js/components/*.js` | 사용자 정의 컴포넌트 (`file-upload.js` 예) |
+| `static/js/components/*.js` | 사용자 정의 컴포넌트 (`attachment.js` 첨부 파일, `file-upload.js` 예) |
 | `messages*.properties` | 다국어 ([i18n.md](../components/i18n.md)) |
 | `static/vendor/tabulator/6.7.1/` | Tabulator min.js·css·LICENSE (MIT) |
 

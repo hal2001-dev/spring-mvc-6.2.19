@@ -1,5 +1,8 @@
 package com.example.xiper.common.i18n;
 
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
 import java.util.Locale;
 import org.springframework.web.servlet.i18n.LocaleChangeInterceptor;
@@ -15,6 +18,16 @@ public class SupportedLocaleChangeInterceptor extends LocaleChangeInterceptor {
     public SupportedLocaleChangeInterceptor() {
         setParamName("lang");
         setIgnoreInvalidLocale(true);
+    }
+
+    /** 업로드 요청은 건너뛴다: 파라미터를 읽는 순간 본문 전체가 로그인·CSRF 검사 전에 해석된다. */
+    @Override
+    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws ServletException {
+        String type = request.getContentType();
+        if (type != null && type.toLowerCase(Locale.ROOT).startsWith("multipart/")) {
+            return true;
+        }
+        return super.preHandle(request, response, handler);
     }
 
     @Override

@@ -79,7 +79,7 @@ mvn jetty:run "-Dbatch.post-statistics.cron=*/15 * * * * *" "-Dbatch.external-sy
 ```
 
 ```sh
-mvn test                      # 단위·MockMvc 테스트 103개 (DB 불필요)
+mvn test                      # 단위·MockMvc 테스트 110개 (DB 불필요)
 mvn package                   # target/board.war
 ```
 
@@ -96,6 +96,7 @@ com.example.xiper                 시스템
 └── common                        업무가 아닌 공통
     ├── config                    WebAppInitializer, RootConfig, BatchConfig, WebConfig, DbType
     ├── exception, error          ErrorCode·BusinessException / GlobalExceptionResolver·ErrorResponse
+    ├── file                      첨부 파일 (API·서비스·저장소, 업무는 AttachmentOwner 구현)
     ├── grid, grid.format         그리드 (XML 정의·서비스·API) / 출력 변환 Class
     ├── security, interceptor     CSRF·보안 헤더 / 로그인 체크(ControlInterceptor)
     ├── service                   @ServiceId, URL 규칙 검사, ServiceAuthorizer
@@ -212,6 +213,14 @@ XiperUI.tree(el, { url: '/actions/sample-ui/api/tree', checkable: true, onSelect
 ```
 자세히: [`project-wiki/wiki/components/ui.md`](project-wiki/wiki/components/ui.md)
 
+## 첨부 파일
+순번·파일명(확장자 아이콘)·사이즈 표에서 업로드, 순서 변경, 개별 삭제, 다운로드. 게시글 상세·수정 화면에 적용되어 있다.
+```html
+<div th:replace="~{fragments/attachment :: box(refId=${post.id}, readonly=false)}"></div>
+```
+업무는 `AttachmentOwner`(대상 존재·권한 확인)만 구현한다. 파일은 `file.upload-dir`(기본 `data/files`)에 저장하고, 개수·크기·확장자 제한은 `context.properties` 의 `file.*`.
+자세히: [`project-wiki/wiki/components/attachment.md`](project-wiki/wiki/components/attachment.md)
+
 ## 화면 스크립트 (`XiperPage`)
 화면 JS 는 `static/js/pages/{화면}.js` 한 파일에 정의 → 생성 → 이벤트 → 액션. 템플릿 `<body data-page="화면">`.
 ```js
@@ -253,8 +262,8 @@ java -cp target/classes com.example.xiper.common.crypto.ConfigCrypto encrypt   #
 ## 테스트
 
 ```sh
-mvn test                                   # 103 tests (DB 불필요)
-node e2e/ui-e2e.mjs "$PWD/e2e/profile"     # 브라우저 E2E 35항목 (서버·DB 실행 중, 헤드리스 Chrome)
+mvn test                                   # 110 tests (DB 불필요)
+node e2e/ui-e2e.mjs "$PWD/e2e/profile"     # 브라우저 E2E 40항목 (서버·DB 실행 중, 헤드리스 Chrome)
 ```
 
 ## URL
@@ -274,6 +283,7 @@ node e2e/ui-e2e.mjs "$PWD/e2e/profile"     # 브라우저 E2E 35항목 (서버·
 | GET/POST/PUT/DELETE | `/actions/post/api/posts[/{id}]` | 게시판 JSON API |
 | GET | `/actions/post-grid` | 그리드 견본 |
 | GET, PATCH | `/actions/{서비스ID}/api/grids/{id}/meta`, `/data`, `/rows/{key}` | 그리드 API |
+| GET, POST, PUT, DELETE | `/actions/{서비스ID}/api/files/{refId}[/order, /{id}]` | 첨부 파일 API |
 | GET/POST | `/actions/sample-form` | 폼 컴포넌트 견본 |
 | GET | `/actions/sample-ui` | UI 컴포넌트 견본 |
 

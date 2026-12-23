@@ -21,7 +21,7 @@ Boot 가 숨기는 설정(메시지 컨버터, 리졸버 순서, 정적 리소�
 
 ## 현재 상태 (2026-12-23)
 - 요구 FR-1 ~ FR-15 구현 완료, FR-8·9 (Filter·XSS 대응)는 제안 후 결정 대기
-- `mvn test` 103 통과, 브라우저 E2E 35항목 통과 (PostgreSQL)
+- `mvn test` 110 통과, 브라우저 E2E 40항목 통과 (PostgreSQL)
 - Oracle 12c 는 옵션 (`-Poracle`) — 실서버 미검증
 - 실행: `docker compose up -d --wait && mvn jetty:run` → http://127.0.0.1:8007
 

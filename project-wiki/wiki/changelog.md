@@ -5,6 +5,9 @@
 
 ## 2026-12-23
 ### 추가
+- 첨부 파일: `common/file/*`, 테이블 `attachment`(PostgreSQL·Oracle), 공통 API `/actions/{서비스ID}/api/files/{refId}`, 컴포넌트 `attachment`(확장자 아이콘 포함), 설정 `file.*`, `ErrorCode` `FILE_*` 6개. 게시글 상세·수정 화면에 적용
+- `XiperUI.request/ajax`: body 가 `FormData` 면 multipart 로 전송
+- `_method` 변환 필터는 `/api/` 주소에서, 언어 전환은 업로드 요청에서 건너뜀 (본문을 로그인 검사 뒤에 해석)
 - `ArchitectureTest` (ArchUnit 1.5.1, test 범위): 패키지 참조 규칙 5개
 ### 변경
 - `AdminInterceptor` 등록을 `WebConfig` 에서 `system/controller/SystemWebConfigurer` 로 이동 (동작 동일)

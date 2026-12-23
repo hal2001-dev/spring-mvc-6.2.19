@@ -70,3 +70,44 @@
 @media (prefers-reduced-motion: reduce) {
     .ui-toast, .ui-spinner, .ui-progress-fill, .ui-progress-indeterminate .ui-progress-fill { animation: none; transition: none; }
 }
+
+/* ---------- 첨부 파일 (js/components/attachment.js) ---------- */
+.attachment-box { margin-top: 24px; padding-top: 4px; border-top: 1px solid #eee; }
+.attachment-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 8px 0; }
+.attachment-hint { font-size: 13px; color: #666; }
+.attachment-table { table-layout: fixed; }
+.attachment-table .col-seq { width: 56px; }
+.attachment-table .col-size { width: 96px; }
+.attachment-table .col-order { width: 92px; }
+.attachment-table .col-delete { width: 84px; }
+.attachment-table td.col-name { word-break: break-all; }
+.attachment-table td.col-size { text-align: right; font-variant-numeric: tabular-nums; }
+.attachment-table .empty { padding: 20px; }
+.attachment-table tr[draggable=true] { cursor: grab; }
+.attachment-table tr.dragging { opacity: .4; }
+.attachment-table tr.drop-target td { background: #dbe7fb; }
+.attachment-move { padding: 3px 8px; margin: 0 2px; font-size: 12px; }
+.attachment-delete { padding: 3px 10px; font-size: 13px; }
+.attachment button:disabled { opacity: .4; cursor: default; }
+.attachment-status { min-height: 1.4em; margin: 6px 0 0; font-size: 13px; color: #555; }
+/* 확장자 아이콘: 모서리가 접힌 종이 모양 */
+.attachment-icon { display: inline-flex; align-items: flex-end; justify-content: center; box-sizing: border-box; width: 28px; height: 32px;
+    margin-right: 8px; padding-bottom: 5px; vertical-align: middle; border-radius: 3px; background: #5f6b7a; color: #fff;
+    clip-path: polygon(0 0, 70% 0, 100% 26%, 100% 100%, 0 100%); }
+.attachment-icon::before { content: attr(data-ext); font: 700 9px/1 Arial, sans-serif; }
+.attachment-icon[data-kind=pdf] { background: #c62828; }
+.attachment-icon[data-kind=word] { background: #1d5fbf; }
+.attachment-icon[data-kind=hangul] { background: #0b7285; }
+.attachment-icon[data-kind=sheet] { background: #1b7a43; }
+.attachment-icon[data-kind=slide] { background: #b8480f; }
+.attachment-icon[data-kind=archive] { background: #7a5c10; }
+.attachment-icon[data-kind=image] { background: #7b3fb5; }
+@media (max-width: 600px) {
+    .attachment-table th, .attachment-table td { padding-left: 3px; padding-right: 3px; }
+    .attachment-table .col-seq { width: 32px; }
+    .attachment-table .col-size { width: 62px; }
+    .attachment-table .col-order { width: 66px; }
+    .attachment-table .col-delete { width: 52px; }
+    .attachment-move { margin: 0; }
+    .attachment-delete { padding: 3px 6px; }
+}

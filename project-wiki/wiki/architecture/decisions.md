@@ -245,3 +245,12 @@ PostgreSQL 전용 문법(ILIKE, FILTER, DISTINCT ON, RETURNING)을 쓰지 않는
 이전 ADR·log·changelog·이슈에 나오는 `com.example.board`, `BoardUI`, `board-ui.js` 등은 당시 이름이다.
 URL, DB 이름·계정(`board`), `BOARD_CONFIG_KEY`, `board.war`, Maven artifactId, 리소스 폴더 구조는 바꾸지 않았다.
 참조 규칙은 ArchUnit 테스트(`ArchitectureTest`)로 강제한다. import 정규식 검사는 전체 클래스 이름으로 쓴 참조를 놓쳐 쓰지 않는다 (실제로 `WebConfig` → `AdminInterceptor` 가 그렇게 숨어 있었다).
+
+## ADR-024: 첨부 파일은 공통 API + AttachmentOwner, 본문은 디스크
+**날짜**: 2026-12-23 · **상태**: accepted
+### 배경
+첨부가 필요한 업무마다 컨트롤러·테이블을 만들면 권한·이름·크기 검사가 제각각이 된다.
+### 결정
+테이블 하나(`service_id` + `ref_id`)와 공통 API 를 두고, 대상 존재·권한은 업무의 `AttachmentOwner` 가 답한다. 본문은 DB 가 아니라 디스크에 UUID 이름으로 둔다. 변경은 바로 저장한다.
+### 결과
+`common` 이 업무를 참조하지 않는다. `ref_id` 에 외래 키가 없으므로 대상을 지울 때 업무 service 가 `deleteAll` 을 불러야 한다. 새 글은 등록 뒤에 첨부한다 (임시 파일·정리 배치가 필요 없음).
