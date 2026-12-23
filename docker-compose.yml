@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: board-postgres
+    environment:
+      POSTGRES_DB: board
+      POSTGRES_USER: board
+      POSTGRES_PASSWORD: board
+      TZ: Asia/Seoul
+    ports:
+      - "127.0.0.1:5439:5432"
+    volumes:
+      - board-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U board -d board"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  board-pgdata:

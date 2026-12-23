@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head(#{error.title})}"></head>
+<body>
+<header th:replace="~{fragments/common :: header}"></header>
+<main class="container">
+    <div class="error-box">
+        <p class="error-status" th:text="${error.status}">404</p>
+        <!-- error.message 는 GlobalExceptionResolver 가 요청 언어로 만든 문장 -->
+        <h1 th:text="${error.message}">요청하신 게시글을 찾을 수 없습니다.</h1>
+
+        <ul class="field-errors" th:if="${error.fieldErrors != null and !error.fieldErrors.isEmpty()}">
+            <li th:each="f : ${error.fieldErrors}">
+                <strong th:text="${f.field}">title</strong> <span th:text="${f.message}">메시지</span>
+            </li>
+        </ul>
+
+        <dl class="error-meta">
+            <dt th:text="#{error.code}">오류 코드</dt><dd th:text="${error.code}">POST_NOT_FOUND</dd>
+            <dt th:text="#{error.traceId}">추적 ID</dt><dd><code th:text="${error.traceId}">abcd1234</code> <span class="sub" th:text="#{error.traceIdHelp}">(문의 시 알려 주세요)</span></dd>
+            <dt th:text="#{error.request}">요청</dt><dd th:text="${error.path}">/posts/99</dd>
+            <th:block th:if="${error.detail}">
+                <dt th:text="#{error.detail}">상세 (개발용)</dt><dd><code th:text="${error.detail}">detail</code></dd>
+            </th:block>
+        </dl>
+
+        <div class="actions left">
+            <!-- form 전송 실패면 뒤로 가기 시 브라우저가 입력값을 유지한다. onclick 대신 data 속성 (CSP) -->
+            <button type="button" class="btn primary" data-history-back
+                    th:text="${formSubmit} ? #{error.backToForm} : #{error.back}">이전 페이지</button>
+            <a th:href="@{/actions/post}" class="btn" th:text="#{error.toList}">게시판 목록</a>
+        </div>
+    </div>
+</main>
+</body>
+</html>

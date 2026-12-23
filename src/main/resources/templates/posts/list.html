@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head(#{post.list.title})}"></head>
+<body>
+<header th:replace="~{fragments/common :: header}"></header>
+<main class="container">
+    <div th:replace="~{fragments/common :: flash}"></div>
+
+    <div class="toolbar">
+        <form th:action="@{/actions/post}" method="get" class="search">
+            <input type="search" name="keyword" th:value="${keyword}" th:placeholder="#{post.searchPlaceholder}">
+            <button type="submit" th:text="#{common.search}">검색</button>
+            <a th:if="${!#strings.isEmpty(keyword)}" th:href="@{/actions/post}" class="btn-link" th:text="#{common.reset}">초기화</a>
+        </form>
+        <a th:href="@{/actions/post/new}" class="btn primary" th:text="#{post.write}">글쓰기</a>
+    </div>
+
+    <p class="summary">
+        <span th:text="#{common.total(${result.totalCount})}">전체 0건</span>
+        <span th:if="${!#strings.isEmpty(keyword)}" th:text="'· ' + #{post.searchResult(${keyword})}">검색 결과</span>
+    </p>
+
+    <table class="board">
+        <thead>
+        <tr>
+            <th class="col-no" th:text="#{post.col.no}">번호</th>
+            <th th:text="#{post.col.title}">제목</th>
+            <th class="col-author" th:text="#{post.col.author}">작성자</th>
+            <th class="col-date" th:text="#{post.col.createdAt}">작성일</th>
+            <th class="col-views" th:text="#{post.col.views}">조회</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:if="${result.content.isEmpty()}">
+            <td colspan="5" class="empty" th:text="#{post.empty}">게시글이 없습니다.</td>
+        </tr>
+        <tr th:each="post, stat : ${result.content}">
+            <td class="col-no" th:text="${result.rowNumber(stat.index)}">1</td>
+            <td class="title">
+                <a th:href="@{/actions/post/{id}(id=${post.id})}" th:text="${post.title}">제목</a>
+            </td>
+            <td class="col-author" th:text="${post.author}">작성자</td>
+            <td class="col-date" th:text="${#temporals.format(post.createdAt, 'yyyy-MM-dd HH:mm')}">2026-01-01</td>
+            <td class="col-views" th:text="${post.viewCount}">0</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <nav class="pagination">
+        <a th:if="${result.hasPrevious()}" th:href="@{/actions/post(page=${result.page - 1}, keyword=${keyword})}" th:text="'« ' + #{common.prev}">&laquo; 이전</a>
+        <th:block th:each="p : ${#numbers.sequence(result.startPage(), result.endPage())}">
+            <strong th:if="${p == result.page}" th:text="${p}">1</strong>
+            <a th:unless="${p == result.page}" th:href="@{/actions/post(page=${p}, keyword=${keyword})}" th:text="${p}">2</a>
+        </th:block>
+        <a th:if="${result.hasNext()}" th:href="@{/actions/post(page=${result.page + 1}, keyword=${keyword})}" th:text="#{common.next} + ' »'">다음 &raquo;</a>
+    </nav>
+</main>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 게시글 그리드. 컬럼을 바꾸려면 이 파일만 고친다 (화면 JS·Java 수정 불필요).
+     title 은 기본(한국어) 문구, titleKey 는 다국어 키 (messages*.properties). -->
+<grid xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="grid.xsd"
+      id="posts" title="게시글" titleKey="grid.posts.title" provider="postGridProvider" service="post-grid" rowKey="id"
+      pageSize="10" pageSizes="10,20,50" sortMode="server" defaultSort="id desc"
+      formClass="com.example.board.domain.PostForm">
+
+    <!-- 번호를 누르면 상세 화면. 제목은 더블클릭 수정이라 링크를 같이 걸 수 없다 (로더가 거부). -->
+    <column field="id" title="번호" titleKey="grid.posts.id" width="80" align="center" sortable="true" link="/actions/post/{id}"/>
+
+    <column field="title" title="제목" titleKey="grid.posts.titleCol" minWidth="240" sortable="true" editable="true"/>
+
+    <column field="author" title="작성자" titleKey="grid.posts.author" width="130" align="center" sortable="true" editable="true"/>
+
+    <column field="viewCount" title="조회수" titleKey="grid.posts.viewCount" width="100" align="right" sortable="true"
+            formatter="com.example.board.grid.format.NumberFormatter"/>
+
+    <column field="createdAt" title="작성일" titleKey="grid.posts.createdAt" width="170" align="center" sortable="true"
+            formatter="com.example.board.grid.format.DateTimeFormatter">
+        <param name="pattern" value="yyyy-MM-dd HH:mm"/>
+    </column>
+
+    <column field="updatedAt" title="수정 경과" titleKey="grid.posts.updatedAt" width="120" align="center" sortable="true"
+            formatter="com.example.board.grid.format.RelativeTimeFormatter"/>
+</grid>

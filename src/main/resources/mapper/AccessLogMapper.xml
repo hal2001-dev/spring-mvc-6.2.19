@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- access_log 테이블. com.example.board.access.AccessLogMapper -->
+<mapper namespace="com.example.board.access.AccessLogMapper">
+
+    <sql id="columns">
+        id, trace_id, session_id, user_id, client_ip, user_agent, server_name, server_ip, server_port,
+        method, uri, query_string, handler_pattern, service_id, status, duration_ms, start_time, end_time, error_code
+    </sql>
+
+    <!-- 동적 검색 조건 표준 예: <where> 가 첫 AND 를 지우고, 조건이 하나도 없으면 WHERE 자체를 뺀다 -->
+    <sql id="searchWhere">
+        <where>
+            <if test="search.userId != null and search.userId.trim() != ''">
+                <bind name="userId" value="search.userId.trim()"/>
+                AND user_id = #{userId}
+            </if>
+            <if test="search.clientIp != null and search.clientIp.trim() != ''">
+                <bind name="clientIp" value="search.clientIp.trim()"/>
+                AND client_ip = #{clientIp}
+            </if>
+            <if test="search.sessionId != null and search.sessionId.trim() != ''">
+                <bind name="sessionId" value="search.sessionId.trim()"/>
+                AND session_id = #{sessionId}
+            </if>
+            <if test="search.traceId != null and search.traceId.trim() != ''">
+                <bind name="traceId" value="search.traceId.trim()"/>
+                AND trace_id = #{traceId}
+            </if>
+            <if test="search.serviceId != null and search.serviceId.trim() != ''">
+                <bind name="serviceId" value="search.serviceId.trim()"/>
+                AND service_id = #{serviceId}
+            </if>
+            <if test="search.uri != null and search.uri.trim() != ''">
+                <bind name="uriPattern" value="@com.example.board.common.sql.SqlLike@contains(search.uri)"/>
+                AND uri LIKE #{uriPattern}
+            </if>
+            <if test="search.statusClass != null and search.statusClass gte 1 and search.statusClass lte 5">
+                AND status BETWEEN #{search.statusClass} * 100 AND #{search.statusClass} * 100 + 99
+            </if>
+            <if test="search.minDurationMs != null and search.minDurationMs gt 0">
+                AND duration_ms &gt;= #{search.minDurationMs}
+            </if>
+        </where>
+    </sql>
+
+    <insert id="insert">
+        INSERT INTO access_log (trace_id, session_id, user_id, client_ip, user_agent, server_name,
+                                server_ip, server_port, method, uri, query_string, handler_pattern,
+                                service_id, status, duration_ms, start_time, end_time, error_code)
+        VALUES (#{log.traceId}, #{log.sessionId}, #{log.userId}, #{log.clientIp}, #{log.userAgent}, #{log.serverName},
+                #{log.serverIp}, #{log.serverPort}, #{log.method}, #{log.uri}, #{log.queryString}, #{log.handlerPattern},
+                #{log.serviceId}, #{log.status}, #{log.durationMs}, #{log.startTime}, #{log.endTime}, #{log.errorCode})
+    </insert>
+
+    <select id="overview" resultType="com.example.board.access.AccessStats$Overview">
+        SELECT count(*)                                                  AS request_count,
+               count(DISTINCT user_id)                                   AS user_count,
+               count(DISTINCT client_ip)                                 AS ip_count,
+               count(DISTINCT session_id)                                AS session_count,
+               avg(duration_ms)                                          AS avg_ms,
+               percentile_cont(0.95) WITHIN GROUP (ORDER BY duration_ms) AS p95_ms,
+               max(duration_ms)                                          AS max_ms,
+               count(*) FILTER (WHERE status BETWEEN 400 AND 499)        AS client_errors,
+               count(*) FILTER (WHERE status &gt;= 500)                  AS server_errors
+          FROM access_log
+         WHERE start_time &gt;= #{since}
+    </select>
+
+    <select id="slowEndpoints" resultType="com.example.board.access.AccessStats$Endpoint">
+        SELECT method, coalesce(handler_pattern, uri) AS handler_pattern,
+               count(*) AS request_count, avg(duration_ms) AS avg_ms, max(duration_ms) AS max_ms,
+               count(*) FILTER (WHERE status &gt;= 400) AS error_count
+          FROM access_log
+         WHERE start_time &gt;= #{since}
+         GROUP BY method, coalesce(handler_pattern, uri)
+         ORDER BY avg(duration_ms) DESC
+         LIMIT #{limit}
+    </select>
+
+    <select id="sessions" resultType="com.example.board.access.AccessStats$Session">
+        SELECT session_id, max(user_id) AS user_id, max(client_ip) AS client_ip,
+               max(server_name) AS server_name,
+               min(start_time) AS first_access, max(end_time) AS last_access,
+               count(*) AS request_count, sum(duration_ms) AS total_ms
+          FROM access_log
+         WHERE start_time &gt;= #{since} AND session_id IS NOT NULL
+         GROUP BY session_id
+         ORDER BY max(end_time) DESC
+         LIMIT #{limit}
+    </select>
+
+    <select id="search" resultType="com.example.board.access.AccessLog">
+        SELECT <include refid="columns"/>
+          FROM access_log
+        <include refid="searchWhere"/>
+         ORDER BY start_time DESC, id DESC
+         LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT count(*) FROM access_log
+        <include refid="searchWhere"/>
+    </select>
+
+    <delete id="deleteOlderThan">
+        DELETE FROM access_log WHERE start_time &lt; #{before}
+    </delete>
+</mapper>

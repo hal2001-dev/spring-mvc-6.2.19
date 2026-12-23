@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head(#{login.title})}"></head>
+<body>
+<header th:replace="~{fragments/common :: header}"></header>
+<main class="container narrow">
+    <div th:replace="~{fragments/common :: flash}"></div>
+    <h1><span th:text="#{login.title}">로그인</span> <small class="sub" th:text="#{login.demo}">(데모: 비밀번호 없음)</small></h1>
+    <p class="sub" th:if="${redirect != '/actions/post'}" th:text="#{login.returnNotice}">로그인 후 원래 보려던 화면으로 이동합니다.</p>
+    <form th:action="@{/login}" method="post" class="form">
+        <input type="hidden" name="redirect" th:value="${redirect}">
+        <div class="form-row">
+            <label class="form-label" for="userId"><span th:text="#{login.userId}">사용자 ID</span><span class="req">*</span></label>
+            <input class="form-control" type="text" id="userId" name="userId" maxlength="50" required autofocus
+                   th:placeholder="#{login.userIdPlaceholder}">
+        </div>
+        <div class="actions"><button type="submit" class="btn primary" th:text="#{login.submit}">로그인</button></div>
+    </form>
+</main>
+</body>
+</html>

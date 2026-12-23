@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" lang="ko" xmlns:th="http://www.thymeleaf.org">
+<!--
+  공통 조각.
+  - head(title): title 은 이미 번역된 문구를 넘긴다 → head(#{post.list.title})
+  - 화면 JS 문구(js.* 키)와 CSRF 토큰을 여기서 내려 준다 (BoardUI·그리드가 사용)
+  - 화면 JS 는 /js/pages/{화면}.js (BoardPage) 로만 쓴다. 인라인 스크립트는 아래 다국어 문구 하나뿐이며
+    th:nonce="${cspNonce}" 가 있어야 실행된다 (CSP)
+-->
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" th:content="${csrfToken}">
+    <!-- 주소 규칙 {contextRoot}/actions/{서비스ID}/… — JS 는 BoardUI.url() 로 주소를 만든다 -->
+    <meta name="context-path" th:content="@{/}">
+    <meta name="service-id" th:if="${serviceId != null}" th:content="${serviceId}">
+    <title th:text="${title} + ' - ' + #{app.title.suffix}">게시판</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/board-ui.css}">
+    <!-- 화면 JS 다국어 문구: messages 의 js.* 키만 (javascript 인라인이 JSON 으로 escape) -->
+    <script th:nonce="${cspNonce}" th:inline="javascript">
+        window.BOARD_MESSAGES = /*[[${@i18n.js()}]]*/ {};
+    </script>
+    <!-- 공통 컴포넌트(toast·메시지·팝업·로딩·진행률·트리). 정의만 하므로 head 에서 바로 실행해도 된다 -->
+    <script th:src="@{/js/board-ui.js}"></script>
+    <!-- 화면 스크립트 틀 (BoardPage.define / component). 화면별 스크립트는 각 템플릿 끝에서 /js/pages/{화면}.js -->
+    <script th:src="@{/js/board-page.js}"></script>
+</head>
+<body>
+<header th:fragment="header" class="site-header">
+    <a th:href="@{/actions/post}" class="logo" th:text="#{app.name}">Spring MVC 게시판</a>
+    <nav class="nav">
+        <a th:href="@{/actions/post}" th:text="#{nav.posts}">게시판</a>
+        <a th:href="@{/actions/batch-monitor}" th:text="#{nav.batch}">배치 모니터링</a>
+        <a th:href="@{/actions/access-monitor}" th:text="#{nav.access}">접속 모니터링</a>
+        <a th:href="@{/actions/post-grid}" th:text="#{nav.grid}">그리드</a>
+        <a th:href="@{/actions/sample-form}" th:text="#{nav.sampleForm}">폼 견본</a>
+        <a th:href="@{/actions/sample-ui}" th:text="#{nav.sampleUi}">UI 견본</a>
+        <!-- 관리자만 보이는 메뉴 (보이지 않아도 주소로 오면 AdminInterceptor 가 막는다) -->
+        <a th:if="${session != null and @adminAccess.canView(session.loginUser)}" th:href="@{/actions/system-info}" th:text="#{nav.system}">시스템 정보</a>
+    </nav>
+    <div class="user-box">
+        <!-- 언어 전환: ?lang=ko|en → 쿠키에 저장 (SupportedLocaleChangeInterceptor) -->
+        <span class="lang-switch" th:attr="aria-label=#{lang.label}">
+            <a href="?lang=ko" th:classappend="${#locale.language == 'ko'} ? 'active'" lang="ko" th:text="#{lang.ko}">한국어</a>
+            <a href="?lang=en" th:classappend="${#locale.language == 'en'} ? 'active'" lang="en" th:text="#{lang.en}">English</a>
+        </span>
+        <th:block th:if="${session != null and session.loginUser != null}">
+            <span th:text="#{user.greeting(${session.loginUser})}">user 님</span>
+            <form th:action="@{/logout}" method="post" class="inline"><button type="submit" class="link" th:text="#{user.logout}">로그아웃</button></form>
+        </th:block>
+        <a th:unless="${session != null and session.loginUser != null}" th:href="@{/login}" th:text="#{user.login}">로그인</a>
+    </div>
+</header>
+
+<!-- 리다이렉트 후 메시지: 컨트롤러가 Flash.message(redirect, "키", 인자…) 로 넘긴 키를 현재 언어로 -->
+<div th:fragment="flash" th:if="${messageKey != null}" class="flash"
+     th:text="${#messages.msgWithParams(messageKey, messageArgs)}">메시지</div>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head(${post.title})}"></head>
+<body>
+<header th:replace="~{fragments/common :: header}"></header>
+<main class="container">
+    <div th:replace="~{fragments/common :: flash}"></div>
+
+    <article class="post">
+        <h1 th:text="${post.title}">제목</h1>
+        <div class="meta">
+            <span th:text="${post.author}">작성자</span>
+            <span th:text="${#temporals.format(post.createdAt, 'yyyy-MM-dd HH:mm')}">작성일</span>
+            <span th:if="${post.updatedAt.isAfter(post.createdAt)}"
+                  th:text="#{post.updatedAt(${#temporals.format(post.updatedAt, 'yyyy-MM-dd HH:mm')})}">수정일</span>
+            <span th:text="#{post.views(${post.viewCount})}">조회</span>
+        </div>
+        <!-- th:text 는 HTML 을 이스케이프하므로 XSS 걱정 없이 출력. 줄바꿈은 CSS(pre-wrap)로 표시 -->
+        <div class="content" th:text="${post.content}">내용</div>
+    </article>
+
+    <div class="actions">
+        <a th:href="@{/actions/post}" class="btn" th:text="#{common.list}">목록</a>
+        <a th:href="@{/actions/post/{id}/edit(id=${post.id})}" class="btn" th:text="#{common.edit}">수정</a>
+        <!-- data-confirm: BoardUI 가 확인 창을 띄우고 "확인"이면 제출 (onsubmit 인라인은 CSP 로 막힘) -->
+        <form th:action="@{/actions/post/{id}(id=${post.id})}" th:method="delete" class="inline"
+              th:attr="data-confirm=#{post.confirmDelete}">
+            <button type="submit" class="btn danger" th:text="#{common.delete}">삭제</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

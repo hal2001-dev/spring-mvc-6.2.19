@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('UI 컴포넌트 견본')}"></head>
+<body data-page="samples-ui" data-slow-ms="1500">
+<header th:replace="~{fragments/common :: header}"></header>
+<main class="container ui-sample">
+    <h1>UI 컴포넌트 견본</h1>
+    <p class="muted">공통 스크립트 <code>/js/board-ui.js</code> (모든 화면에 이미 로드됨). 사용법은 위키 components/ui.md.
+        이 화면의 동작은 전부 <code>/js/pages/samples-ui.js</code> 한 파일에 정의·생성·이벤트·액션으로 모여 있다 (components/page-script.md).</p>
+
+    <section class="ui-card">
+        <h2>Toast</h2>
+        <div class="ui-buttons">
+            <button type="button" class="btn" data-toast="success">성공</button>
+            <button type="button" class="btn" data-toast="info">안내</button>
+            <button type="button" class="btn" data-toast="warn">주의</button>
+            <button type="button" class="btn" data-toast="error">오류</button>
+        </div>
+    </section>
+
+    <section class="ui-card">
+        <h2>메시지 (alert / confirm)</h2>
+        <div class="ui-buttons">
+            <button type="button" class="btn" id="btnAlert">알림</button>
+            <button type="button" class="btn danger" id="btnConfirm">삭제 확인</button>
+            <button type="button" class="btn" id="btnServerError">서버 오류 메시지 (없는 글 조회)</button>
+        </div>
+        <p class="ui-result" id="confirmResult"></p>
+    </section>
+
+    <section class="ui-card">
+        <h2>레이어 팝업</h2>
+        <div class="ui-buttons">
+            <button type="button" class="btn primary" id="btnPickPost">게시글 선택 (서버 조각)</button>
+            <button type="button" class="btn" id="btnInlinePopup">화면 안 영역 띄우기</button>
+        </div>
+        <p class="ui-result" id="pickResult">선택한 게시글: 없음</p>
+
+        <!-- 화면에 숨겨 둔 영역을 팝업으로 (content 옵션). 닫으면 다시 이 자리로 돌아온다 -->
+        <div id="inlinePopup" hidden>
+            <p>화면에 미리 만들어 둔 영역입니다. 폼 컴포넌트·이벤트가 그대로 동작합니다.</p>
+            <label>메모 <input type="text" id="inlineMemo" maxlength="50"></label>
+            <div class="ui-dialog-footer popup-footer">
+                <button type="button" class="btn" data-popup-close>취소</button>
+                <button type="button" class="btn primary" id="inlineSave">저장</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="ui-card">
+        <h2>Ajax 로딩</h2>
+        <div class="ui-buttons">
+            <button type="button" class="btn" id="btnSlow">1.5초 걸리는 요청</button>
+            <button type="button" class="btn" id="btnParallel">동시에 3개 (마지막이 끝날 때 사라짐)</button>
+            <button type="button" class="btn" id="btnFast">0.1초 요청 (깜빡임 없이 표시 안 함)</button>
+        </div>
+    </section>
+
+    <section class="ui-card">
+        <h2>진행률</h2>
+        <div class="ui-buttons">
+            <button type="button" class="btn primary" id="btnTask">서버 작업 시작</button>
+            <button type="button" class="btn" id="btnTaskFail">실패하는 작업</button>
+            <button type="button" class="btn" id="btnLocal">브라우저 진행률</button>
+        </div>
+        <div id="taskProgress" class="ui-progress-box" data-component="progress" data-name="task"></div>
+    </section>
+
+    <section class="ui-card">
+        <h2>트리</h2>
+        <p class="muted">"공통코드" 아래 그룹은 펼칠 때 서버에서 불러옵니다. 키보드: ↑↓ ← → Space Enter</p>
+        <div class="ui-buttons">
+            <button type="button" class="btn" id="treeExpand">모두 펼치기</button>
+            <button type="button" class="btn" id="treeCollapse">모두 접기</button>
+            <button type="button" class="btn" id="treeChecked">체크된 항목</button>
+        </div>
+        <div class="ui-tree-layout">
+            <div id="sampleTree" class="ui-tree-box" aria-label="메뉴·공통코드"
+                 data-component="tree" data-name="sample" th:data-url="@{/actions/sample-ui/api/tree}" data-checkable="true"></div>
+            <p class="ui-result" id="treeResult">선택: 없음</p>
+        </div>
+    </section>
+
+    <section class="ui-card">
+        <h2>사용자 정의 컴포넌트 · 화면 안의 다른 정의</h2>
+        <!-- 사용자 정의 컴포넌트: /js/components/file-upload.js 가 BoardPage.component('file-upload', …) 로 등록 -->
+        <div data-component="file-upload" data-name="attach" data-max="3" class="file-upload">
+            <input type="file" multiple aria-label="첨부파일">
+            <ul class="file-list"></ul>
+        </div>
+        <p class="ui-result" id="attachResult">첨부: 0개</p>
+
+        <!-- 화면 안의 다른 정의(data-page): 자기 영역만 담당. 같은 class 의 버튼이 바깥에 있어도 섞이지 않는다.
+             결과는 emit('saved') → 바깥 정의 events 의 'memo-box:saved' 로 받는다 -->
+        <section data-page="memo-box" data-max-length="20" class="memo-box">
+            <label>짧은 메모 <input type="text" class="memo-input" maxlength="20"></label>
+            <button type="button" class="btn js-save">메모 저장</button>
+            <span class="memo-count"></span>
+        </section>
+        <button type="button" class="btn js-save" id="outerSave">바깥 저장 (같은 class)</button>
+        <p class="ui-result" id="memoResult">메모: 없음</p>
+    </section>
+</main>
+
+<script th:src="@{/js/components/file-upload.js}"></script>
+<script th:src="@{/js/pages/memo-box.js}"></script>
+<script th:src="@{/js/pages/samples-ui.js}"></script>
+</body>
+</html>

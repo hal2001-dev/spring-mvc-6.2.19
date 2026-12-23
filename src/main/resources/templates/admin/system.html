@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('시스템 정보')}"></head>
+<!--
+  시스템 정보 (관리자, 읽기 전용). 데이터: SystemInfoService — 보여 줄 항목만 고른 허용 목록 + 민감한 값 가림.
+  동작(탭·검색·누락만 보기): /js/pages/admin-system.js
+-->
+<body data-page="admin-system">
+<header th:replace="~{fragments/common :: header}"></header>
+<main class="container sysinfo">
+    <h1>시스템 정보</h1>
+    <p class="muted">읽기 전용. 설정은 <code>context.properties</code> 에 있는 키만, 비밀번호·키 등은 가려서 보인다.
+        환경 변수·시스템 속성 전체와 JVM 실행 인자는 보여 주지 않는다.</p>
+
+    <div class="sysinfo-tabs" role="tablist" aria-label="시스템 정보 분류">
+        <button type="button" role="tab" id="tab-server" data-tab="server" aria-controls="panel-server">서버 환경</button>
+        <button type="button" role="tab" id="tab-config" data-tab="config" aria-controls="panel-config">
+            설정 <span class="count" th:text="${#lists.size(config)}">0</span></button>
+        <button type="button" role="tab" id="tab-messages" data-tab="messages" aria-controls="panel-messages">
+            메시지 <span class="count" th:text="${#lists.size(messages)}">0</span></button>
+        <button type="button" role="tab" id="tab-codes" data-tab="codes" aria-controls="panel-codes">
+            공통코드 <span class="count" th:text="${#lists.size(codes)}">0</span></button>
+        <button type="button" role="tab" id="tab-services" data-tab="services" aria-controls="panel-services">
+            서비스 <span class="count" th:text="${#lists.size(services)}">0</span></button>
+        <button type="button" role="tab" id="tab-grids" data-tab="grids" aria-controls="panel-grids">
+            그리드 · SQL <span class="count" th:text="${#lists.size(sqls)}">0</span></button>
+    </div>
+
+    <!-- 서버 환경 -->
+    <section role="tabpanel" id="panel-server" aria-labelledby="tab-server" data-panel="server">
+        <div class="sysinfo-cards">
+            <div class="sysinfo-card" th:each="section : ${server}">
+                <h2 th:text="${section.title}">서버</h2>
+                <dl>
+                    <th:block th:each="item : ${section.items}">
+                        <dt th:text="${item.label}">이름</dt>
+                        <dd th:text="${item.value}">값</dd>
+                    </th:block>
+                </dl>
+            </div>
+        </div>
+    </section>
+
+    <!-- 설정 -->
+    <section role="tabpanel" id="panel-config" aria-labelledby="tab-config" data-panel="config" hidden>
+        <div class="sysinfo-toolbar">
+            <input type="search" class="sysinfo-filter" data-filter="config" placeholder="키·값·설명 검색" aria-label="설정 검색">
+            <label><input type="checkbox" id="onlyOverridden"> 파일 값이 아닌 것만 (시스템 속성·환경 변수)</label>
+        </div>
+        <table class="table sysinfo-table" data-table="config">
+            <thead><tr><th>키</th><th>적용 값</th><th>출처</th><th>설명 (파일 주석)</th></tr></thead>
+            <tbody>
+            <tr th:each="c : ${config}" th:attr="data-overridden=${c.overridden}">
+                <td><code th:text="${c.key}">key</code></td>
+                <td>
+                    <span th:text="${c.value != null and c.value != '' ? c.value : '(비어 있음)'}"
+                          th:classappend="${c.masked} ? 'masked' : (${c.value == null or c.value == ''} ? 'muted' : '')">값</span>
+                    <div class="sub" th:if="${c.overridden}">파일 값: <span th:text="${c.fileValue}">-</span></div>
+                </td>
+                <td><span class="badge" th:classappend="${c.overridden} ? 'warn'" th:text="${c.source}">context.properties</span>
+                    <span class="badge lock" th:if="${c.encrypted}">암호화됨</span></td>
+                <td class="sub" th:text="${c.description}">설명</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- 메시지 -->
+    <section role="tabpanel" id="panel-messages" aria-labelledby="tab-messages" data-panel="messages" hidden>
+        <div class="sysinfo-toolbar">
+            <input type="search" class="sysinfo-filter" data-filter="messages" placeholder="키·문구 검색" aria-label="메시지 검색">
+            <label><input type="checkbox" id="onlyMissing"> 번역 누락만</label>
+            <span class="muted" id="missingCount"
+                  th:text="|번역 누락 ${#lists.size(messages.?[missingEn or missingKo])}건|">번역 누락 0건</span>
+        </div>
+        <table class="table sysinfo-table" data-table="messages">
+            <thead><tr><th>키</th><th>한국어 (messages.properties)</th><th>English (messages_en.properties)</th></tr></thead>
+            <tbody>
+            <tr th:each="m : ${messages}" th:attr="data-missing=${m.missingEn or m.missingKo}">
+                <td><code th:text="${m.key}">key</code></td>
+                <td th:text="${m.ko != null ? m.ko : '(없음)'}" th:classappend="${m.missingKo} ? 'missing'">문구</td>
+                <td th:text="${m.en != null ? m.en : '(없음 — 한국어로 보임)'}" th:classappend="${m.missingEn} ? 'missing'">text</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- 공통코드 -->
+    <section role="tabpanel" id="panel-codes" aria-labelledby="tab-codes" data-panel="codes" hidden>
+        <div class="sysinfo-toolbar">
+            <input type="search" class="sysinfo-filter" data-filter="codes" placeholder="그룹·값·이름 검색" aria-label="공통코드 검색">
+        </div>
+        <table class="table sysinfo-table" data-table="codes">
+            <thead><tr><th>그룹</th><th>값</th><th>한국어</th><th>English</th></tr></thead>
+            <tbody>
+            <tr th:each="c : ${codes}">
+                <td><code th:text="${c.group}">GROUP</code></td>
+                <td><code th:text="${c.value}">V</code></td>
+                <td th:text="${c.ko}">이름</td>
+                <td th:text="${c.en}">name</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- 서비스: URL 규칙 {contextRoot}/actions/{서비스ID}/… (권한 단위) -->
+    <section role="tabpanel" id="panel-services" aria-labelledby="tab-services" data-panel="services" hidden>
+        <p class="muted">주소 규칙 <code>/actions/{서비스ID}/…</code> — 서비스 = 화면 하나, 권한 판단 단위.
+            권한 구현: <code th:text="${authorizer}">LoggedInServiceAuthorizer</code></p>
+        <div class="sysinfo-toolbar">
+            <input type="search" class="sysinfo-filter" data-filter="services" placeholder="서비스 ID·이름·주소 검색" aria-label="서비스 검색">
+        </div>
+        <table class="table sysinfo-table" data-table="services">
+            <thead><tr><th>서비스 ID</th><th>이름 (service.{ID})</th><th>주소</th><th>컨트롤러</th></tr></thead>
+            <tbody>
+            <tr th:each="s : ${services}">
+                <td><code th:text="${s.id}">post</code></td>
+                <td th:text="${s.name}">게시판</td>
+                <td><div th:each="p : ${s.patterns}"><code th:text="${p}">/actions/post</code></div></td>
+                <td class="sub" th:text="${s.controllers}">PostController</td>
+            </tr>
+            </tbody>
+        </table>
+        <h2>공통 주소 (모든 서비스 아래에서 쓰는 API)</h2>
+        <ul><li th:each="p : ${sharedPatterns}"><code th:text="${p}">/actions/{serviceId}/api/grids/{gridId}/meta</code></li></ul>
+    </section>
+
+    <!-- 그리드 · SQL -->
+    <section role="tabpanel" id="panel-grids" aria-labelledby="tab-grids" data-panel="grids" hidden>
+        <h2>그리드 정의 (grids/*.xml)</h2>
+        <table class="table sysinfo-table">
+            <thead><tr><th>id</th><th>제목</th><th>서비스</th><th>데이터 제공</th><th>정렬</th><th>기본 정렬</th><th>페이지 크기</th><th>컬럼</th><th>파일</th></tr></thead>
+            <tbody>
+            <tr th:each="g : ${grids}">
+                <td><code th:text="${g.id}">posts</code></td>
+                <td th:text="${g.title}">제목</td>
+                <td><code th:text="${g.service}">post-grid</code></td>
+                <td><code th:text="${g.provider}">provider</code></td>
+                <td th:text="${g.sortMode}">SERVER</td>
+                <td th:text="${g.defaultSort}">id desc</td>
+                <td th:text="${g.pageSize}">10</td>
+                <td th:text="${g.columns}">6</td>
+                <td th:text="${g.source}">posts.xml</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <h2>SQL (MyBatis Mapper)</h2>
+        <div class="sysinfo-toolbar">
+            <input type="search" class="sysinfo-filter" data-filter="sqls" placeholder="Mapper·메서드 검색" aria-label="SQL 검색">
+        </div>
+        <table class="table sysinfo-table" data-table="sqls">
+            <thead><tr><th>Mapper.메서드</th><th>종류</th><th>XML</th></tr></thead>
+            <tbody>
+            <tr th:each="q : ${sqls}">
+                <td><code th:text="${q.id}">id</code></td>
+                <td><span class="badge" th:text="${q.type}">SELECT</span></td>
+                <td th:text="${q.resource}">PostMapper.xml</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+    <p class="muted sysinfo-empty" id="filterEmpty" hidden>검색 결과가 없습니다.</p>
+</main>
+<script th:src="@{/js/pages/admin-system.js}"></script>
+</body>
+</html>

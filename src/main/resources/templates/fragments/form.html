@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<!--
+  공통 폼 컴포넌트. <form th:object="${폼객체}"> 안에서 th:replace 로 호출한다.
+
+    <div th:replace="~{fragments/form :: textField(field='title', label='제목')}"></div>
+
+  ※ 조각 이름을 input·select·textarea 처럼 HTML 태그 이름으로 짓지 않는다.
+    "~{파일 :: input}" 은 th:fragment="input" 뿐 아니라 파일 안의 모든 <input> 요소까지 선택한다.
+  ※ th:replace 의 파라미터 식에서는 빈 참조(@codes)·요청 파라미터(param)를 쓸 수 없다 (Thymeleaf 3.1 제한).
+    공통코드는 codeGroup='REGION' 처럼 그룹 이름만 넘기고, 목록이 필요하면 컨트롤러에서 모델로 넘겨 options=${목록}.
+
+  파라미터는 이름으로 넘기며, 넘기지 않은 것은 null (생략 가능).
+    공통          field(필수) 필드명, label 라벨, help 도움말, required 필수 여부(생략 시 검증 어노테이션으로 판단)
+    textField     type(text|email|number|date|password|tel, 기본 text), placeholder, maxlength, readonly
+    textArea      rows(기본 6), placeholder, maxlength
+    selectBox     codeGroup(공통코드 그룹) 또는 options(List<CodeItem>), placeholder(빈 선택지 문구, 기본 '선택하세요')
+    radioGroup    codeGroup 또는 options
+    checkboxGroup codeGroup 또는 options  (List<String> 필드)
+    checkBox      text(체크박스 옆 문구, 기본 label)  (boolean 필드)
+
+  자동 처리: 필수 표시(*)·required, @Size(max)→maxlength, @Min/@Max→min/max,
+            값 바인딩(th:field), 선택 상태 유지, 오류 메시지·오류 스타일, aria-invalid/aria-describedby.
+-->
+<html th:lang="${#locale.language}" lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- ===== textField: input (text, email, number, date, password, tel) ===== -->
+<div th:fragment="textField" class="form-row"
+     th:with="target=*{#root},
+              req=${required ?: @formMeta.required(target, field)},
+              maxLen=${maxlength ?: @formMeta.maxLength(target, field)},
+              err=${#fields.hasErrors(field)}"
+     th:classappend="${err} ? 'has-error'">
+    <label class="form-label" th:for="${field}">
+        <span th:text="${label}">라벨</span><span class="req" th:if="${req}" th:title="#{common.required}">*</span>
+    </label>
+    <input class="form-control" th:type="${type ?: 'text'}" th:field="*{__${field}__}" th:errorclass="invalid"
+           th:required="${req}" th:maxlength="${maxLen}"
+           th:min="${@formMeta.min(target, field)}" th:max="${@formMeta.max(target, field)}"
+           th:placeholder="${placeholder}" th:readonly="${readonly}"
+           th:attr="aria-invalid=${err}, aria-describedby=${err ? field + '-error' : (help != null ? field + '-help' : null)}">
+    <p class="form-help" th:if="${help}" th:id="${field + '-help'}" th:text="${help}">도움말</p>
+    <p class="form-error" th:if="${err}" th:id="${field + '-error'}" th:errors="*{__${field}__}">오류</p>
+</div>
+
+<!-- ===== textArea ===== -->
+<div th:fragment="textArea" class="form-row"
+     th:with="target=*{#root},
+              req=${required ?: @formMeta.required(target, field)},
+              maxLen=${maxlength ?: @formMeta.maxLength(target, field)},
+              err=${#fields.hasErrors(field)}"
+     th:classappend="${err} ? 'has-error'">
+    <label class="form-label" th:for="${field}">
+        <span th:text="${label}">라벨</span><span class="req" th:if="${req}" th:title="#{common.required}">*</span>
+    </label>
+    <textarea class="form-control" th:field="*{__${field}__}" th:errorclass="invalid" th:rows="${rows ?: 6}"
+              th:required="${req}" th:maxlength="${maxLen}" th:placeholder="${placeholder}"
+              th:attr="aria-invalid=${err}, aria-describedby=${err ? field + '-error' : (help != null ? field + '-help' : null)}"></textarea>
+    <p class="form-help" th:if="${help}" th:id="${field + '-help'}" th:text="${help}">도움말</p>
+    <p class="form-error" th:if="${err}" th:id="${field + '-error'}" th:errors="*{__${field}__}">오류</p>
+</div>
+
+<!-- ===== selectBox ===== -->
+<div th:fragment="selectBox" class="form-row"
+     th:with="target=*{#root},
+              req=${required ?: @formMeta.required(target, field)},
+              err=${#fields.hasErrors(field)}"
+     th:classappend="${err} ? 'has-error'">
+    <label class="form-label" th:for="${field}">
+        <span th:text="${label}">라벨</span><span class="req" th:if="${req}" th:title="#{common.required}">*</span>
+    </label>
+    <select class="form-control" th:field="*{__${field}__}" th:errorclass="invalid" th:required="${req}"
+            th:attr="aria-invalid=${err}, aria-describedby=${err ? field + '-error' : (help != null ? field + '-help' : null)}">
+        <option value="" th:text="${placeholder ?: #messages.msg('common.select')}">선택하세요</option>
+        <option th:each="opt : ${options ?: @codes.get(codeGroup)}" th:value="${opt.value}" th:text="${opt.label}">항목</option>
+    </select>
+    <p class="form-help" th:if="${help}" th:id="${field + '-help'}" th:text="${help}">도움말</p>
+    <p class="form-error" th:if="${err}" th:id="${field + '-error'}" th:errors="*{__${field}__}">오류</p>
+</div>
+
+<!-- ===== radioGroup ===== -->
+<fieldset th:fragment="radioGroup" class="form-row form-group"
+          th:with="target=*{#root},
+                   req=${required ?: @formMeta.required(target, field)},
+                   err=${#fields.hasErrors(field)}"
+          th:classappend="${err} ? 'has-error'"
+          th:attr="aria-describedby=${err ? field + '-error' : null}">
+    <legend class="form-label">
+        <span th:text="${label}">라벨</span><span class="req" th:if="${req}" th:title="#{common.required}">*</span>
+    </legend>
+    <div class="form-options">
+        <label class="form-option" th:each="opt : ${options ?: @codes.get(codeGroup)}">
+            <input type="radio" th:field="*{__${field}__}" th:value="${opt.value}" th:required="${req}">
+            <span th:text="${opt.label}">항목</span>
+        </label>
+    </div>
+    <p class="form-help" th:if="${help}" th:text="${help}">도움말</p>
+    <p class="form-error" th:if="${err}" th:id="${field + '-error'}" th:errors="*{__${field}__}">오류</p>
+</fieldset>
+
+<!-- ===== checkboxGroup (List 필드, 여러 개 선택) ===== -->
+<fieldset th:fragment="checkboxGroup" class="form-row form-group"
+          th:with="target=*{#root},
+                   req=${required ?: @formMeta.required(target, field)},
+                   err=${#fields.hasErrors(field)}"
+          th:classappend="${err} ? 'has-error'"
+          th:attr="aria-describedby=${err ? field + '-error' : null}">
+    <legend class="form-label">
+        <span th:text="${label}">라벨</span><span class="req" th:if="${req}" th:title="#{common.required}">*</span>
+    </legend>
+    <div class="form-options">
+        <!-- th:field 가 hidden(_필드명)을 같이 만들어, 하나도 안 고르면 빈 목록으로 바인딩된다 -->
+        <label class="form-option" th:each="opt : ${options ?: @codes.get(codeGroup)}">
+            <input type="checkbox" th:field="*{__${field}__}" th:value="${opt.value}">
+            <span th:text="${opt.label}">항목</span>
+        </label>
+    </div>
+    <p class="form-help" th:if="${help}" th:text="${help}">도움말</p>
+    <p class="form-error" th:if="${err}" th:id="${field + '-error'}" th:errors="*{__${field}__}">오류</p>
+</fieldset>
+
+<!-- ===== checkBox: 단일 checkbox (boolean 필드: 동의, 수신 여부 등) ===== -->
+<div th:fragment="checkBox" class="form-row"
+     th:with="target=*{#root},
+              req=${required ?: @formMeta.required(target, field)},
+              err=${#fields.hasErrors(field)}"
+     th:classappend="${err} ? 'has-error'">
+    <label class="form-option">
+        <input type="checkbox" th:field="*{__${field}__}" th:required="${req}"
+               th:attr="aria-invalid=${err}, aria-describedby=${err ? field + '-error' : null}">
+        <span th:text="${text ?: label}">문구</span><span class="req" th:if="${req}" th:title="#{common.required}">*</span>
+    </label>
+    <p class="form-help" th:if="${help}" th:text="${help}">도움말</p>
+    <p class="form-error" th:if="${err}" th:id="${field + '-error'}" th:errors="*{__${field}__}">오류</p>
+</div>
+
+<!-- ===== 필드에 속하지 않는 오류 (객체 단위 검증, rejectValue 없이 reject 한 오류) ===== -->
+<div th:fragment="globalErrors" class="form-global-errors" th:if="${#fields.hasGlobalErrors()}">
+    <p th:each="e : ${#fields.globalErrors()}" th:text="${e}">오류</p>
+</div>
+
+</body>
+</html>

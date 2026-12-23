@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head(#{grid.page.title})}"></head>
+<body data-page="posts-grid">
+<header th:replace="~{fragments/common :: header}"></header>
+<main class="container">
+    <h1 th:text="#{grid.page.title}">게시글 그리드</h1>
+    <p class="muted" th:text="#{grid.page.help}">설명</p>
+
+    <form id="postGridSearch" class="search grid-search">
+        <input type="search" name="keyword" th:placeholder="#{post.searchPlaceholder}" maxlength="100">
+        <button type="submit" class="btn" th:text="#{common.search}">검색</button>
+    </form>
+
+    <!-- data-component="grid": BoardPage 가 생성 → 화면 스크립트에서 this.components.posts -->
+    <div id="postGrid" class="board-grid" data-component="grid" data-name="posts"
+         data-grid="posts" data-search-form="postGridSearch"></div>
+    <p id="postGridStatus" class="grid-message" role="status" aria-live="polite"></p>
+</main>
+
+<link rel="stylesheet" th:href="@{/vendor/tabulator/6.7.1/tabulator_simple.min.css}">
+<script th:src="@{/vendor/tabulator/6.7.1/tabulator.min.js}"></script>
+<script th:src="@{/js/board-grid.js}"></script>
+<script th:src="@{/js/pages/posts-grid.js}"></script>
+</body>
+</html>

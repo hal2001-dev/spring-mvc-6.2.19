@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- batch_execution 테이블. com.example.board.batch.BatchExecutionMapper -->
+<mapper namespace="com.example.board.batch.BatchExecutionMapper">
+
+    <sql id="columns">
+        id, job_name, description, server_name, server_ip, process_id, thread_name, status,
+        start_time, end_time, duration_ms, result_message, error_message, error_stack
+    </sql>
+
+    <sql id="searchWhere">
+        <where>
+            <if test="jobName != null and jobName.trim() != ''">AND job_name = #{jobName}</if>
+            <!-- enum 은 이름(SUCCESS…)으로 저장·조회 (MyBatis 기본 EnumTypeHandler) -->
+            <if test="status != null">AND status = #{status}</if>
+        </where>
+    </sql>
+
+    <select id="insertRunning" resultType="long" flushCache="true">
+        INSERT INTO batch_execution
+            (job_name, description, server_name, server_ip, process_id, thread_name, status, start_time)
+        VALUES (#{jobName}, #{description}, #{serverName}, #{serverIp}, #{processId}, #{threadName}, 'RUNNING', #{startTime})
+        RETURNING id
+    </select>
+
+    <update id="finish">
+        UPDATE batch_execution
+           SET status = #{status}, end_time = #{endTime}, duration_ms = #{durationMs},
+               result_message = #{resultMessage}, error_message = #{errorMessage}, error_stack = #{errorStack}
+         WHERE id = #{id}
+    </update>
+
+    <update id="markAborted">
+        UPDATE batch_execution
+           SET status = 'ABORTED', end_time = #{endTime}, error_message = #{reason}
+         WHERE server_name = #{serverName} AND status = 'RUNNING'
+    </update>
+
+    <select id="findSummaries" resultType="com.example.board.batch.BatchJobSummary">
+        SELECT l.job_name, l.description, l.status, l.start_time, l.end_time, l.duration_ms,
+               l.server_name, l.error_message, s.run_count, s.fail_count
+          FROM (SELECT DISTINCT ON (job_name) *
+                  FROM batch_execution
+                 ORDER BY job_name, start_time DESC) l
+          LEFT JOIN (SELECT job_name,
+                            count(*) AS run_count,
+                            count(*) FILTER (WHERE status IN ('FAILED', 'ABORTED')) AS fail_count
+                       FROM batch_execution
+                      WHERE start_time &gt;= #{since}
+                      GROUP BY job_name) s ON s.job_name = l.job_name
+         ORDER BY l.job_name
+    </select>
+
+    <select id="search" resultType="com.example.board.batch.BatchExecution">
+        SELECT <include refid="columns"/>
+          FROM batch_execution
+        <include refid="searchWhere"/>
+         ORDER BY start_time DESC, id DESC
+         LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT count(*) FROM batch_execution
+        <include refid="searchWhere"/>
+    </select>
+
+    <select id="findJobNames" resultType="string">
+        SELECT DISTINCT job_name FROM batch_execution ORDER BY job_name
+    </select>
+
+    <delete id="deleteOlderThan">
+        DELETE FROM batch_execution WHERE start_time &lt; #{before} AND status &lt;&gt; 'RUNNING'
+    </delete>
+</mapper>

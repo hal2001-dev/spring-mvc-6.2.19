@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+  레이어 팝업 내용 조각. BoardUI.popup({url: BoardUI.url('/popup/posts')}) (서비스 sample-ui) 로 연다.
+  - data-popup-value + data-value-*: 누르면 {id, title, …} 객체로 팝업이 닫히고 popup().result 가 받는다
+    (data-popup-value="문자열" 만 쓰면 그 문자열)
+  - form[data-popup-reload]: 제출하면 같은 주소에 입력값을 붙여 팝업 내용을 다시 불러온다 (검색·페이지 이동)
+  - data-popup-close: 값 없이 닫기
+  - 조각 안의 <script> 는 실행되지 않는다. 동작은 data-* 속성으로만.
+-->
+<div th:fragment="content" class="popup-posts">
+    <form class="search popup-search" data-popup-reload>
+        <input type="search" name="keyword" th:value="${keyword}" placeholder="제목·내용 검색">
+        <button type="submit" class="btn">검색</button>
+    </form>
+    <table class="table">
+        <thead><tr><th>번호</th><th>제목</th><th>작성자</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="post : ${result.content}">
+            <td th:text="${post.id}">1</td>
+            <td th:text="${post.title}">제목</td>
+            <td th:text="${post.author}">작성자</td>
+            <td>
+                <button type="button" class="btn primary" data-popup-value
+                        th:data-value-id="${post.id}" th:data-value-title="${post.title}">선택</button>
+            </td>
+        </tr>
+        <tr th:if="${result.content.isEmpty()}"><td colspan="4" class="empty">검색 결과가 없습니다.</td></tr>
+        </tbody>
+    </table>
+    <div class="ui-dialog-footer popup-footer">
+        <button type="button" class="btn" data-popup-close>닫기</button>
+    </div>
+</div>
+</body>
+</html>

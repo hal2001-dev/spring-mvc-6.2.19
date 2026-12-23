@@ -1,0 +1,106 @@
+package com.example.board.mapper;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.example.board.access.AccessLogMapper;
+import com.example.board.access.AccessLogSearch;
+import com.example.board.batch.BatchExecutionMapper;
+import com.example.board.batch.BatchStatus;
+import com.example.board.common.sql.SqlLike;
+import com.example.board.config.RootConfig;
+import com.example.board.grid.GridSort;
+import java.lang.reflect.Method;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import org.apache.ibatis.mapping.BoundSql;
+import org.apache.ibatis.session.Configuration;
+import org.apache.ibatis.session.SqlSessionFactory;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.springframework.core.env.StandardEnvironment;
+import org.springframework.jdbc.datasource.SimpleDriverDataSource;
+
+/**
+ * Mapper XML 검사 (DB 불필요): XML 이 파싱되는지, 인터페이스 메서드마다 SQL 이 있는지, 동적 SQL 이 기대대로 만들어지는지.
+ * 실제 SQL 실행·결과 매핑은 실서버에서 확인 (roadmap: Testcontainers).
+ */
+class MapperXmlTest {
+
+    static Configuration config;
+
+    @BeforeAll
+    static void build() throws Exception {
+        // 연결하지 않는 DataSource — 팩토리 생성(XML 파싱)에는 연결이 필요 없다
+        SqlSessionFactory factory = new RootConfig().sqlSessionFactory(new SimpleDriverDataSource(), new StandardEnvironment());
+        config = factory.getConfiguration();
+    }
+
+    @Test
+    void 모든_Mapper_메서드에_SQL이_있다() {
+        for (Class<?> mapper : List.of(PostMapper.class, AccessLogMapper.class, BatchExecutionMapper.class)) {
+            for (Method m : mapper.getDeclaredMethods()) {
+                if (m.isDefault() || m.isSynthetic()) {
+                    continue;
+                }
+                assertThat(config.hasStatement(mapper.getName() + "." + m.getName()))
+                        .as("%s.%s 의 SQL (XML id) 없음", mapper.getSimpleName(), m.getName())
+                        .isTrue();
+            }
+        }
+    }
+
+    @Test
+    void 그리드_정렬은_XML_컬럼과_id_보조정렬() {
+        String sql = sql("com.example.board.mapper.PostMapper.findGridPage", Map.of(
+                "keyword", "",
+                "sorts", List.of(new GridSort("author", "author", false), new GridSort("viewCount", "view_count", true)),
+                "offset", 0, "limit", 20));
+        assertThat(sql).contains("ORDER BY author DESC, view_count ASC, id DESC").doesNotContain("WHERE");
+
+        String none = sql("com.example.board.mapper.PostMapper.findGridPage", Map.of(
+                "keyword", "글", "sorts", List.of(), "offset", 0, "limit", 20));
+        assertThat(none).contains("WHERE title ILIKE ? OR content ILIKE ?").contains("ORDER BY id DESC");
+    }
+
+    @Test
+    void 검색_조건은_값이_있는_것만() {
+        AccessLogSearch search = new AccessLogSearch();
+        assertThat(sql("com.example.board.access.AccessLogMapper.count", Map.of("search", search)))
+                .isEqualTo("SELECT count(*) FROM access_log");
+
+        search.setUserId(" hong ");
+        search.setStatusClass(5);
+        search.setMinDurationMs(0L);
+        BoundSql bound = bound("com.example.board.access.AccessLogMapper.count", Map.of("search", search));
+        assertThat(flat(bound.getSql()))
+                .isEqualTo("SELECT count(*) FROM access_log WHERE user_id = ? AND status BETWEEN ? * 100 AND ? * 100 + 99");
+        assertThat(bound.getAdditionalParameter("userId")).isEqualTo("hong");
+
+        Map<String, Object> batch = new HashMap<>();
+        batch.put("jobName", null);
+        batch.put("status", BatchStatus.FAILED);
+        batch.put("offset", 0);
+        batch.put("limit", 10);
+        assertThat(sql("com.example.board.batch.BatchExecutionMapper.search", batch))
+                .contains("FROM batch_execution WHERE status = ? ORDER BY");
+    }
+
+    @Test
+    void LIKE_패턴은_와일드카드를_글자로() {
+        assertThat(SqlLike.contains(" 50%_off\\ ")).isEqualTo("%50\\%\\_off\\\\%");
+        assertThat(SqlLike.contains("  ")).isNull();
+    }
+
+    private static BoundSql bound(String id, Map<String, Object> params) {
+        return config.getMappedStatement(id).getBoundSql(params);
+    }
+
+    private static String sql(String id, Map<String, Object> params) {
+        return flat(bound(id, params).getSql());
+    }
+
+    private static String flat(String sql) {
+        return sql.replaceAll("\\s+", " ").replace(" ,", ",").trim();
+    }
+}

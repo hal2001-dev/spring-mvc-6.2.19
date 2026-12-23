@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('접속 모니터링')}"></head>
+<body>
+<header th:replace="~{fragments/common :: header}"></header>
+<main class="container wide">
+    <div class="toolbar">
+        <h1>사용자 접속 모니터링</h1>
+        <nav class="range">
+            기간:
+            <a th:each="h : ${ {1, 6, 24, 168} }" th:href="@{/actions/access-monitor(hours=${h})}"
+               th:classappend="${h == hours} ? 'active'"
+               th:text="${h < 24} ? ${h} + '시간' : (${h} / 24) + '일'">1시간</a>
+        </nav>
+    </div>
+    <p class="error-text" th:if="${dropped > 0}" th:text="'저장 큐 초과로 버려진 접속 로그: ' + ${dropped} + '건'"></p>
+
+    <section class="stats">
+        <div class="stat"><span>요청</span><strong th:text="${overview.requestCount}">0</strong></div>
+        <div class="stat"><span>사용자(ID)</span><strong th:text="${overview.userCount}">0</strong></div>
+        <div class="stat"><span>사용자 IP</span><strong th:text="${overview.ipCount}">0</strong></div>
+        <div class="stat"><span>세션</span><strong th:text="${overview.sessionCount}">0</strong></div>
+        <div class="stat"><span>평균 수행</span><strong th:text="${overview.avgMs} ? ${#numbers.formatDecimal(overview.avgMs, 1, 1)} + 'ms' : '-'">0</strong></div>
+        <div class="stat"><span>p95 수행</span><strong th:text="${overview.p95Ms} ? ${#numbers.formatDecimal(overview.p95Ms, 1, 0)} + 'ms' : '-'">0</strong></div>
+        <div class="stat"><span>최대 수행</span><strong th:text="${overview.maxMs} ? ${overview.maxMs} + 'ms' : '-'">0</strong></div>
+        <div class="stat"><span>4xx / 5xx</span><strong><span th:text="${overview.clientErrors}">0</span> / <span class="error-text" th:text="${overview.serverErrors}">0</span></strong></div>
+    </section>
+
+    <div class="two-col">
+        <section>
+            <h2>사용자 접속(세션)별 <small>접속 = 첫 요청 시작, 종료 = 마지막 요청 종료</small></h2>
+            <table class="board compact">
+                <thead><tr><th>사용자 ID</th><th>사용자 IP</th><th>접속 시간</th><th>종료 시간</th><th>요청</th><th>수행 합계</th></tr></thead>
+                <tbody>
+                <tr th:if="${sessions.isEmpty()}"><td colspan="6" class="empty">세션 기록이 없습니다.</td></tr>
+                <tr th:each="s : ${sessions}">
+                    <td><a th:href="@{/actions/access-monitor(hours=${hours}, sessionId=${s.sessionId})}" th:text="${s.userId} ?: '(비로그인)'">user</a></td>
+                    <td th:text="${s.clientIp}">ip</td>
+                    <td th:text="${#temporals.format(s.firstAccess, 'MM-dd HH:mm:ss')}">접속</td>
+                    <td th:text="${#temporals.format(s.lastAccess, 'MM-dd HH:mm:ss')}">종료</td>
+                    <td th:text="${s.requestCount}">0</td>
+                    <td th:text="${s.totalMs} + 'ms'">0</td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+        <section>
+            <h2>URL별 수행 시간 <small>평균 느린 순</small></h2>
+            <table class="board compact">
+                <thead><tr><th>URL</th><th>요청</th><th>평균</th><th>최대</th><th>오류</th></tr></thead>
+                <tbody>
+                <tr th:if="${endpoints.isEmpty()}"><td colspan="5" class="empty">기록이 없습니다.</td></tr>
+                <tr th:each="e : ${endpoints}">
+                    <td class="title"><code th:text="${e.method + ' ' + e.handlerPattern}">GET /actions/post</code></td>
+                    <td th:text="${e.requestCount}">0</td>
+                    <td th:text="${#numbers.formatDecimal(e.avgMs, 1, 1)} + 'ms'">0</td>
+                    <td th:text="${e.maxMs} + 'ms'">0</td>
+                    <td th:text="${e.errorCount}" th:classappend="${e.errorCount > 0} ? 'error-text'">0</td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+    </div>
+
+    <h2>접속 이력</h2>
+    <form th:action="@{/actions/access-monitor}" method="get" th:object="${search}" class="search filters">
+        <input type="hidden" name="hours" th:value="${hours}">
+        <input type="text" th:field="*{userId}" placeholder="사용자 ID">
+        <input type="text" th:field="*{clientIp}" placeholder="사용자 IP">
+        <input type="text" th:field="*{serviceId}" placeholder="서비스 ID" size="12">
+        <input type="text" th:field="*{uri}" placeholder="URL 포함">
+        <input type="text" th:field="*{traceId}" placeholder="추적 ID">
+        <select th:field="*{statusClass}">
+            <option value="">전체 상태</option>
+            <option value="2">2xx</option><option value="3">3xx</option>
+            <option value="4">4xx</option><option value="5">5xx</option>
+        </select>
+        <input type="number" th:field="*{minDurationMs}" placeholder="최소 ms" min="0" class="short">
+        <input type="hidden" th:field="*{sessionId}">
+        <button type="submit">조회</button>
+        <a th:href="@{/actions/access-monitor(hours=${hours})}" class="btn-link">초기화</a>
+        <span class="summary">총 <strong th:text="${result.totalCount}">0</strong>건
+            <th:block th:if="${!#strings.isEmpty(search.sessionId)}">· 세션 <code th:text="${#strings.abbreviate(search.sessionId, 16)}"></code></th:block></span>
+    </form>
+
+    <table class="board executions">
+        <thead>
+        <tr><th>시작</th><th>종료</th><th>수행</th><th>사용자 ID</th><th>사용자 IP</th><th>서비스</th><th>요청</th><th>상태</th><th>서버</th><th>추적 ID</th></tr>
+        </thead>
+        <tbody>
+        <tr th:if="${result.content.isEmpty()}"><td colspan="9" class="empty">기록이 없습니다.</td></tr>
+        <tr th:each="a : ${result.content}">
+            <td th:text="${#temporals.format(a.startTime, 'MM-dd HH:mm:ss.SSS')}">시작</td>
+            <td th:text="${#temporals.format(a.endTime, 'HH:mm:ss.SSS')}">종료</td>
+            <td th:text="${a.durationMs} + 'ms'" th:classappend="${a.durationMs >= 1000} ? 'error-text'">0ms</td>
+            <td th:text="${a.userId} ?: '-'">user</td>
+            <td th:text="${a.clientIp}">ip</td>
+            <td><code th:text="${a.serviceId} ?: '-'">post</code></td>
+            <td class="title">
+                <code th:text="${a.method + ' ' + a.uri + (a.queryString != null ? '?' + a.queryString : '')}"
+                      th:title="${a.userAgent}">GET /actions/post</code>
+            </td>
+            <td>
+                <span class="badge" th:classappend="${a.status >= 500} ? 'failed' : (${a.status >= 400} ? 'aborted' : 'success')"
+                      th:text="${a.status}">200</span>
+                <div class="sub error-text" th:if="${a.errorCode}" th:text="${a.errorCode}">ERR</div>
+            </td>
+            <td>
+                <span th:text="${a.serverName}">server</span>
+                <div class="sub" th:text="${a.serverIp + ':' + a.serverPort}">ip</div>
+            </td>
+            <td><a th:href="@{/actions/access-monitor(hours=${hours}, traceId=${a.traceId})}"><code th:text="${a.traceId}">trace</code></a></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <nav class="pagination" th:with="q=${search}">
+        <a th:if="${result.hasPrevious()}" th:href="@{/actions/access-monitor(page=${result.page - 1}, hours=${hours}, userId=${q.userId}, clientIp=${q.clientIp}, serviceId=${q.serviceId}, uri=${q.uri}, traceId=${q.traceId}, sessionId=${q.sessionId}, statusClass=${q.statusClass}, minDurationMs=${q.minDurationMs})}">&laquo; 이전</a>
+        <th:block th:each="p : ${#numbers.sequence(result.startPage(), result.endPage())}">
+            <strong th:if="${p == result.page}" th:text="${p}">1</strong>
+            <a th:unless="${p == result.page}" th:href="@{/actions/access-monitor(page=${p}, hours=${hours}, userId=${q.userId}, clientIp=${q.clientIp}, serviceId=${q.serviceId}, uri=${q.uri}, traceId=${q.traceId}, sessionId=${q.sessionId}, statusClass=${q.statusClass}, minDurationMs=${q.minDurationMs})}" th:text="${p}">2</a>
+        </th:block>
+        <a th:if="${result.hasNext()}" th:href="@{/actions/access-monitor(page=${result.page + 1}, hours=${hours}, userId=${q.userId}, clientIp=${q.clientIp}, serviceId=${q.serviceId}, uri=${q.uri}, traceId=${q.traceId}, sessionId=${q.sessionId}, statusClass=${q.statusClass}, minDurationMs=${q.minDurationMs})}">다음 &raquo;</a>
+    </nav>
+</main>
+</body>
+</html>

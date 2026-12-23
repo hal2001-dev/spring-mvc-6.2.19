@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('폼 컴포넌트 견본')}"></head>
+<body data-page="samples-form">
+<header th:replace="~{fragments/common :: header}"></header>
+<main class="container">
+    <h1>폼 컴포넌트 견본</h1>
+    <p class="sub">모든 입력 요소는 <code>fragments/form.html</code> 공통 컴포넌트로 그렸습니다.
+        필수 표시(*)·글자 수·숫자 범위는 <code>SampleForm</code> 의 검증 어노테이션에서 자동으로 붙습니다.
+    </p>
+    <label class="form-option sub"><input type="checkbox" id="skipBrowserValidation">
+        브라우저 검증 끄기 (서버 검증·오류 표시 확인용)</label>
+
+    <div class="flash" th:if="${submitted}">
+        검증 통과 — 이름 <strong th:text="${form.name}"></strong>,
+        지역 <strong th:text="${@codes.label('REGION', form.region)}"></strong>,
+        성별 <strong th:text="${@codes.label('GENDER', form.gender)}"></strong>,
+        관심 분야 <strong th:text="${#strings.listJoin(interestLabels, ', ')}"></strong>,
+        뉴스레터 <strong th:text="${form.newsletter} ? '수신' : '거부'"></strong>
+    </div>
+
+    <form th:object="${form}" th:action="@{/actions/sample-form}" method="post" class="form" id="sampleForm">
+        <div th:replace="~{fragments/form :: globalErrors}"></div>
+
+        <div class="form-grid">
+            <div th:replace="~{fragments/form :: textField(field='name', label='이름')}"></div>
+            <div th:replace="~{fragments/form :: textField(field='email', label='이메일', type='email', placeholder='name@example.com')}"></div>
+            <div th:replace="~{fragments/form :: textField(field='age', label='나이', type='number')}"></div>
+            <div th:replace="~{fragments/form :: textField(field='birthDate', label='생년월일', type='date', help='선택 항목')}"></div>
+        </div>
+
+        <div th:replace="~{fragments/form :: selectBox(field='region', label='지역', codeGroup='REGION')}"></div>
+        <div th:replace="~{fragments/form :: radioGroup(field='gender', label='성별', codeGroup='GENDER')}"></div>
+        <div th:replace="~{fragments/form :: checkboxGroup(field='interests', label='관심 분야', codeGroup='INTEREST', help='여러 개 선택할 수 있습니다.')}"></div>
+        <div th:replace="~{fragments/form :: textArea(field='memo', label='메모', rows=4)}"></div>
+        <div th:replace="~{fragments/form :: checkBox(field='newsletter', label='뉴스레터', text='뉴스레터를 받겠습니다.')}"></div>
+        <div th:replace="~{fragments/form :: checkBox(field='agree', label='약관 동의', text='이용 약관에 동의합니다.')}"></div>
+
+        <div class="actions">
+            <a th:href="@{/actions/sample-form}" class="btn">초기화</a>
+            <button type="submit" class="btn primary">제출</button>
+        </div>
+    </form>
+</main>
+<script th:src="@{/js/pages/samples-form.js}"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head(${postId == null} ? #{post.write} : #{post.edit})}"></head>
+<body>
+<header th:replace="~{fragments/common :: header}"></header>
+<main class="container">
+    <h1 th:text="${postId == null} ? #{post.write} : #{post.edit}">글쓰기</h1>
+
+    <!-- 수정일 때 th:method="put" 이 hidden _method 필드를 자동으로 추가한다. _csrf 도 자동 -->
+    <form th:object="${form}"
+          th:action="${postId == null} ? @{/actions/post} : @{/actions/post/{id}(id=${postId})}"
+          th:method="${postId == null} ? 'post' : 'put'"
+          class="form post-form">
+
+        <!-- 공통 폼 컴포넌트(fragments/form.html): 필수 표시·maxlength 는 PostForm 의 검증 어노테이션에서 자동.
+             label 은 메시지 키로 넘긴다 (#{...}) -->
+        <div th:replace="~{fragments/form :: textField(field='title', label=#{post.field.title}, placeholder=#{post.titlePlaceholder})}"></div>
+        <div th:replace="~{fragments/form :: textField(field='author', label=#{post.field.author})}"></div>
+        <div th:replace="~{fragments/form :: textArea(field='content', label=#{post.field.content}, rows=12)}"></div>
+
+        <div class="actions">
+            <a th:href="${postId == null} ? @{/actions/post} : @{/actions/post/{id}(id=${postId})}" class="btn" th:text="#{common.cancel}">취소</a>
+            <button type="submit" class="btn primary" th:text="${postId == null} ? #{post.register} : #{common.save}">등록</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

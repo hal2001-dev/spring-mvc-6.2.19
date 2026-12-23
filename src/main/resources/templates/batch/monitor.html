@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('배치 모니터링')}"></head>
+<body data-page="batch-monitor" data-refresh-seconds="10">
+<header th:replace="~{fragments/common :: header}"></header>
+<main class="container wide">
+    <div class="toolbar">
+        <h1>배치 모니터링</h1>
+        <label class="auto-refresh"><input type="checkbox" id="autoRefresh"> 10초마다 새로고침</label>
+    </div>
+
+    <h2>배치별 현황 <small>(실행/실패 횟수는 최근 24시간)</small></h2>
+    <table class="board">
+        <thead>
+        <tr>
+            <th>배치</th><th>마지막 상태</th><th>시작</th><th>종료</th><th>소요</th>
+            <th>실행 서버</th><th>실행</th><th>실패</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:if="${summaries.isEmpty()}"><td colspan="8" class="empty">아직 실행 기록이 없습니다.</td></tr>
+        <tr th:each="s : ${summaries}">
+            <td class="title">
+                <a th:href="@{/actions/batch-monitor(job=${s.jobName})}" th:text="${s.jobName}">job</a>
+                <div class="sub" th:text="${s.description}">설명</div>
+            </td>
+            <td>
+                <span class="badge" th:classappend="${#strings.toLowerCase(s.status)}" th:text="${s.status}">SUCCESS</span>
+                <div class="sub error-text" th:if="${s.errorMessage}" th:text="${s.errorMessage}"
+                     th:title="${s.errorMessage}">오류</div>
+            </td>
+            <td th:text="${#temporals.format(s.startTime, 'MM-dd HH:mm:ss')}">시작</td>
+            <td th:text="${s.endTime} ? ${#temporals.format(s.endTime, 'MM-dd HH:mm:ss')} : '-'">종료</td>
+            <td th:text="${s.durationText()}">1s</td>
+            <td th:text="${s.serverName}">server</td>
+            <td th:text="${s.runCount} ?: 0">0</td>
+            <td th:text="${s.failCount} ?: 0" th:classappend="${s.failCount != null and s.failCount > 0} ? 'error-text'">0</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h2>실행 이력</h2>
+    <form th:action="@{/actions/batch-monitor}" method="get" class="search filters">
+        <select name="job">
+            <option value="">전체 배치</option>
+            <option th:each="name : ${jobNames}" th:value="${name}" th:text="${name}"
+                    th:selected="${name == job}">job</option>
+        </select>
+        <select name="status">
+            <option value="">전체 상태</option>
+            <option th:each="st : ${statuses}" th:value="${st}" th:text="${st}"
+                    th:selected="${st == status}">SUCCESS</option>
+        </select>
+        <button type="submit">조회</button>
+        <span class="summary">총 <strong th:text="${result.totalCount}">0</strong>건</span>
+    </form>
+
+    <table class="board executions">
+        <thead>
+        <tr>
+            <th class="col-no">ID</th><th>배치</th><th>상태</th><th>시작</th><th>종료</th><th>소요</th>
+            <th>실행 서버</th><th>결과 / 오류 원인</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:if="${result.content.isEmpty()}"><td colspan="8" class="empty">기록이 없습니다.</td></tr>
+        <tr th:each="e : ${result.content}">
+            <td class="col-no" th:text="${e.id}">1</td>
+            <td th:text="${e.jobName}">job</td>
+            <td><span class="badge" th:classappend="${#strings.toLowerCase(e.status)}" th:text="${e.status}">SUCCESS</span></td>
+            <td th:text="${#temporals.format(e.startTime, 'MM-dd HH:mm:ss')}">시작</td>
+            <td th:text="${e.endTime} ? ${#temporals.format(e.endTime, 'MM-dd HH:mm:ss')} : '-'">종료</td>
+            <td th:text="${e.durationText()}">1s</td>
+            <td>
+                <span th:text="${e.serverName}">server</span>
+                <div class="sub" th:text="${(e.serverIp ?: '-') + ' · pid ' + e.processId + ' · ' + e.threadName}">ip</div>
+            </td>
+            <td class="title">
+                <span th:if="${e.resultMessage}" th:text="${e.resultMessage}">결과</span>
+                <details th:if="${e.errorMessage}">
+                    <summary class="error-text" th:text="${e.errorMessage}">오류 원인</summary>
+                    <pre th:if="${e.errorStack}" th:text="${e.errorStack}">stack</pre>
+                </details>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <nav class="pagination">
+        <a th:if="${result.hasPrevious()}" th:href="@{/actions/batch-monitor(page=${result.page - 1}, job=${job}, status=${status})}">&laquo; 이전</a>
+        <th:block th:each="p : ${#numbers.sequence(result.startPage(), result.endPage())}">
+            <strong th:if="${p == result.page}" th:text="${p}">1</strong>
+            <a th:unless="${p == result.page}" th:href="@{/actions/batch-monitor(page=${p}, job=${job}, status=${status})}" th:text="${p}">2</a>
+        </th:block>
+        <a th:if="${result.hasNext()}" th:href="@{/actions/batch-monitor(page=${result.page + 1}, job=${job}, status=${status})}">다음 &raquo;</a>
+    </nav>
+</main>
+<script th:src="@{/js/pages/batch-monitor.js}"></script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- post 테이블. 메서드 설명·규칙은 com.example.board.mapper.PostMapper -->
+<mapper namespace="com.example.board.mapper.PostMapper">
+
+    <sql id="columns">id, title, content, author, view_count, created_at, updated_at</sql>
+
+    <!-- 검색 조건: 제목·내용 부분 일치. %, _ 는 글자 그대로 (SqlLike) -->
+    <sql id="searchWhere">
+        <where>
+            <if test="keyword != null and keyword.trim() != ''">
+                <bind name="pattern" value="@com.example.board.common.sql.SqlLike@contains(keyword)"/>
+                title ILIKE #{pattern} OR content ILIKE #{pattern}
+            </if>
+        </where>
+    </sql>
+
+    <!-- 결과 매핑: snake_case 컬럼 → record 생성자 인자 이름(camelCase) 자동 (mybatis 설정
+         mapUnderscoreToCamelCase + argNameBasedConstructorAutoMapping, RootConfig) -->
+    <select id="findPage" resultType="Post">
+        SELECT <include refid="columns"/>
+          FROM post
+        <include refid="searchWhere"/>
+         ORDER BY id DESC
+         LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!--
+        정렬: ${} 문자열 치환은 여기서만. s.column() 은 그리드 XML 에 선언된 컬럼(GridSort)이라 사용자 입력이 아니다.
+        사용자가 보낸 정렬 필드는 GridService 가 XML sortable 목록과 대조해 GridSort 로 바꾼 뒤에만 들어온다.
+    -->
+    <select id="findGridPage" resultType="Post">
+        SELECT <include refid="columns"/>
+          FROM post
+        <include refid="searchWhere"/>
+         ORDER BY
+        <foreach collection="sorts" item="s" separator=", " close=", ">
+            ${s.column()} <choose><when test="s.ascending()">ASC</when><otherwise>DESC</otherwise></choose>
+        </foreach>
+            id DESC
+         LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT count(*) FROM post
+        <include refid="searchWhere"/>
+    </select>
+
+    <select id="findById" resultType="Post">
+        SELECT <include refid="columns"/> FROM post WHERE id = #{id}
+    </select>
+
+    <!-- 생성 id 를 돌려받기 위해 RETURNING 을 select 로. flushCache 로 1차 캐시를 비운다 -->
+    <select id="insert" resultType="long" flushCache="true">
+        INSERT INTO post (title, content, author)
+        VALUES (#{form.title}, #{form.content}, #{form.author})
+        RETURNING id
+    </select>
+
+    <update id="update">
+        UPDATE post
+           SET title = #{form.title}, content = #{form.content}, author = #{form.author}, updated_at = now()
+         WHERE id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM post WHERE id = #{id}
+    </delete>
+
+    <update id="increaseViewCount">
+        UPDATE post SET view_count = view_count + 1 WHERE id = #{id}
+    </update>
+
+    <select id="statistics" resultType="map">
+        SELECT count(*)                                     AS total,
+               count(*) FILTER (WHERE created_at &gt;= #{today}) AS today,
+               coalesce(sum(view_count), 0)                 AS views
+          FROM post
+    </select>
+</mapper>
