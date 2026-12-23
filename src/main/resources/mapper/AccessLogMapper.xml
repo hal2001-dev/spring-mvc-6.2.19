@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<!-- PostgreSQL·Oracle 12c 공용 SQL (표준 문법만). access_log 테이블. com.example.board.access.AccessLogMapper -->
-<mapper namespace="com.example.board.access.AccessLogMapper">
+<!-- PostgreSQL·Oracle 12c 공용 SQL (표준 문법만). access_log 테이블. com.example.xiper.access.mapper.AccessLogMapper -->
+<mapper namespace="com.example.xiper.access.mapper.AccessLogMapper">
 
     <sql id="columns">
         id, trace_id, session_id, user_id, client_ip, user_agent, server_name, server_ip, server_port,
@@ -32,7 +32,7 @@
                 AND service_id = #{serviceId}
             </if>
             <if test="search.uri != null and search.uri.trim() != ''">
-                <bind name="uriPattern" value="@com.example.board.common.sql.SqlLike@contains(search.uri)"/>
+                <bind name="uriPattern" value="@com.example.xiper.common.sql.SqlLike@contains(search.uri)"/>
                 AND uri LIKE #{uriPattern} ESCAPE '\'
             </if>
             <if test="search.statusClass != null and search.statusClass gte 1 and search.statusClass lte 5">
@@ -53,7 +53,7 @@
                 #{log.serviceId}, #{log.status}, #{log.durationMs}, #{log.startTime}, #{log.endTime}, #{log.errorCode})
     </insert>
 
-    <select id="overview" resultType="com.example.board.access.AccessStats$Overview">
+    <select id="overview" resultType="com.example.xiper.access.domain.AccessStats$Overview">
         SELECT count(*)                                                  AS request_count,
                count(DISTINCT user_id)                                   AS user_count,
                count(DISTINCT client_ip)                                 AS ip_count,
@@ -67,7 +67,7 @@
          WHERE start_time &gt;= #{since}
     </select>
 
-    <select id="slowEndpoints" resultType="com.example.board.access.AccessStats$Endpoint">
+    <select id="slowEndpoints" resultType="com.example.xiper.access.domain.AccessStats$Endpoint">
         SELECT method, coalesce(handler_pattern, uri) AS handler_pattern,
                count(*) AS request_count, avg(duration_ms) AS avg_ms, max(duration_ms) AS max_ms,
                count(CASE WHEN status &gt;= 400 THEN 1 END) AS error_count
@@ -78,7 +78,7 @@
          FETCH FIRST #{limit} ROWS ONLY
     </select>
 
-    <select id="sessions" resultType="com.example.board.access.AccessStats$Session">
+    <select id="sessions" resultType="com.example.xiper.access.domain.AccessStats$Session">
         SELECT session_id, max(user_id) AS user_id, max(client_ip) AS client_ip,
                max(server_name) AS server_name,
                min(start_time) AS first_access, max(end_time) AS last_access,
@@ -90,7 +90,7 @@
          FETCH FIRST #{limit} ROWS ONLY
     </select>
 
-    <select id="search" resultType="com.example.board.access.AccessLog">
+    <select id="search" resultType="com.example.xiper.access.domain.AccessLog">
         SELECT <include refid="columns"/>
           FROM access_log
         <include refid="searchWhere"/>

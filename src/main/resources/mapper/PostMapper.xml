@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<!-- PostgreSQL·Oracle 12c 공용 SQL (표준 문법만). post 테이블. 메서드 설명·규칙은 com.example.board.mapper.PostMapper -->
-<mapper namespace="com.example.board.mapper.PostMapper">
+<!-- PostgreSQL·Oracle 12c 공용 SQL (표준 문법만). post 테이블. 메서드 설명·규칙은 com.example.xiper.post.mapper.PostMapper -->
+<mapper namespace="com.example.xiper.post.mapper.PostMapper">
 
     <sql id="columns">id, title, content, author, view_count, created_at, updated_at</sql>
 
@@ -9,7 +9,7 @@
     <sql id="searchWhere">
         <where>
             <if test="keyword != null and keyword.trim() != ''">
-                <bind name="pattern" value="@com.example.board.common.sql.SqlLike@contains(keyword)"/>
+                <bind name="pattern" value="@com.example.xiper.common.sql.SqlLike@contains(keyword)"/>
                 UPPER(title) LIKE UPPER(#{pattern}) ESCAPE '\' OR UPPER(content) LIKE UPPER(#{pattern}) ESCAPE '\'
             </if>
         </where>

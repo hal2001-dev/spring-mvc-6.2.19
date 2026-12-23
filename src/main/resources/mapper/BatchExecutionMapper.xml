@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<!-- PostgreSQL·Oracle 12c 공용 SQL (표준 문법만). batch_execution 테이블. com.example.board.batch.BatchExecutionMapper -->
-<mapper namespace="com.example.board.batch.BatchExecutionMapper">
+<!-- PostgreSQL·Oracle 12c 공용 SQL (표준 문법만). batch_execution 테이블. com.example.xiper.batch.mapper.BatchExecutionMapper -->
+<mapper namespace="com.example.xiper.batch.mapper.BatchExecutionMapper">
 
     <sql id="columns">
         id, job_name, description, server_name, server_ip, process_id, thread_name, status,
@@ -36,7 +36,7 @@
          WHERE server_name = #{serverName} AND status = 'RUNNING'
     </update>
 
-    <select id="findSummaries" resultType="com.example.board.batch.BatchJobSummary">
+    <select id="findSummaries" resultType="com.example.xiper.batch.domain.BatchJobSummary">
         SELECT l.job_name, l.description, l.status, l.start_time, l.end_time, l.duration_ms,
                l.server_name, l.error_message, s.run_count, s.fail_count
           FROM (SELECT job_name, description, status, start_time, end_time, duration_ms, server_name, error_message,
@@ -52,7 +52,7 @@
          ORDER BY l.job_name
     </select>
 
-    <select id="search" resultType="com.example.board.batch.BatchExecution">
+    <select id="search" resultType="com.example.xiper.batch.domain.BatchExecution">
         SELECT <include refid="columns"/>
           FROM batch_execution
         <include refid="searchWhere"/>

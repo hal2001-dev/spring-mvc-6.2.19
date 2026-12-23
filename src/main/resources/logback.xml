@@ -5,16 +5,16 @@
         </encoder>
     </appender>
 
-    <logger name="com.example.board" level="DEBUG"/>
+    <logger name="com.example.xiper" level="DEBUG"/>
     <!--
-        MyBatis SQL 로그: 로거 이름 = "Mapper 이름.메서드" (com.example.board.mapper.PostMapper.findPage).
+        MyBatis SQL 로그: 로거 이름 = "Mapper 이름.메서드" (com.example.xiper.post.mapper.PostMapper.findPage).
         DEBUG 면 SQL + 바인딩 값, TRACE 면 결과 행까지. 바인딩 값에 사용자 ID·IP 같은 개인정보가 찍히므로
         운영에서는 반드시 INFO 이상 (개발 중 필요한 Mapper 만 DEBUG).
         접속 로그 저장(AccessLogMapper)은 요청마다 실행돼 로그를 덮으므로 개발에서도 INFO.
     -->
-    <logger name="com.example.board.mapper" level="DEBUG"/>
-    <logger name="com.example.board.batch.BatchExecutionMapper" level="DEBUG"/>
-    <logger name="com.example.board.access.AccessLogMapper" level="INFO"/>
+    <logger name="com.example.xiper.post.mapper" level="DEBUG"/>
+    <logger name="com.example.xiper.batch.mapper.BatchExecutionMapper" level="DEBUG"/>
+    <logger name="com.example.xiper.access.mapper.AccessLogMapper" level="INFO"/>
 
     <root level="INFO">
         <appender-ref ref="CONSOLE"/>
