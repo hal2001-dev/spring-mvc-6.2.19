@@ -5,6 +5,11 @@
 
 작업 기록 (최신이 위). 형식: 날짜 — 무엇을 / 왜 / 검증 / 관련 문서.
 
+## 2026-12-23 — FTP·FTPS 연동 클래스 (FR-29)
+- 요청: 상대가 21번 포트(FTP)를 써서 FTP Wrapper — [components/external.md](components/external.md), ADR-026
+- 없는 폴더의 목록을 "빈 목록, 성공" 으로 답하는 서버가 있어 비어 있으면 폴더가 있는지 다시 확인
+- mvn test 137 통과 (E2E 는 화면 변경이 없어 안 돌림). 실제 외부 시스템 연결은 안 해 봄
+
 ## 2026-12-23 — HTTP·SFTP 연동 클래스 (FR-28)
 - 요청: SFTP, HTTP Client Wrapper — [components/external.md](components/external.md), ADR-025
 - JSch 는 경로의 `*` 를 여러 파일로 풀어 삭제할 수 있어 와일드카드를 막음

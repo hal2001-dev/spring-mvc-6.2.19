@@ -23,7 +23,7 @@
 | **UI 컴포넌트** `XiperUI` | toast, alert/confirm, 레이어 팝업, ajax 로딩, 진행률, 트리 | `XiperUI.xxx()` 호출 (모든 화면에 로드됨) | [ui.md](ui.md) |
 | **화면 스크립트** `XiperPage` | 화면 JS 를 정의·생성·이벤트·액션으로 한 파일에. 컴포넌트 여러 개, 사용자 정의 컴포넌트, 버튼 잠금·오류 창 자동 | `pages/{화면}.js` + `<body data-page>` | [page-script.md](page-script.md) |
 | **첨부 파일** | 순번·파일명·사이즈 표. 업로드·순서 변경·삭제·다운로드 | `AttachmentOwner` + `~{fragments/attachment :: box(refId, readonly)}` | [attachment.md](attachment.md) |
-| **외부 연동** | HTTP API 호출, SFTP 송수신. 제한 시간·오류·로그 통일 | 설정 `http.{이름}.*`·`sftp.{이름}.*` + `HttpApiClients`/`SftpClients` 주입 | [external.md](external.md) |
+| **외부 연동** | HTTP API 호출, SFTP·FTP(FTPS) 송수신. 제한 시간·오류·로그 통일 | 설정 `http.{이름}.*`·`sftp.{이름}.*`·`ftp.{이름}.*` + `HttpApiClients`/`SftpClients`/`FtpClients` 주입 | [external.md](external.md) |
 | **보안** CSRF·CSP | 토큰 자동(form·ajax), 보안 헤더, 인라인 스크립트 차단 | `th:action`, `XiperUI.ajax`, 인라인 JS 금지 | [security.md](security.md) |
 | **URL·서비스 ID·권한** | `/actions/{서비스ID}/…` 규칙(기동 시 검사), 서비스별 권한 연결점, 접속 로그 서비스 ID | `@ServiceId` + `@RequestMapping("/actions/…")`, `XiperUI.url()` | [service-url.md](service-url.md) |
 | **데이터 접근** MyBatis | Mapper 인터페이스 + XML, 동적 검색, LIKE 이스케이프, 그리드 정렬 | `@Mapper` + `mapper/*.xml` | [mybatis.md](mybatis.md) |

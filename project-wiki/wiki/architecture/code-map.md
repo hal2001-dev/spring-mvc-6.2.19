@@ -19,7 +19,7 @@ com.example.xiper                 시스템
     ├── config                    WebAppInitializer, RootConfig, BatchConfig, WebConfig, DbType
     ├── exception, error          ErrorCode·BusinessException / GlobalExceptionResolver·ErrorResponse
     ├── file                      첨부 파일 (API·서비스·저장소, 업무는 AttachmentOwner 구현)
-    ├── http, sftp                외부 연동 (HttpApiClient / SftpClient)
+    ├── http, sftp, ftp           외부 연동 (HttpApiClient / SftpClient / FtpClient)
     ├── grid, grid.format         그리드 (XML 정의·서비스·API) / 출력 변환 Class
     ├── security, interceptor     CSRF·보안 헤더 / 로그인 체크(ControlInterceptor)
     ├── service                   @ServiceId, URL 규칙 검사, ServiceAuthorizer
@@ -79,6 +79,7 @@ com.example.xiper                 시스템
 | `common/grid/format` | `CodeLabelFormatter`, `DateTimeFormatter`, `NumberFormatter`, `RelativeTimeFormatter` | 출력 변환 Class |
 | `common/http` | `HttpApiClient`, `HttpApiClients`, `HttpApiException` | 외부 HTTP API ([external.md](../components/external.md)) |
 | `common/sftp` | `RemoteFile`, `SftpClient`, `SftpClients`, `SftpFailure`, `SftpSession` | 외부 SFTP |
+| `common/ftp` | `FtpClient`, `FtpClients`, `FtpFailure`, `FtpSession` | 외부 FTP·FTPS (`RemoteFile` 은 `common/sftp` 것을 함께 씀) |
 | `common/i18n` | `Messages`, `SupportedLocaleChangeInterceptor` | 다국어 ([i18n.md](../components/i18n.md)) |
 | `common/interceptor` | `ControlInterceptor` | 로그인 체크 ([login-interceptor.md](../components/login-interceptor.md)) |
 | `common/json` | `HtmlCharacterEscapes` | JSON escape |

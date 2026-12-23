@@ -263,3 +263,12 @@ URL, DB 이름·계정(`board`), `BOARD_CONFIG_KEY`, `board.war`, Maven artifact
 HTTP 는 Spring `RestClient`(JDK HttpClient, 추가 라이브러리 없음), SFTP 는 `com.github.mwiede:jsch`(개발이 중단된 `com.jcraft:jsch` 의 후속). 접속 정보는 이름별 설정, 실패는 `ExternalException` 하나로.
 ### 결과
 제한 시간과 SFTP 호스트 키 확인이 항상 켜진다. 연결 풀은 두지 않아 SFTP 는 호출마다 접속한다 — 여러 파일은 `execute` 로 묶는다.
+
+## ADR-026: FTP 는 Commons Net 을 감싸고 FTPS 를 기본으로
+**날짜**: 2026-12-23 · **상태**: accepted
+### 배경
+21번 포트를 쓰는 상대는 SFTP 가 아니라 FTP 라 `SftpClient` 로 접속할 수 없다. 일반 FTP 는 비밀번호와 파일이 암호화되지 않는다.
+### 결정
+`commons-net` 을 감싼 `FtpClient` 를 `SftpClient` 와 같은 메서드로 둔다. `security` 기본값은 `explicit`(FTPS)이고 일반 FTP 는 `none` 을 직접 적어야 한다. FTPS 는 JVM truststore 와 호스트 이름으로 인증서를 확인한다 (라이브러리 기본값은 유효 기간만 확인).
+### 결과
+TLS 를 지원하지 않는 서버에 평문으로 조용히 넘어가지 않는다. 능동(active) 모드와 데이터 연결의 TLS 세션 재사용은 지원하지 않는다.

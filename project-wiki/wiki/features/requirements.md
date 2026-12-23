@@ -37,3 +37,4 @@
 | FR-26 | 첨부 파일 표(순번·파일명·사이즈): 업로드·목록·순서 변경·개별 삭제·다운로드, 확장자 아이콘 | done | `common/file/*`, `components/attachment.js`, `fragments/attachment.html`, `PostAttachmentOwner` ([attachment](../components/attachment.md)) | AttachmentServiceTest 6, E2E 40 |
 | FR-27 | 첨부 조회·추가·순서 변경·삭제를 업무 권한과 연동, 다른 화면에서 같은 파일 사용 | done | `AttachmentOwner#allows`·`storeId` ([attachment](../components/attachment.md)) | AttachmentServiceTest 8, AttachmentApiControllerTest 1, E2E 41 |
 | FR-28 | HTTP Client·SFTP Wrapper 클래스 | done | `common/http/*`, `common/sftp/*` ([external](../components/external.md)) | HttpApiClientTest 8, SftpClientTest 7 (내장 서버) |
+| FR-29 | FTP Wrapper 클래스 (FTPS 포함) | done | `common/ftp/*` ([external](../components/external.md)) | FtpClientTest 9 (내장 서버) |
