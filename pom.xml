@@ -32,6 +32,9 @@
         <mockito.version>5.25.0</mockito.version>
         <assertj.version>3.27.7</assertj.version>
         <archunit.version>1.5.1</archunit.version>
+        <!-- SFTP. com.jcraft:jsch 의 후속 (원본은 개발 중단) -->
+        <jsch.version>2.28.9</jsch.version>
+        <sshd.version>2.21.0</sshd.version>
         <jackson.version>2.20.2</jackson.version>
         <aspectj.version>1.9.27</aspectj.version>
         <jetty.version>12.0.42</jetty.version>
@@ -94,6 +97,13 @@
         <dependency>
             <groupId>com.fasterxml.jackson.datatype</groupId>
             <artifactId>jackson-datatype-jsr310</artifactId>
+        </dependency>
+
+        <!-- SFTP (common/sftp) -->
+        <dependency>
+            <groupId>com.github.mwiede</groupId>
+            <artifactId>jsch</artifactId>
+            <version>${jsch.version}</version>
         </dependency>
 
         <!-- AOP: @Aspect (배치 모니터링) -->
@@ -182,6 +192,13 @@
             <groupId>org.assertj</groupId>
             <artifactId>assertj-core</artifactId>
             <version>${assertj.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <!-- 테스트용 SFTP 서버 (SftpClientTest) -->
+        <dependency>
+            <groupId>org.apache.sshd</groupId>
+            <artifactId>sshd-sftp</artifactId>
+            <version>${sshd.version}</version>
             <scope>test</scope>
         </dependency>
         <!-- 패키지 참조 규칙 검사 (ArchitectureTest) -->

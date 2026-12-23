@@ -20,8 +20,8 @@ eGovFrame 같은 전통 Spring MVC 구조(Root/Servlet 컨텍스트, WAR 배포,
 Boot 가 숨기는 설정(메시지 컨버터, 리졸버 순서, 정적 리소스, 검증기)을 코드로 드러낸다. 비교: [related-projects.md](related-projects.md).
 
 ## 현재 상태 (2026-12-23)
-- 요구별 구현 상태는 [features/requirements.md](features/requirements.md) (FR-1 ~ FR-27). 최근: 첨부 파일과 권한 연동
-- `mvn test` 113 통과, 브라우저 E2E 41항목 통과 (PostgreSQL)
+- 요구별 구현 상태는 [features/requirements.md](features/requirements.md) (FR-1 ~ FR-28). 최근: 첨부 파일과 권한 연동, HTTP·SFTP 연동
+- `mvn test` 128 통과, 브라우저 E2E 41항목 통과 (PostgreSQL)
 - Oracle 12c 는 옵션 (`-Poracle`) — 실서버 미검증
 - 실행: `docker compose up -d --wait && mvn jetty:run` → http://127.0.0.1:8007
 

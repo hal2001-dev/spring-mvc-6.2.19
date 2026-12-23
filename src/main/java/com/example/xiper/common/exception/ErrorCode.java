@@ -19,6 +19,10 @@ public enum ErrorCode {
     UNSUPPORTED_MEDIA_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "지원하지 않는 요청 형식입니다."),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "일시적인 오류가 발생했습니다. 잠시 후 다시 시도해 주세요."),
 
+    // 외부 시스템 연동 (HTTP·SFTP)
+    EXTERNAL_ERROR(HttpStatus.BAD_GATEWAY, "외부 시스템과 통신하지 못했습니다. 잠시 후 다시 시도해 주세요."),
+    EXTERNAL_TIMEOUT(HttpStatus.GATEWAY_TIMEOUT, "외부 시스템의 응답이 늦어지고 있습니다. 잠시 후 다시 시도해 주세요."),
+
     // 게시판
     POST_NOT_FOUND(HttpStatus.NOT_FOUND, "요청하신 게시글을 찾을 수 없습니다. 삭제되었거나 주소가 잘못되었습니다."),
     POST_FORBIDDEN_WORD(HttpStatus.BAD_REQUEST, "사용할 수 없는 단어가 포함되어 있습니다."),

@@ -55,6 +55,9 @@
 | `file.max-size-mb` | 10 | 파일 하나 크기 (최대 50, 넘으면 기동 실패) |
 | `file.allowed-extensions` | pdf, doc(x), xls(x), ppt(x), hwp(x), txt, csv, zip, 이미지 | 쉼표 구분 |
 
+## 외부 연동 (`context.properties`)
+`http.{이름}.*`, `sftp.{이름}.*` — 키 목록은 [components/external.md](../components/external.md). 기본값은 없고 예시가 주석으로 있다.
+
 ## 운영 전 체크
 - [ ] `file.upload-dir` 를 절대 경로로 (백업 대상에 포함)
 - [ ] `error.include-detail=false`

@@ -19,6 +19,7 @@ com.example.xiper                 시스템
     ├── config                    WebAppInitializer, RootConfig, BatchConfig, WebConfig, DbType
     ├── exception, error          ErrorCode·BusinessException / GlobalExceptionResolver·ErrorResponse
     ├── file                      첨부 파일 (API·서비스·저장소, 업무는 AttachmentOwner 구현)
+    ├── http, sftp                외부 연동 (HttpApiClient / SftpClient)
     ├── grid, grid.format         그리드 (XML 정의·서비스·API) / 출력 변환 Class
     ├── security, interceptor     CSRF·보안 헤더 / 로그인 체크(ControlInterceptor)
     ├── service                   @ServiceId, URL 규칙 검사, ServiceAuthorizer
@@ -71,11 +72,13 @@ com.example.xiper                 시스템
 | `common/config` | `BatchConfig`, `DbType`, `RootConfig`, `WebAppInitializer`, `WebConfig` | 기동 구성. `DbType`: db.url → 드라이버·스크립트 |
 | `common/crypto` | `ConfigCrypto`, `EncryptablePropertySourceFactory` | 설정 암호화 ([config-encryption.md](../components/config-encryption.md)) |
 | `common/error` | `ErrorResponse`, `GlobalExceptionResolver` | 예외 → 화면/JSON ([exception.md](../components/exception.md)) |
-| `common/exception` | `BusinessException`, `ErrorCode` |  |
+| `common/exception` | `BusinessException`, `ErrorCode`, `ExternalException` |  |
 | `common/file` | `Attachment`, `AttachmentApiController`, `AttachmentList`, `AttachmentMapper`, `AttachmentOwner`, `AttachmentService`, `FileStorage` | 첨부 파일 ([attachment.md](../components/attachment.md)) |
 | `common/form` | `FormMetadata` | 검증 어노테이션 → 입력 속성 (`@formMeta`) |
 | `common/grid` | `GridApiController`, `GridColumn`, `GridDataProvider`, `GridDefinition`, `GridDefinitionLoader`, `GridFormatter`, `GridQuery`, `GridRegistry`, `GridService`, `GridSort`, `GridValidationException`, `RowReader` | 그리드 ([grid.md](../components/grid.md)) |
 | `common/grid/format` | `CodeLabelFormatter`, `DateTimeFormatter`, `NumberFormatter`, `RelativeTimeFormatter` | 출력 변환 Class |
+| `common/http` | `HttpApiClient`, `HttpApiClients`, `HttpApiException` | 외부 HTTP API ([external.md](../components/external.md)) |
+| `common/sftp` | `RemoteFile`, `SftpClient`, `SftpClients`, `SftpFailure`, `SftpSession` | 외부 SFTP |
 | `common/i18n` | `Messages`, `SupportedLocaleChangeInterceptor` | 다국어 ([i18n.md](../components/i18n.md)) |
 | `common/interceptor` | `ControlInterceptor` | 로그인 체크 ([login-interceptor.md](../components/login-interceptor.md)) |
 | `common/json` | `HtmlCharacterEscapes` | JSON escape |

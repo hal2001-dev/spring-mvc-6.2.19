@@ -5,7 +5,7 @@
 **관련 페이지**: [../features/requirements.md](../features/requirements.md)
 
 ## 요약
-`mvn test` — **113 tests, DB 불필요** (MockMvc standalone + Mockito). DB·렌더링·실제 흐름은 실서버에서 curl·psql 로 확인 (`raw/research/2026-12-22-verification.md`).
+`mvn test` — **128 tests, DB 불필요** (MockMvc standalone + Mockito). DB·렌더링·실제 흐름은 실서버에서 curl·psql 로 확인 (`raw/research/2026-12-22-verification.md`).
 
 | 테스트 클래스 | 수 | 대상 |
 |---|---|---|

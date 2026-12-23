@@ -254,3 +254,12 @@ URL, DB 이름·계정(`board`), `BOARD_CONFIG_KEY`, `board.war`, Maven artifact
 테이블 하나(`service_id` + `ref_id`)와 공통 API 를 두고, 대상 존재·권한은 업무의 `AttachmentOwner.allows(대상, 사용자, 동작)` 이 답한다. 접근 화면(`serviceId`)과 파일 소속(`storeId`)을 나눠 같은 파일을 화면마다 다른 규칙으로 다룰 수 있다. 본문은 DB 가 아니라 디스크에 UUID 이름으로 둔다. 변경은 바로 저장한다.
 ### 결과
 `common` 이 업무를 참조하지 않는다. `ref_id` 에 외래 키가 없으므로 대상을 지울 때 업무 service 가 `deleteAll` 을 불러야 한다. 새 글은 등록 뒤에 첨부한다 (임시 파일·정리 배치가 필요 없음).
+
+## ADR-025: 외부 연동은 RestClient·JSch 를 감싼 공통 클래스로
+**날짜**: 2026-12-23 · **상태**: accepted
+### 배경
+연동마다 제한 시간·오류 처리·신원 확인이 달라지고, 빠뜨리면 스레드가 멈추거나 인증 정보가 샐 수 있다.
+### 결정
+HTTP 는 Spring `RestClient`(JDK HttpClient, 추가 라이브러리 없음), SFTP 는 `com.github.mwiede:jsch`(개발이 중단된 `com.jcraft:jsch` 의 후속). 접속 정보는 이름별 설정, 실패는 `ExternalException` 하나로.
+### 결과
+제한 시간과 SFTP 호스트 키 확인이 항상 켜진다. 연결 풀은 두지 않아 SFTP 는 호출마다 접속한다 — 여러 파일은 `execute` 로 묶는다.

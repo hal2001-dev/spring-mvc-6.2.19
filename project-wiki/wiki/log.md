@@ -5,6 +5,11 @@
 
 작업 기록 (최신이 위). 형식: 날짜 — 무엇을 / 왜 / 검증 / 관련 문서.
 
+## 2026-12-23 — HTTP·SFTP 연동 클래스 (FR-28)
+- 요청: SFTP, HTTP Client Wrapper — [components/external.md](components/external.md), ADR-025
+- JSch 는 경로의 `*` 를 여러 파일로 풀어 삭제할 수 있어 와일드카드를 막음
+- mvn test 128, E2E 41 통과. 실제 외부 시스템 연결은 안 해 봄
+
 ## 2026-12-23 — 첨부 권한 연동 (FR-27)
 - 질문: 첨부 조회·삭제를 글 권한과 연동하고 다른 곳에서도 쓰려면 → `AttachmentOwner` 에 사용자·동작 전달, `storeId()` 추가, 허용된 버튼만 표시 — [components/attachment.md](components/attachment.md)
 - 게시글 규칙은 그대로 (로그인한 누구나). 작성자 규칙은 글에 등록 사용자 ID 가 생긴 뒤
