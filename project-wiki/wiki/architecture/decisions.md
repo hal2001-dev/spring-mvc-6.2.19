@@ -251,6 +251,6 @@ URL, DB 이름·계정(`board`), `BOARD_CONFIG_KEY`, `board.war`, Maven artifact
 ### 배경
 첨부가 필요한 업무마다 컨트롤러·테이블을 만들면 권한·이름·크기 검사가 제각각이 된다.
 ### 결정
-테이블 하나(`service_id` + `ref_id`)와 공통 API 를 두고, 대상 존재·권한은 업무의 `AttachmentOwner` 가 답한다. 본문은 DB 가 아니라 디스크에 UUID 이름으로 둔다. 변경은 바로 저장한다.
+테이블 하나(`service_id` + `ref_id`)와 공통 API 를 두고, 대상 존재·권한은 업무의 `AttachmentOwner.allows(대상, 사용자, 동작)` 이 답한다. 접근 화면(`serviceId`)과 파일 소속(`storeId`)을 나눠 같은 파일을 화면마다 다른 규칙으로 다룰 수 있다. 본문은 DB 가 아니라 디스크에 UUID 이름으로 둔다. 변경은 바로 저장한다.
 ### 결과
 `common` 이 업무를 참조하지 않는다. `ref_id` 에 외래 키가 없으므로 대상을 지울 때 업무 service 가 `deleteAll` 을 불러야 한다. 새 글은 등록 뒤에 첨부한다 (임시 파일·정리 배치가 필요 없음).

@@ -161,6 +161,9 @@ XiperPage.define('members-form', {
 `@RestController @RequestMapping("/actions/member/api/members")` 에서 같은 서비스를 호출하고 `@Valid @RequestBody MemberForm`.
 오류는 자동으로 JSON. ([exception.md](../components/exception.md))
 
+### 첨부 파일이 필요하면
+`AttachmentOwner` 구현 하나 + 템플릿에 `fragments/attachment :: box` 한 줄 + 삭제 메서드에서 `deleteAll` ([attachment.md](../components/attachment.md)).
+
 ## 9. 테스트
 - 컨트롤러: `MockMvcBuilders.standaloneSetup(new MemberController(service)).setHandlerExceptionResolvers(new GlobalExceptionResolver(mapper, true))`
   — `PostControllerTest` 를 복사해서 시작.
@@ -177,4 +180,5 @@ XiperPage.define('members-form', {
 - [ ] 컨트롤러 `@ServiceId("…")` + `/actions/{서비스ID}`, messages 에 `service.{서비스ID}` 이름, JS 주소는 `XiperUI.url()`
 - [ ] form 은 `th:action` (CSRF 토큰 자동), 화면 JS 는 `pages/*.js` ([security.md](../components/security.md))
 - [ ] `th:utext` 를 쓰지 않았다
+- [ ] 첨부를 쓰면 `AttachmentOwner#allows` 가 화면과 같은 권한 규칙을 쓰고, 대상 삭제 때 `deleteAll` 을 부른다
 - [ ] 등록·수정·삭제 후 redirect (PRG)

@@ -5,7 +5,7 @@ import com.example.xiper.post.exception.PostNotFoundException;
 import com.example.xiper.post.mapper.PostMapper;
 import org.springframework.stereotype.Component;
 
-/** 게시글 첨부. 데모는 로그인한 누구나 글을 고칠 수 있으므로 글이 있는지만 본다 (작성자 권한이 생기면 checkWritable 에). */
+/** 게시글 첨부. 데모는 로그인한 누구나 글을 고칠 수 있으므로 글이 있는지만 본다 (글에 작성자 권한이 생기면 같은 규칙을 allows 에). */
 @Component
 public class PostAttachmentOwner implements AttachmentOwner {
 
@@ -23,14 +23,10 @@ public class PostAttachmentOwner implements AttachmentOwner {
     }
 
     @Override
-    public void checkReadable(long refId) {
+    public boolean allows(long refId, String userId, Action action) {
         if (postMapper.findById(refId).isEmpty()) {
             throw new PostNotFoundException(refId);
         }
-    }
-
-    @Override
-    public void checkWritable(long refId) {
-        checkReadable(refId);
+        return true;
     }
 }

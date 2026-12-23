@@ -4,13 +4,12 @@
   첨부 파일 영역.
     <div th:replace="~{fragments/attachment :: box(refId=${post.id}, readonly=true)}"></div>
   - refId: 파일이 달릴 대상의 id. 서비스는 지금 화면의 서비스 ID (그 서비스의 AttachmentOwner 빈 필요)
-  - readonly: true 면 조회·다운로드만
+  - readonly: true 면 조회·다운로드만. false 여도 AttachmentOwner 가 허용한 동작의 버튼만 보인다
   - 변경이 바로 저장되므로 <form> 밖에 둔다
 -->
 <body>
 <section th:fragment="box(refId, readonly)" class="attachment-box" data-page="attachment-box">
     <h2 th:text="#{attach.title}">첨부 파일</h2>
-    <p class="form-help" th:unless="${readonly}" th:text="#{attach.savedNow}">바로 저장됩니다.</p>
     <div data-component="attachment" data-name="files" th:attr="data-ref-id=${refId},data-readonly=${readonly}"></div>
     <script th:src="@{/js/components/attachment.js}"></script>
 </section>

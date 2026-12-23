@@ -62,7 +62,7 @@ PostgreSQL 16, DB/계정 `board`. 기동 시 `db/schema.sql`(CREATE … IF NOT E
 | 컬럼 | 타입 | 설명 |
 |---|---|---|
 | id | BIGSERIAL PK | |
-| service_id, ref_id | VARCHAR(50), BIGINT | 파일이 달린 대상 (예: `post` + 글 번호). 외래 키 없음 |
+| service_id, ref_id | VARCHAR(50), BIGINT | 파일이 달린 대상. service_id = `AttachmentOwner.storeId()` (예: `post` + 글 번호). 외래 키 없음 |
 | file_name, file_size | VARCHAR(200), BIGINT | 원래 이름, 바이트 |
 | stored_path | VARCHAR(200) | `file.upload-dir` 아래 상대 경로 |
 | sort_order | INTEGER | 표시 순서 |

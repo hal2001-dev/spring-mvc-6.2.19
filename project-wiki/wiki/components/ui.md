@@ -128,6 +128,7 @@ const memo = await p.result;      // 닫히면 영역은 원래 자리로 돌아
 const page = await XiperUI.ajax('GET', '/actions/post/api/posts?page=1');                 // 로딩 표시 + 오류 시 메시지 창
 await XiperUI.ajax('PUT', '/actions/post/api/posts/3', { title, author, content }, { loader: '저장 중…' });
 await XiperUI.ajax('GET', '/api/x', undefined, { loader: false, errorAlert: false });   // 둘 다 끄기
+await XiperUI.ajax('POST', url, formData);   // FormData 면 multipart 로 전송 (첨부는 attachment 컴포넌트 사용)
 ```
 | 동작 | |
 |---|---|

@@ -1,5 +1,5 @@
 /*
- * 첨부 파일 표: 순번 · 파일명(누르면 다운로드) · 사이즈. 편집 모드면 업로드 · 순서 변경 · 삭제.
+ * 첨부 파일 표: 순번 · 파일명(누르면 다운로드) · 사이즈. 편집 모드면 업로드 · 순서 변경 · 삭제 중 권한이 있는 것.
  *   <div data-component="attachment" data-name="files" data-ref-id="23" data-readonly="true"></div>
  *   (템플릿에서는 fragments/attachment :: box(refId, readonly))
  *
@@ -12,7 +12,7 @@ XiperPage.component('attachment', {
         var base = XiperUI.url('/api/files/' + encodeURIComponent(options.refId));
         var readonly = options.readonly === 'true';
         var t = ctx.t;
-        var state = { files: [], maxCount: 0, maxSize: 0, extensions: [] };
+        var state = { files: [], maxCount: 0, maxSize: 0, extensions: [], actions: [] };
         var busy = false;
         var dragged = null;             // 끌고 있는 파일 id
 
@@ -34,40 +34,51 @@ XiperPage.component('attachment', {
 
         el.classList.add('attachment');
         el.textContent = '';
-        var input, addButton, hint;
+        var bar = make('div', 'attachment-bar');
+        var input = make('input');
+        input.type = 'file';
+        input.multiple = true;
+        input.hidden = true;
+        input.addEventListener('change', function () {
+            var picked = Array.prototype.slice.call(input.files);
+            input.value = '';            // 같은 파일을 다시 골라도 change 가 나게
+            upload(picked);
+        });
+        var addButton = button('btn', t('js.attach.add'), null, function () { input.click(); });
+        var hint = make('span', 'attachment-hint');
+        bar.appendChild(addButton);
+        bar.appendChild(input);
+        bar.appendChild(hint);
+        var note = make('p', 'form-help', t('js.attach.savedNow'));
         if (!readonly) {
-            var bar = make('div', 'attachment-bar');
-            input = make('input');
-            input.type = 'file';
-            input.multiple = true;
-            input.hidden = true;
-            input.addEventListener('change', function () {
-                var picked = Array.prototype.slice.call(input.files);
-                input.value = '';        // 같은 파일을 다시 골라도 change 가 나게
-                upload(picked);
-            });
-            addButton = button('btn', t('js.attach.add'), null, function () { input.click(); });
-            hint = make('span', 'attachment-hint');
-            bar.appendChild(addButton);
-            bar.appendChild(input);
-            bar.appendChild(hint);
+            el.appendChild(note);
             el.appendChild(bar);
         }
         var table = make('table', 'board compact attachment-table');
-        var head = make('tr');
-        var columns = [['js.attach.no', 'col-seq'], ['js.attach.name', 'col-name'], ['js.attach.size', 'col-size']];
-        if (!readonly) { columns.push(['js.attach.order', 'col-order'], ['js.attach.delete', 'col-delete']); }
-        columns.forEach(function (c) {
-            var th = make('th', c[1], t(c[0]));
-            th.scope = 'col';
-            head.appendChild(th);
-        });
-        table.appendChild(make('thead')).appendChild(head);
+        var head = table.appendChild(make('thead')).appendChild(make('tr'));
         var body = table.appendChild(make('tbody'));
         el.appendChild(table);
         var status = make('p', 'attachment-status');   // 화면 읽기 프로그램에도 결과를 알림
         status.setAttribute('role', 'status');
         el.appendChild(status);
+
+        /** 서버가 허용한 동작만 보인다 (AttachmentOwner.allows). readonly 화면은 허용돼도 조회만. */
+        function can(action) {
+            return !readonly && state.actions.indexOf(action) >= 0;
+        }
+
+        function renderHead() {
+            var columns = [['js.attach.no', 'col-seq'], ['js.attach.name', 'col-name'], ['js.attach.size', 'col-size']];
+            if (can('REORDER')) { columns.push(['js.attach.order', 'col-order']); }
+            if (can('DELETE')) { columns.push(['js.attach.delete', 'col-delete']); }
+            head.textContent = '';
+            columns.forEach(function (c) {
+                var th = make('th', c[1], t(c[0]));
+                th.scope = 'col';
+                head.appendChild(th);
+            });
+            return columns.length;
+        }
 
         function sizeText(bytes) {
             if (bytes < 1024) { return bytes + ' B'; }
@@ -98,6 +109,7 @@ XiperPage.component('attachment', {
         }
 
         function render() {
+            var columnCount = renderHead();
             body.textContent = '';
             state.files.forEach(function (f, i) {
                 var tr = make('tr');
@@ -109,7 +121,7 @@ XiperPage.component('attachment', {
                 nameCell.appendChild(icon(f.fileName));
                 nameCell.appendChild(link);
                 tr.appendChild(make('td', 'col-size', sizeText(f.fileSize)));
-                if (!readonly) {
+                if (can('REORDER')) {
                     var order = tr.appendChild(make('td', 'col-order'));
                     var up = button('attachment-move', '▲', t('js.attach.up', null, f.fileName), function () { move(i, i - 1, 'up'); });
                     var down = button('attachment-move', '▼', t('js.attach.down', null, f.fileName), function () { move(i, i + 1, 'down'); });
@@ -119,24 +131,26 @@ XiperPage.component('attachment', {
                     down.disabled = busy || i === state.files.length - 1;
                     order.appendChild(up);
                     order.appendChild(down);
+                    draggable(tr, i);
+                }
+                if (can('DELETE')) {
                     var del = button('btn danger attachment-delete', t('js.attach.delete'),
                         t('js.attach.deleteOne', null, f.fileName), function () { remove(f); });
                     del.disabled = busy;
                     tr.appendChild(make('td', 'col-delete')).appendChild(del);
-                    draggable(tr, i);
                 }
                 body.appendChild(tr);
             });
             if (!state.files.length) {
                 var td = make('td', 'empty', t('js.attach.empty'));
-                td.colSpan = columns.length;
+                td.colSpan = columnCount;
                 body.appendChild(make('tr')).appendChild(td);
             }
-            if (!readonly) {
-                addButton.disabled = busy || state.files.length >= state.maxCount;
-                hint.textContent = t('js.attach.hint', null, state.files.length, state.maxCount, sizeText(state.maxSize));
-                input.accept = state.extensions.map(function (e) { return '.' + e; }).join(',');
-            }
+            note.hidden = !(can('ADD') || can('REORDER') || can('DELETE'));
+            bar.hidden = !can('ADD');
+            addButton.disabled = busy || state.files.length >= state.maxCount;
+            hint.textContent = t('js.attach.hint', null, state.files.length, state.maxCount, sizeText(state.maxSize));
+            input.accept = state.extensions.map(function (e) { return '.' + e; }).join(',');
         }
 
         function draggable(tr, index) {
@@ -269,6 +283,7 @@ XiperPage.component('attachment', {
             files: function () { return state.files.slice(); },
             reload: load
         };
+        render();
         return resync().then(function () { return api; });
     }
 });

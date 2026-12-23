@@ -41,10 +41,29 @@ class AttachmentServiceTest {
     @BeforeEach
     void setUp() {
         storage = new FileStorage(dir.toString());
-        AttachmentOwner owner = mock(AttachmentOwner.class);
-        given(owner.serviceId()).willReturn("post");
-        service = new AttachmentService(mapper, storage, List.of(owner), 3, 1, "txt, PDF");
+        service = new AttachmentService(mapper, storage, List.of(
+                owner("post", "post", "hong"), owner("post-admin", "post", "admin")), 3, 1, "txt, PDF");
         TransactionSynchronizationManager.initSynchronization();
+    }
+
+    /** 조회는 누구나, 바꾸는 것은 editor 만. */
+    private static AttachmentOwner owner(String serviceId, String storeId, String editor) {
+        return new AttachmentOwner() {
+            @Override
+            public String serviceId() {
+                return serviceId;
+            }
+
+            @Override
+            public String storeId() {
+                return storeId;
+            }
+
+            @Override
+            public boolean allows(long refId, String userId, Action action) {
+                return action == Action.READ || editor.equals(userId);
+            }
+        };
     }
 
     @AfterEach
@@ -93,12 +112,12 @@ class AttachmentServiceTest {
 
     @Test
     void 제한을_넘으면_저장하지_않는다() throws IOException {
-        assertCode(() -> service.upload("post", 1, file("a.txt", 0), null), ErrorCode.FILE_EMPTY);
-        assertCode(() -> service.upload("post", 1, file("a.txt", 1024 * 1024 + 1), null), ErrorCode.FILE_TOO_LARGE);
-        assertCode(() -> service.upload("post", 1, file("a.pdf.exe", 1), null), ErrorCode.FILE_TYPE_NOT_ALLOWED);
-        assertCode(() -> service.upload("post", 1, file("txt", 1), null), ErrorCode.FILE_TYPE_NOT_ALLOWED);
+        assertCode(() -> service.upload("post", 1, file("a.txt", 0), "hong"), ErrorCode.FILE_EMPTY);
+        assertCode(() -> service.upload("post", 1, file("a.txt", 1024 * 1024 + 1), "hong"), ErrorCode.FILE_TOO_LARGE);
+        assertCode(() -> service.upload("post", 1, file("a.pdf.exe", 1), "hong"), ErrorCode.FILE_TYPE_NOT_ALLOWED);
+        assertCode(() -> service.upload("post", 1, file("txt", 1), "hong"), ErrorCode.FILE_TYPE_NOT_ALLOWED);
         given(mapper.findAll("post", 1)).willReturn(List.of(row(1, 1, "a"), row(2, 2, "b"), row(3, 3, "c")));
-        assertCode(() -> service.upload("post", 1, file("a.txt", 1), null), ErrorCode.FILE_TOO_MANY);
+        assertCode(() -> service.upload("post", 1, file("a.txt", 1), "hong"), ErrorCode.FILE_TOO_MANY);
 
         verify(mapper, never()).insert(any());
         assertThat(stored()).isZero();
@@ -107,13 +126,13 @@ class AttachmentServiceTest {
     @Test
     void 순서는_현재_목록_전체와_같을_때만_바꾼다() {
         given(mapper.findAll("post", 1)).willReturn(List.of(row(1, 1, "a"), row(2, 2, "b")));
-        assertCode(() -> service.reorder("post", 1, List.of(2L)), ErrorCode.FILE_LIST_CHANGED);
-        assertCode(() -> service.reorder("post", 1, List.of(2L, 2L)), ErrorCode.FILE_LIST_CHANGED);
-        assertCode(() -> service.reorder("post", 1, List.of(2L, 9L)), ErrorCode.FILE_LIST_CHANGED);
-        assertCode(() -> service.reorder("post", 1, null), ErrorCode.FILE_LIST_CHANGED);
+        assertCode(() -> service.reorder("post", 1, List.of(2L), "hong"), ErrorCode.FILE_LIST_CHANGED);
+        assertCode(() -> service.reorder("post", 1, List.of(2L, 2L), "hong"), ErrorCode.FILE_LIST_CHANGED);
+        assertCode(() -> service.reorder("post", 1, List.of(2L, 9L), "hong"), ErrorCode.FILE_LIST_CHANGED);
+        assertCode(() -> service.reorder("post", 1, null, "hong"), ErrorCode.FILE_LIST_CHANGED);
         verify(mapper, never()).updateSortOrder(anyLong(), anyInt());
 
-        service.reorder("post", 1, List.of(2L, 1L));
+        service.reorder("post", 1, List.of(2L, 1L), "hong");
         InOrder order = inOrder(mapper);
         order.verify(mapper).updateSortOrder(2, 1);
         order.verify(mapper).updateSortOrder(1, 2);
@@ -123,7 +142,7 @@ class AttachmentServiceTest {
     void 삭제는_커밋된_뒤에만_파일을_지운다() throws IOException {
         String path = storage.save(new ByteArrayInputStream(new byte[]{1}));
         given(mapper.findOne("post", 1, 5)).willReturn(Optional.of(row(5, 1, path)));
-        service.delete("post", 1, 5);
+        service.delete("post", 1, 5, "hong");
         finish(TransactionSynchronization.STATUS_ROLLED_BACK);
         assertThat(stored()).isEqualTo(1);
         finish(TransactionSynchronization.STATUS_COMMITTED);
@@ -133,8 +152,36 @@ class AttachmentServiceTest {
     @Test
     void 다른_대상의_파일과_첨부를_쓰지_않는_서비스는_404() {
         given(mapper.findOne("post", 2, 5)).willReturn(Optional.empty());
-        assertCode(() -> service.download("post", 2, 5), ErrorCode.FILE_NOT_FOUND);
-        assertCode(() -> service.list("batch-monitor", 1), ErrorCode.NOT_FOUND);
+        assertCode(() -> service.download("post", 2, 5, "hong"), ErrorCode.FILE_NOT_FOUND);
+        assertCode(() -> service.list("batch-monitor", 1, "hong"), ErrorCode.NOT_FOUND);
+    }
+
+    @Test
+    void 업무가_허용하지_않은_동작은_403_이고_목록에_가능한_동작을_알린다() {
+        given(mapper.findAll("post", 1)).willReturn(List.of(row(5, 1, "a")));
+        assertThat(service.list("post", 1, "hong").actions()).containsExactlyInAnyOrder(AttachmentOwner.Action.values());
+        assertThat(service.list("post", 1, "kim").actions()).containsExactly(AttachmentOwner.Action.READ);
+
+        assertCode(() -> service.upload("post", 1, file("a.txt", 1), "kim"), ErrorCode.ACCESS_DENIED);
+        assertCode(() -> service.reorder("post", 1, List.of(5L), "kim"), ErrorCode.ACCESS_DENIED);
+        assertCode(() -> service.delete("post", 1, 5, "kim"), ErrorCode.ACCESS_DENIED);
+        assertCode(() -> service.delete("post", 1, 5, null), ErrorCode.ACCESS_DENIED);
+        verify(mapper, never()).insert(any());
+        verify(mapper, never()).updateSortOrder(anyLong(), anyInt());
+        verify(mapper, never()).delete(anyLong());
+    }
+
+    @Test
+    void 다른_화면은_같은_소속의_파일을_자기_규칙으로_다룬다() {
+        given(mapper.findOne("post", 1, 5)).willReturn(Optional.of(row(5, 1, "a")));
+        assertCode(() -> service.delete("post-admin", 1, 5, "hong"), ErrorCode.ACCESS_DENIED);
+        service.delete("post-admin", 1, 5, "admin");
+        verify(mapper).delete(5);
+
+        service.upload("post-admin", 1, file("a.txt", 1), "admin");
+        var saved = org.mockito.ArgumentCaptor.forClass(Attachment.class);
+        verify(mapper).insert(saved.capture());
+        assertThat(saved.getValue().serviceId()).isEqualTo("post");
     }
 
     @Test

@@ -62,6 +62,10 @@ form-action 'self'; frame-ancestors 'none'
 
 검증: E2E 가 10개 화면을 열어 콘솔에 CSP 차단("Refused …")이 없는지 확인.
 
+## 파일 업로드·다운로드
+- 업로드 본문은 로그인·CSRF 헤더 검사 뒤에 해석한다. multipart 요청에서 `getParameter` 를 부르는 필터·인터셉터를 추가하지 않는다.
+- 다운로드는 항상 내려받기로만 응답한다. 조회·변경 권한은 업무의 `AttachmentOwner` 가 정한다 ([attachment.md](attachment.md)).
+
 ## 운영 체크
 - [ ] HTTPS 면 세션 쿠키 `setSecure(true)` (`WebAppInitializer`) + `Strict-Transport-Security` 헤더 추가
 - [ ] 프록시·CDN 이 같은 헤더를 덮어쓰지 않는지 확인

@@ -79,7 +79,7 @@ mvn jetty:run "-Dbatch.post-statistics.cron=*/15 * * * * *" "-Dbatch.external-sy
 ```
 
 ```sh
-mvn test                      # 단위·MockMvc 테스트 110개 (DB 불필요)
+mvn test                      # 단위·MockMvc 테스트 113개 (DB 불필요)
 mvn package                   # target/board.war
 ```
 
@@ -218,7 +218,7 @@ XiperUI.tree(el, { url: '/actions/sample-ui/api/tree', checkable: true, onSelect
 ```html
 <div th:replace="~{fragments/attachment :: box(refId=${post.id}, readonly=false)}"></div>
 ```
-업무는 `AttachmentOwner`(대상 존재·권한 확인)만 구현한다. 파일은 `file.upload-dir`(기본 `data/files`)에 저장하고, 개수·크기·확장자 제한은 `context.properties` 의 `file.*`.
+업무는 `AttachmentOwner`(이 사용자가 조회·추가·순서 변경·삭제할 수 있는지)만 구현한다. 파일은 `file.upload-dir`(기본 `data/files`)에 저장하고, 개수·크기·확장자 제한은 `context.properties` 의 `file.*`.
 자세히: [`project-wiki/wiki/components/attachment.md`](project-wiki/wiki/components/attachment.md)
 
 ## 화면 스크립트 (`XiperPage`)
@@ -262,8 +262,8 @@ java -cp target/classes com.example.xiper.common.crypto.ConfigCrypto encrypt   #
 ## 테스트
 
 ```sh
-mvn test                                   # 110 tests (DB 불필요)
-node e2e/ui-e2e.mjs "$PWD/e2e/profile"     # 브라우저 E2E 40항목 (서버·DB 실행 중, 헤드리스 Chrome)
+mvn test                                   # 113 tests (DB 불필요)
+node e2e/ui-e2e.mjs "$PWD/e2e/profile"     # 브라우저 E2E 41항목 (서버·DB 실행 중, 헤드리스 Chrome)
 ```
 
 ## URL

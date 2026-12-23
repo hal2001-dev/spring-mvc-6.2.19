@@ -41,7 +41,7 @@ Spring MVC 6.2.19(Boot 없음) + JDK 17 + PostgreSQL 게시판 샘플. 공통 �
 
 ## 참조
 - [api/endpoints.md](api/endpoints.md) · [data/schema.md](data/schema.md) · [config/files.md](config/files.md)
-- [testing/strategy.md](testing/strategy.md) — 110 단위 테스트 + 브라우저 E2E 40항목
+- [testing/strategy.md](testing/strategy.md) — 113 단위 테스트 + 브라우저 E2E 41항목
 - [deployment/ports.md](deployment/ports.md) · [deployment/runbook.md](deployment/runbook.md)
 - [onboarding/setup.md](onboarding/setup.md) · [onboarding/new-screen.md](onboarding/new-screen.md)
 - [troubleshooting/common.md](troubleshooting/common.md)

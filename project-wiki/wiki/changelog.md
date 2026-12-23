@@ -4,6 +4,8 @@
 **마지막 업데이트**: 2026-12-23
 
 ## 2026-12-23
+### 변경
+- `AttachmentOwner`: `checkReadable/checkWritable(refId)` → `allows(refId, userId, action)`, `storeId()` 추가. 첨부 목록 응답에 `actions`, 허용된 버튼만 표시
 ### 추가
 - 첨부 파일: `common/file/*`, 테이블 `attachment`(PostgreSQL·Oracle), 공통 API `/actions/{서비스ID}/api/files/{refId}`, 컴포넌트 `attachment`(확장자 아이콘 포함), 설정 `file.*`, `ErrorCode` `FILE_*` 6개. 게시글 상세·수정 화면에 적용
 - `XiperUI.request/ajax`: body 가 `FormData` 면 multipart 로 전송

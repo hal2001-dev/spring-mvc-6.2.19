@@ -5,6 +5,11 @@
 
 작업 기록 (최신이 위). 형식: 날짜 — 무엇을 / 왜 / 검증 / 관련 문서.
 
+## 2026-12-23 — 첨부 권한 연동 (FR-27)
+- 질문: 첨부 조회·삭제를 글 권한과 연동하고 다른 곳에서도 쓰려면 → `AttachmentOwner` 에 사용자·동작 전달, `storeId()` 추가, 허용된 버튼만 표시 — [components/attachment.md](components/attachment.md)
+- 게시글 규칙은 그대로 (로그인한 누구나). 작성자 규칙은 글에 등록 사용자 ID 가 생긴 뒤
+- mvn test 113, E2E 41 통과 (PostgreSQL)
+
 ## 2026-12-23 — 첨부 파일 (FR-26)
 - 공통 첨부 API·컴포넌트 추가, 게시글에 적용 — [components/attachment.md](components/attachment.md), ADR-024
 - 50MB 초과 요청이 컨테이너 오류 화면/500 으로 나가던 원인: `HiddenHttpMethodFilter`·언어 인터셉터의 `getParameter` 가 본문을 먼저 해석 → 업로드는 건너뛰게 해서 413 JSON

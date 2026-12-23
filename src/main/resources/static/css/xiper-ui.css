@@ -74,6 +74,7 @@
 /* ---------- 첨부 파일 (js/components/attachment.js) ---------- */
 .attachment-box { margin-top: 24px; padding-top: 4px; border-top: 1px solid #eee; }
 .attachment-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 8px 0; }
+.attachment-bar[hidden] { display: none; }
 .attachment-hint { font-size: 13px; color: #666; }
 .attachment-table { table-layout: fixed; }
 .attachment-table .col-seq { width: 56px; }

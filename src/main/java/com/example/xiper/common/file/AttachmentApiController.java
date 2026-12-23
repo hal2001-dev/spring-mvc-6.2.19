@@ -45,8 +45,9 @@ public class AttachmentApiController {
     }
 
     @GetMapping
-    public AttachmentList list(@PathVariable String serviceId, @PathVariable long refId) {
-        return service.list(serviceId, refId);
+    public AttachmentList list(@PathVariable String serviceId, @PathVariable long refId,
+                               @SessionAttribute(name = RequestContext.LOGIN_USER, required = false) String userId) {
+        return service.list(serviceId, refId, userId);
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -61,19 +62,22 @@ public class AttachmentApiController {
 
     @PutMapping("/order")
     public AttachmentList reorder(@PathVariable String serviceId, @PathVariable long refId,
-                                  @RequestBody OrderRequest request) {
-        return service.reorder(serviceId, refId, request.ids());
+                                  @RequestBody OrderRequest request,
+                                  @SessionAttribute(name = RequestContext.LOGIN_USER, required = false) String userId) {
+        return service.reorder(serviceId, refId, request.ids(), userId);
     }
 
     @DeleteMapping("/{id}")
-    public AttachmentList delete(@PathVariable String serviceId, @PathVariable long refId, @PathVariable long id) {
-        return service.delete(serviceId, refId, id);
+    public AttachmentList delete(@PathVariable String serviceId, @PathVariable long refId, @PathVariable long id,
+                                 @SessionAttribute(name = RequestContext.LOGIN_USER, required = false) String userId) {
+        return service.delete(serviceId, refId, id, userId);
     }
 
     /** 항상 내려받기(attachment)·octet-stream — 올린 HTML·SVG 가 우리 주소에서 열려 스크립트가 실행되지 않게. */
     @GetMapping("/{id}")
-    public ResponseEntity<Resource> download(@PathVariable String serviceId, @PathVariable long refId, @PathVariable long id) {
-        AttachmentService.Download file = service.download(serviceId, refId, id);
+    public ResponseEntity<Resource> download(@PathVariable String serviceId, @PathVariable long refId, @PathVariable long id,
+                                             @SessionAttribute(name = RequestContext.LOGIN_USER, required = false) String userId) {
+        AttachmentService.Download file = service.download(serviceId, refId, id, userId);
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()

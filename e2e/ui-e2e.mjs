@@ -341,6 +341,17 @@ try {
   check('첨부: 허용하지 않는 형식 안내·올리지 않음', /bad\.exe/.test(att.badType || '') && att.afterBad === 3, att.badType);
   check('첨부: 순서 변경(버튼·끌어 놓기)·초점 유지', att.moved.startsWith('b.txt|보고서') && att.focus === 'down' && att.dragged.startsWith('<img') , att.moved + ' → ' + att.dragged);
   check('첨부: 개별 삭제 후 순번 다시 매김', JSON.stringify(att.deleted.map(r => r[0] + r[1])) === JSON.stringify(['1b.txt', '2보고서 1차.txt']), JSON.stringify(att.deleted));
+  const limited = await evalJs(`(async () => {
+     // 서버 응답의 actions 만 바꿔 권한이 일부인 화면을 확인
+     const files = (await XiperPage.of(document.querySelector('.attachment-box'))).components.files; const box = document.querySelector('.attachment');
+     const real = XiperUI.ajax; const seen = [];
+     for (const actions of [['READ'], ['READ', 'DELETE']]) {
+       XiperUI.ajax = (...a) => real(...a).then(l => ({ ...l, actions })); await files.reload();
+       seen.push([getComputedStyle(box.querySelector('.attachment-bar')).display, box.querySelectorAll('th').length, box.querySelectorAll('[data-move]').length,
+                  box.querySelectorAll('.attachment-delete').length, box.querySelectorAll('tr[draggable=true]').length].join());
+     }
+     XiperUI.ajax = real; return seen; })()`);
+  check('첨부: 허용된 동작의 버튼만 표시', limited[0] === 'none,3,0,0,0' && limited[1] === 'none,4,0,2,0', limited.join(' / '));
   await go(`http://127.0.0.1:8007/actions/post/${attachId}`);
   const view = await evalJs(`(async () => {
      const box = document.querySelector('.attachment'); const links = [...box.querySelectorAll('tbody a')];
