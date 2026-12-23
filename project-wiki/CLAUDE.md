@@ -134,19 +134,19 @@ project-wiki/
 - 컴포넌트는 여러 화면이 공유한다. 파라미터 이름을 바꾸거나 없애면 **모든 호출부를 함께 수정**하고
   `components/*.md` 와 `changelog.md` 에 "호환성 깨짐" 으로 남긴다.
 - Thymeleaf 조각 이름은 HTML 태그 이름(input, select, textarea …)으로 짓지 않는다 (ISSUE-004).
-- 그리드 XML 속성을 추가하면 `grid.xsd` → `GridDefinitionLoader` → `GridService.GridMeta` → `board-grid.js` → `components/grid.md` 속성표 순으로 함께 고친다.
-- `board-ui.js` · `board-grid.js` · `board-page.js` 를 고치면 `e2e/ui-e2e.mjs` 를 실행해 PASS 를 확인하고 결과를 log.md 에 남긴다 (단위 테스트로는 화면 JS 를 못 잡는다 — ISSUE-008).
+- 그리드 XML 속성을 추가하면 `grid.xsd` → `GridDefinitionLoader` → `GridService.GridMeta` → `xiper-grid.js` → `components/grid.md` 속성표 순으로 함께 고친다.
+- `xiper-ui.js` · `xiper-grid.js` · `xiper-page.js` 를 고치면 `e2e/ui-e2e.mjs` 를 실행해 PASS 를 확인하고 결과를 log.md 에 남긴다 (단위 테스트로는 화면 JS 를 못 잡는다 — ISSUE-008).
 
 ### 보안
 - 출력 escape(`th:text`)가 XSS 방어의 기본이다. `th:utext` 를 쓰려면 ADR 을 남긴다 (ADR-010).
 - 오류 상세(`error.include-detail`)는 운영에서 false.
 - 그리드 정렬 SQL 에는 `GridSort.column()`(XML 값)만 쓴다. 사용자 입력을 ORDER BY 에 이어 붙이지 않는다.
-- URL 은 `{contextRoot}/actions/{서비스ID}/…` (서비스 = 화면, JSON 은 `/actions/{서비스ID}/api/…`). 컨트롤러 `@ServiceId` 필수 — 어기면 기동 실패. 화면 JS 주소는 `BoardUI.url()`. 권한은 `ServiceAuthorizer` 구현으로.
+- URL 은 `{contextRoot}/actions/{서비스ID}/…` (서비스 = 화면, JSON 은 `/actions/{서비스ID}/api/…`). 컨트롤러 `@ServiceId` 필수 — 어기면 기동 실패. 화면 JS 주소는 `XiperUI.url()`. 권한은 `ServiceAuthorizer` 구현으로.
 - MyBatis: 값은 `#{}` 만, `${}` 는 그리드 정렬 컬럼에만. Mapper 를 추가하면 `MapperXmlTest` 목록에도 추가. SQL DEBUG 로그(바인딩 값)는 운영 INFO.
 - 비밀 설정은 `ENC(...)` 또는 환경 변수. 마스터 비밀번호·평문 비밀번호를 파일·위키·로그에 적지 않는다.
 - 시스템 정보 화면에 항목을 추가할 때는 허용 목록 원칙 (환경 변수·시스템 속성 전체·JVM 인자 금지), 비밀 키는 이름에 password/secret/token/key.
-- 화면 JS 는 `static/js/pages/*.js` (BoardPage) 로만 쓴다. 템플릿에 `onclick`·인라인 `<script>` 금지 (CSP). 문구는 messages 키 (ko·en 동시).
-- 화면 JS 는 `textContent` 로 출력한다. `innerHTML` 은 BoardUI 팝업의 같은 사이트 서버 조각에만 쓴다.
+- 화면 JS 는 `static/js/pages/*.js` (XiperPage) 로만 쓴다. 템플릿에 `onclick`·인라인 `<script>` 금지 (CSP). 문구는 messages 키 (ko·en 동시).
+- 화면 JS 는 `textContent` 로 출력한다. `innerHTML` 은 XiperUI 팝업의 같은 사이트 서버 조각에만 쓴다.
 - 데모 로그인(비밀번호 없음)은 샘플 전용. 실제 인증은 roadmap 참고.
 
 ### 다른 프로젝트 참조 규칙

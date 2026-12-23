@@ -1,7 +1,7 @@
 # 폼 컴포넌트 (fragments/form.html)
 
 **상태**: active
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-23
 **관련 페이지**: [common-code.md](common-code.md), [exception.md](exception.md), [../onboarding/new-screen.md](../onboarding/new-screen.md), [../troubleshooting/common.md](../troubleshooting/common.md)
 
 ## 요약
@@ -136,7 +136,7 @@ public String save(@Valid @ModelAttribute("form") MemberForm form, BindingResult
 
 ## 구현 위치 / 테스트
 - `src/main/resources/templates/fragments/form.html` — 조각
-- `src/main/java/com/example/board/common/form/FormMetadata.java` — 어노테이션 → 속성 (빈 이름 `formMeta`)
+- `common/form/FormMetadata.java` — 어노테이션 → 속성 (빈 이름 `formMeta`)
 - `src/main/resources/messages.properties` — typeMismatch 문구 (`RootConfig#messageSource`)
 - 사용 예: `templates/posts/form.html`(게시글), `templates/samples/form.html`(전 종류)
 - 테스트: `FormMetadataTest` (필수·maxlength·min/max 판정). 렌더링은 실서버 확인 (`raw/research/2026-12-22-verification.md`)

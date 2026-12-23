@@ -17,8 +17,8 @@ Spring Boot 없이 **순수 Spring MVC 6.2.19 + Java Config** 로 만든 게시�
 | JSON | Jackson 2.20 |
 | AOP | AspectJ (`@Aspect`, Spring AOP 프록시) |
 | 그리드 | Tabulator 6.7.1 (MIT, `static/vendor` 포함) + 서버 XML 컬럼 정의 |
-| UI | `board-ui.js` (무의존, `<dialog>` 기반) |
-| 화면 스크립트 | `board-page.js` — 정의·생성·이벤트·액션 한 파일 (`js/pages/*.js`) |
+| UI | `xiper-ui.js` (무의존, `<dialog>` 기반) |
+| 화면 스크립트 | `xiper-page.js` — 정의·생성·이벤트·액션 한 파일 (`js/pages/*.js`) |
 | 보안·다국어 | CSRF 토큰, CSP(nonce)·보안 헤더, SameSite 쿠키 / messages ko·en, `?lang=` |
 | 실행 | `mvn jetty:run` (Jetty 12 ee10) / WAR 로 Tomcat 10.1+ 배포 가능 |
 
@@ -86,30 +86,25 @@ mvn package                   # target/board.war
 ## 구조
 
 ```
-src/main/java/com/example/board
-├── config
-│   ├── WebAppInitializer.java   web.xml 대체: DispatcherServlet, 필터(인코딩·HiddenHttpMethod·접속 로그)
-│   ├── RootConfig.java          context.properties(ENC 복호화), DataSource, MyBatis, 트랜잭션, DB 초기화
-│   ├── BatchConfig.java         @EnableScheduling, @EnableAspectJAutoProxy, 배치 스케줄러
-│   └── WebConfig.java           @EnableWebMvc, Thymeleaf, Jackson, 인터셉터, 예외 리졸버
-├── common                       ServerInfo(서버 이름/IP), RequestContext(traceId·세션 키)
-├── domain / mapper / service   게시판 (Post, PostForm, PageResult, PostMapper + mapper/PostMapper.xml, PostService)
-├── exception                    ErrorCode, BusinessException, PostNotFoundException, ForbiddenWordException
-├── batch
-│   ├── BatchJob                 배치 표시 어노테이션
-│   ├── BatchMonitorAspect       @Around: 시작/종료/서버/성공여부/오류원인 기록
-│   ├── BatchExecutionRecorder   REQUIRES_NEW 로 기록, 재기동 시 미종료 기록 ABORTED 정리
-│   └── job/                     샘플 배치 4개
-├── access
-│   ├── AccessLogFilter          요청별 접속 정보 수집
-│   ├── AccessLogWriter          비동기 저장 (큐 1만 건)
-│   └── AccessLogMapper / AccessMonitorService   집계·검색
-└── web
-    ├── PostController / api/PostApiController   화면 / JSON API
-    ├── LoginController / BatchMonitorController / AccessMonitorController
-    ├── interceptor/ControlInterceptor           로그인 체크
-    └── error/GlobalExceptionResolver, ErrorResponse
+com.example.xiper                 시스템
+├── post                          게시글: controller / service / mapper / domain / exception
+├── access                        접속 모니터링: controller / service / mapper / domain / filter
+├── batch                         배치 모니터링: controller / service / mapper / domain
+├── system                        시스템 정보: controller / service
+├── login                         로그인: controller
+├── sample                        견본 화면: controller / domain
+└── common                        업무가 아닌 공통
+    ├── config                    WebAppInitializer, RootConfig, BatchConfig, WebConfig, DbType
+    ├── exception, error          ErrorCode·BusinessException / GlobalExceptionResolver·ErrorResponse
+    ├── grid, grid.format         그리드 (XML 정의·서비스·API) / 출력 변환 Class
+    ├── security, interceptor     CSRF·보안 헤더 / 로그인 체크(ControlInterceptor)
+    ├── service                   @ServiceId, URL 규칙 검사, ServiceAuthorizer
+    ├── batch                     @BatchJob (작업 자체는 각 업무의 service 에)
+    ├── paging, form, code, i18n  PageResult / FormMetadata / 공통코드 / 다국어
+    └── crypto, json, sql, task, tree, web
 ```
+
+패키지는 `com.example.xiper.{업무}.{계층}` 이다. `common` 은 업무 코드를 참조하지 않는다. 리소스(Mapper XML·템플릿)는 업무별로 나누지 않았다.
 
 컨텍스트는 두 개로 나뉜다. Root 컨텍스트(`RootConfig`)는 Service·Mapper·배치·접속 로그를,
 Servlet 컨텍스트(`WebConfig`)는 Controller·ViewResolver·인터셉터·예외 리졸버를 담는다.
@@ -195,10 +190,10 @@ public String run() { ... return "게시글 23건 ..."; }   // 반환값 = 실�
 
 ```xml
 <grid id="posts" title="게시글" provider="postGridProvider" sortMode="server" defaultSort="id desc"
-      formClass="com.example.board.domain.PostForm">
+      formClass="com.example.xiper.post.domain.PostForm">
     <column field="title" title="제목" minWidth="240" sortable="true" editable="true"/>
     <column field="createdAt" title="작성일" width="170" sortable="true"
-            formatter="com.example.board.grid.format.DateTimeFormatter">
+            formatter="com.example.xiper.common.grid.format.DateTimeFormatter">
         <param name="pattern" value="yyyy-MM-dd HH:mm"/>
     </column>
 </grid>
@@ -209,28 +204,28 @@ public String run() { ... return "게시글 23건 ..."; }   // 반환값 = 실�
 ## UI 컴포넌트 (`/actions/sample-ui`)
 
 ```js
-BoardUI.toast('저장되었습니다.');
-if (await BoardUI.confirm('삭제할까요?', { danger: true })) { await BoardUI.ajax('DELETE', '/actions/post/api/posts/3'); }
-const post = await BoardUI.popup({ title: '게시글 선택', url: '/actions/sample-ui/popup/posts' }).result;
-BoardUI.pollProgress(BoardUI.progress(el), '/actions/sample-ui/api/tasks/' + id);
-BoardUI.tree(el, { url: '/actions/sample-ui/api/tree', checkable: true, onSelect: n => … });
+XiperUI.toast('저장되었습니다.');
+if (await XiperUI.confirm('삭제할까요?', { danger: true })) { await XiperUI.ajax('DELETE', '/actions/post/api/posts/3'); }
+const post = await XiperUI.popup({ title: '게시글 선택', url: '/actions/sample-ui/popup/posts' }).result;
+XiperUI.pollProgress(XiperUI.progress(el), '/actions/sample-ui/api/tasks/' + id);
+XiperUI.tree(el, { url: '/actions/sample-ui/api/tree', checkable: true, onSelect: n => … });
 ```
 자세히: [`project-wiki/wiki/components/ui.md`](project-wiki/wiki/components/ui.md)
 
-## 화면 스크립트 (`BoardPage`)
+## 화면 스크립트 (`XiperPage`)
 화면 JS 는 `static/js/pages/{화면}.js` 한 파일에 정의 → 생성 → 이벤트 → 액션. 템플릿 `<body data-page="화면">`.
 ```js
-BoardPage.define('posts-grid', {
+XiperPage.define('posts-grid', {
     elements: { status: '#postGridStatus' },
     events: { 'rowClick @posts': 'showSelected', 'click #btnSave': 'save' },   // DOM·컴포넌트 이벤트 한 표
     actions: { showSelected(row) { this.el.status.textContent = row.title; }, async save() { /* 잠금·오류 창 자동 */ } }
 });
 ```
-컴포넌트: `<div data-component="grid|tree|progress|사용자정의" data-name="…">`, 사용자 정의는 `BoardPage.component()`.
+컴포넌트: `<div data-component="grid|tree|progress|사용자정의" data-name="…">`, 사용자 정의는 `XiperPage.component()`.
 인라인 `<script>`·`onclick` 은 CSP 로 차단된다. 위키 `components/page-script.md`.
 
 ## 보안 · 다국어
-- form 은 `th:action` → `_csrf` hidden 자동, JS 는 `BoardUI.ajax` → `X-CSRF-TOKEN` 자동. 없으면 403
+- form 은 `th:action` → `_csrf` hidden 자동, JS 는 `XiperUI.ajax` → `X-CSRF-TOKEN` 자동. 없으면 403
 - 문구는 `messages.properties`(ko) / `messages_en.properties`, `?lang=en`. 위키 `components/security.md`, `components/i18n.md`
 
 ## URL 규칙 (`{contextRoot}/actions/{서비스ID}/...`)
@@ -238,7 +233,7 @@ BoardPage.define('posts-grid', {
 ```java
 @Controller @ServiceId("member") @RequestMapping("/actions/member")      // 어긋나면 기동 실패 (ServiceRegistry)
 ```
-권한은 `ServiceAuthorizer` 인터페이스 (기본: 로그인하면 허용) — 구현해서 교체. JS 주소는 `BoardUI.url('/api/...')`.
+권한은 `ServiceAuthorizer` 인터페이스 (기본: 로그인하면 허용) — 구현해서 교체. JS 주소는 `XiperUI.url('/api/...')`.
 서비스 목록은 시스템 정보 "서비스" 탭. 위키 `components/service-url.md`.
 
 ## 데이터 접근 (MyBatis)
@@ -251,7 +246,7 @@ BoardPage.define('posts-grid', {
 ## 설정 암호화
 ```sh
 export BOARD_CONFIG_KEY='마스터 비밀번호'
-java -cp target/classes com.example.board.common.crypto.ConfigCrypto encrypt   # 값 입력 → ENC(v1:…)
+java -cp target/classes com.example.xiper.common.crypto.ConfigCrypto encrypt   # 값 입력 → ENC(v1:…)
 ```
 `context.properties` 에 `db.password=ENC(v1:…)`. 키 없이 기동하면 실패. 위키 `components/config-encryption.md`.
 
@@ -259,7 +254,7 @@ java -cp target/classes com.example.board.common.crypto.ConfigCrypto encrypt   #
 
 ```sh
 mvn test                                   # 98 tests (DB 불필요)
-node e2e/ui-e2e.mjs "$PWD/e2e/profile"     # 브라우저 E2E 21항목 (서버·DB 실행 중, 헤드리스 Chrome)
+node e2e/ui-e2e.mjs "$PWD/e2e/profile"     # 브라우저 E2E 35항목 (서버·DB 실행 중, 헤드리스 Chrome)
 ```
 
 ## URL

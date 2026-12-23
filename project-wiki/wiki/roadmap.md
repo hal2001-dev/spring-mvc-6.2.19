@@ -21,7 +21,7 @@
 | 중간 | 다중 서버: 진행률 저장소(DB/Redis), 배치 중복 실행 방지(ShedLock) | 지금은 단일 서버 전제 |
 | 낮음 | 페이지 번호 공통 조각 (`fragments/paging`) | 목록 템플릿마다 복사 중 |
 | 중간 | 관리자·견본 화면 문구 다국어 키 전환 (배치·접속 모니터링, 폼·UI 견본) | 지금 한국어 고정 ([i18n](components/i18n.md#범위-2026-12-22)) |
-| 중간 | BoardPage 단위 테스트 (jsdom 등) | 지금은 브라우저 E2E 로만 검증 |
+| 중간 | XiperPage 단위 테스트 (jsdom 등) | 지금은 브라우저 E2E 로만 검증 |
 | 낮음 | 운영 HTTPS: 세션 쿠키 Secure + HSTS | [security](components/security.md#운영-체크) |
 | 낮음 | E2E 를 `mvn verify` 에 연결 | 지금은 수동 |
 | 낮음 | Flyway 마이그레이션 | schema.sql IF NOT EXISTS 방식 한계 |

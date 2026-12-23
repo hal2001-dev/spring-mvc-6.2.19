@@ -1,7 +1,7 @@
 # 예외 처리 (ErrorCode · BusinessException · GlobalExceptionResolver)
 
 **상태**: active
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-23
 **관련 페이지**: [access-log.md](access-log.md), [login-interceptor.md](login-interceptor.md), [../api/endpoints.md](../api/endpoints.md), [../architecture/decisions.md](../architecture/decisions.md) ADR-006
 
 ## 요약
@@ -112,7 +112,7 @@ detail 에는 사용자 입력값이 그대로 들어갈 수 있다 (예: 형식
 - 응답이 이미 커밋된 뒤(스트리밍 중) 오류는 덮어쓸 수 없다 — 로그만 남는다.
 
 ## 구현 위치 / 테스트
-- `exception/{ErrorCode,BusinessException,PostNotFoundException,ForbiddenWordException}.java`
-- `web/error/{GlobalExceptionResolver,ErrorResponse}.java`, 등록: `WebConfig#extendHandlerExceptionResolvers`
+- `common/exception/{ErrorCode,BusinessException}.java`, `post/exception/{PostNotFoundException,ForbiddenWordException}.java`
+- `common/error/{GlobalExceptionResolver,ErrorResponse}.java`, 등록: `WebConfig#extendHandlerExceptionResolvers`
 - `templates/error/error.html`
 - 테스트: `PostApiControllerTest`(JSON 7개), `PostControllerTest`(화면·Accept json), `PostServiceTest`(금지어)

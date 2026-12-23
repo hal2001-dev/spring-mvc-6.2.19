@@ -1,20 +1,20 @@
 # 보안 — CSRF · 보안 헤더(CSP) · 세션 쿠키 · JSON escape
 
 **상태**: active
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-23
 **관련 페이지**: [exception.md](exception.md), [page-script.md](page-script.md), [login-interceptor.md](login-interceptor.md), ADR-010, ADR-015
 
 ## 요약
 Spring Security 없이 필요한 것만 직접 구성했다 (ISSUE-006 해결). 개발자가 할 일은 거의 없다 — **규칙 3개만 지키면 된다**:
-1. form 은 `th:action` 으로 (토큰 자동), JS 호출은 `BoardUI.ajax` (토큰 자동)
+1. form 은 `th:action` 으로 (토큰 자동), JS 호출은 `XiperUI.ajax` (토큰 자동)
 2. 템플릿에 `onclick`·인라인 `<script>` 금지 → 화면 스크립트는 `/js/pages/*.js` ([page-script.md](page-script.md))
 3. 출력은 `th:text` / `textContent` (escape)
 
 | 방어 | 구현 | 막는 것 |
 |---|---|---|
-| CSRF 토큰 | `web/security/CsrfInterceptor`, `CsrfToken`, `CsrfRequestDataValueProcessor` | 다른 사이트가 로그인한 사용자 브라우저로 저장·삭제·로그인 요청 위조 |
+| CSRF 토큰 | `common/security/CsrfInterceptor`, `CsrfToken`, `CsrfRequestDataValueProcessor` | 다른 사이트가 로그인한 사용자 브라우저로 저장·삭제·로그인 요청 위조 |
 | 세션 쿠키 `HttpOnly; SameSite=Lax` | `WebAppInitializer#onStartup` | JS 로 세션 쿠키 읽기(XSS 시 탈취), 다른 사이트발 POST 에 쿠키 동봉 |
-| CSP (nonce) | `web/security/SecurityHeaderFilter` | XSS 로 끼어든 `<script>`·`onerror=` 실행 |
+| CSP (nonce) | `common/security/SecurityHeaderFilter` | XSS 로 끼어든 `<script>`·`onerror=` 실행 |
 | `X-Content-Type-Options: nosniff` | 〃 | JSON 을 HTML/스크립트로 추측 실행 |
 | `X-Frame-Options: DENY`, `frame-ancestors 'none'` | 〃 | 클릭재킹 (iframe 으로 감싸기) |
 | `Referrer-Policy: strict-origin-when-cross-origin` | 〃 | 외부 링크로 주소의 경로·검색어 유출 |
@@ -36,8 +36,8 @@ GET form(검색)에는 넣지 않는다 (토큰이 주소·로그·Referer 로 �
 > `th:action` 없이 `action="/actions/post"` 처럼 쓰면 토큰이 안 들어가 403. 반드시 `th:action`.
 
 ### JS — 할 일 없음
-`fragments/common :: head` 의 `<meta name="csrf-token">` 값을 `BoardUI.request/ajax` 와 그리드가 헤더로 보낸다.
-직접 `fetch` 를 쓴다면: `headers: { 'X-CSRF-TOKEN': BoardUI.csrfToken() }`.
+`fragments/common :: head` 의 `<meta name="csrf-token">` 값을 `XiperUI.request/ajax` 와 그리드가 헤더로 보낸다.
+직접 `fetch` 를 쓴다면: `headers: { 'X-CSRF-TOKEN': XiperUI.csrfToken() }`.
 
 ### API 클라이언트 (curl·테스트 도구)
 ```sh
@@ -68,5 +68,5 @@ form-action 'self'; frame-ancestors 'none'
 - [ ] 외부 리소스를 추가하면 CSP 도메인 추가
 
 ## 출처
-- `web/security/*`, `common/json/HtmlCharacterEscapes`, `config/WebAppInitializer`, `config/WebConfig`
-- 테스트: `web.security.SecurityTest` 6 (토큰 없음 403, 세션 토큰 일치·불일치·다른 세션, 헤더·nonce 매 요청 변경, 정적 파일 캐시, JSON escape 값 보존, GET form 토큰 제외), E2E (403·삭제 확인·CSP 위반 0)
+- `common/security/*`, `common/json/HtmlCharacterEscapes`, `common/config/WebAppInitializer`, `common/config/WebConfig`
+- 테스트: `common.security.SecurityTest` 6 (토큰 없음 403, 세션 토큰 일치·불일치·다른 세션, 헤더·nonce 매 요청 변경, 정적 파일 캐시, JSON escape 값 보존, GET form 토큰 제외), E2E (403·삭제 확인·CSP 위반 0)

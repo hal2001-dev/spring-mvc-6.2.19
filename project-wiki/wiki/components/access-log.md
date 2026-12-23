@@ -1,7 +1,7 @@
 # 접속 로그 · 추적 ID (AccessLogFilter)
 
 **상태**: active
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-23
 **관련 페이지**: [exception.md](exception.md), [login-interceptor.md](login-interceptor.md), [../data/schema.md](../data/schema.md), [../architecture/decisions.md](../architecture/decisions.md) ADR-009
 
 ## 요약
@@ -51,9 +51,9 @@
 - 비밀번호 등 민감 값이 **쿼리 문자열**에 오면 그대로 남는다 → 민감 값은 POST 본문으로 (본문은 기록하지 않음).
 
 ## 구현 위치 / 테스트
-- `access/{AccessLogFilter,AccessLogWriter,AccessLogMapper,AccessMonitorService,AccessLog,AccessStats,AccessLogSearch}.java`
+- `access/filter/AccessLogFilter.java`, `access/service/{AccessLogWriter,AccessMonitorService}.java`, `access/mapper/AccessLogMapper.java`, `access/domain/{AccessLog,AccessStats,AccessLogSearch}.java`
 - 등록: `WebAppInitializer#getServletFilters` (`DelegatingFilterProxy("accessLogFilter")` → Root 컨텍스트 빈)
-- `common/{RequestContext,ServerInfo}.java`, `web/AccessMonitorController.java`, `templates/monitor/access.html`
+- `common/{RequestContext,ServerInfo}.java`, `access/controller/AccessMonitorController.java`, `templates/monitor/access.html`
 - 테스트: `AccessLogFilterTest` 5개 (기록 항목·로그아웃·예외 500·제외 경로·X-Forwarded-For)
 
 ## 서비스 ID (2026-12-22)

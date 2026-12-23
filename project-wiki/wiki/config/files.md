@@ -41,7 +41,7 @@
 | 파일 | 내용 |
 |---|---|
 | `messages.properties` | 검증·바인딩 메시지 (typeMismatch) |
-| `logback.xml` | 로그 패턴(`[%X{traceId:--}]`), `com.example.board` DEBUG, MyBatis SQL 로그 = Mapper 로거 (`AccessLogMapper` INFO). **운영 INFO** |
+| `logback.xml` | 로그 패턴(`[%X{traceId:--}]`), `com.example.xiper` DEBUG, MyBatis SQL 로그 = Mapper 로거 (`AccessLogMapper` INFO). **운영 INFO** |
 | `mapper/*.xml` | MyBatis SQL ([mybatis.md](../components/mybatis.md)) |
 | `pom.xml` jetty 플러그인 | 127.0.0.1:8007, contextPath `/` |
 | `docker-compose.yml` | postgres:16, 127.0.0.1:5439, 볼륨 board-pgdata |

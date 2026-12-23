@@ -1,7 +1,7 @@
 # URL 규칙 · 서비스 ID · 권한 연결점
 
 **상태**: active
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-23
 **관련 페이지**: [../api/endpoints.md](../api/endpoints.md), [login-interceptor.md](login-interceptor.md), [grid.md](grid.md), [ui.md](ui.md), [system-info.md](system-info.md), ADR-021
 
 ## 요약
@@ -38,15 +38,15 @@ public class MemberApiController { … }
 # messages.properties / messages_en.properties — 서비스 이름 (시스템 정보·로그 화면)
 service.member=회원 관리
 ```
-템플릿은 `@{/actions/member/...}`, 화면 JS 는 **`BoardUI.url('/api/...')`** (지금 화면의 서비스 ID 자동, contextRoot 포함).
+템플릿은 `@{/actions/member/...}`, 화면 JS 는 **`XiperUI.url('/api/...')`** (지금 화면의 서비스 ID 자동, contextRoot 포함).
 
 ## 자동으로 되는 것
 | 단계 | 담당 | 동작 |
 |---|---|---|
-| 기동 | `web/service/ServiceRegistry` | `@ServiceId` 컨트롤러에서 서비스 목록 수집 + **규칙 검사 → 어기면 기동 실패** (아래) |
+| 기동 | `common/service/ServiceRegistry` | `@ServiceId` 컨트롤러에서 서비스 목록 수집 + **규칙 검사 → 어기면 기동 실패** (아래) |
 | 요청 | `ControlInterceptor` | 로그인 확인 (화면 → 로그인 화면, API → 401) |
-| 요청 | `web/service/ServiceInterceptor` (`/actions/**`) | 서비스 ID 읽기 → 등록 안 된 ID 404 → 요청 속성 `RequestContext.SERVICE_ID`·로그 MDC `serviceId` → `ServiceAuthorizer` → false 면 403 `ACCESS_DENIED` |
-| 화면 | `ServiceInterceptor#postHandle` | 모델 `serviceId` → 공통 head `<meta name="service-id">`, `<meta name="context-path">` → `BoardUI.url()` |
+| 요청 | `common/service/ServiceInterceptor` (`/actions/**`) | 서비스 ID 읽기 → 등록 안 된 ID 404 → 요청 속성 `RequestContext.SERVICE_ID`·로그 MDC `serviceId` → `ServiceAuthorizer` → false 면 403 `ACCESS_DENIED` |
+| 화면 | `ServiceInterceptor#postHandle` | 모델 `serviceId` → 공통 head `<meta name="service-id">`, `<meta name="context-path">` → `XiperUI.url()` |
 | 기록 | `AccessLogFilter` | 접속 로그 `service_id` 컬럼 (접속 모니터링에서 서비스로 검색) |
 | 로그 | `logback.xml` | `[traceId] [serviceId]` |
 | JSON 판단 | `ServicePaths.isApi` | `/actions/{서비스ID}/api/…`, `/api/…` → 오류도 JSON |
@@ -76,23 +76,23 @@ public interface ServiceAuthorizer {
 ```xml
 <grid id="posts" service="post-grid" provider="postGridProvider" …>
 ```
-`board-grid.js` 는 `BoardUI.url('/api/grids/' + id)` — 그리드를 둔 화면의 서비스 ID 를 자동으로 쓴다.
+`xiper-grid.js` 는 `XiperUI.url('/api/grids/' + id)` — 그리드를 둔 화면의 서비스 ID 를 자동으로 쓴다.
 
 ## JS 주소 만들기
 | 함수 | 결과 |
 |---|---|
-| `BoardUI.url('/api/tasks')` | `/ctx/actions/{지금 서비스}/api/tasks` |
-| `BoardUI.url('/23', 'post')` | `/ctx/actions/post/23` (다른 서비스 — 그 서비스 권한 필요) |
-| `BoardUI.contextUrl('/login')` | `/ctx/login` (서비스 아닌 주소) |
-| `BoardUI.serviceId()` | 지금 화면의 서비스 ID |
+| `XiperUI.url('/api/tasks')` | `/ctx/actions/{지금 서비스}/api/tasks` |
+| `XiperUI.url('/23', 'post')` | `/ctx/actions/post/23` (다른 서비스 — 그 서비스 권한 필요) |
+| `XiperUI.contextUrl('/login')` | `/ctx/login` (서비스 아닌 주소) |
+| `XiperUI.serviceId()` | 지금 화면의 서비스 ID |
 화면 JS 에 `'/actions/…'` 문자열을 직접 쓰지 않는다 — contextRoot 가 `/` 가 아닌 서버에서도 동작하게.
 
 ## 주의
 - 서비스 ID 를 바꾸면 주소·권한 데이터·접속 로그 통계가 모두 바뀐다 → **한 번 정하면 바꾸지 않는다**
 - 화면을 나누면 서비스도 나눈다 (권한 단위). 한 화면 안의 탭·팝업은 같은 서비스
-- 다른 서비스의 API 를 부르면 그 서비스 권한으로 판단된다 (`BoardUI.url(…, 'post')`)
+- 다른 서비스의 API 를 부르면 그 서비스 권한으로 판단된다 (`XiperUI.url(…, 'post')`)
 - 예전 주소(`/posts`, `/api/posts` …)는 404 (리다이렉트 없음)
 
 ## 구현 위치 / 테스트
-- `common/service/{ServiceId,ServiceAuthorizer,ServiceRequest,LoggedInServiceAuthorizer,ServicePaths}`, `web/service/{ServiceRegistry,ServiceInterceptor}`, `config/WebConfig#addInterceptors`, `board-ui.js` (`url`/`contextUrl`/`serviceId`), `fragments/common.html` (meta)
-- `web.service.ServiceRuleTest` 4 (주소 해석, 규칙 준수 → 목록, 위반 4종 → 기동 실패 메시지, 인터셉터 404/403/요청 속성·권한 재료), `GridApiControllerTest` (다른 서비스 주소 → GRID_NOT_FOUND), E2E 35 (전 화면 /actions 주소)
+- `common/service/{ServiceId,ServiceAuthorizer,ServiceRequest,LoggedInServiceAuthorizer,ServicePaths}`, `common/service/{ServiceRegistry,ServiceInterceptor}`, `common/config/WebConfig#addInterceptors`, `xiper-ui.js` (`url`/`contextUrl`/`serviceId`), `fragments/common.html` (meta)
+- `common.service.ServiceRuleTest` 4 (주소 해석, 규칙 준수 → 목록, 위반 4종 → 기동 실패 메시지, 인터셉터 404/403/요청 속성·권한 재료), `GridApiControllerTest` (다른 서비스 주소 → GRID_NOT_FOUND), E2E 35 (전 화면 /actions 주소)

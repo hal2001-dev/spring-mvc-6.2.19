@@ -1,7 +1,7 @@
 # Troubleshooting
 
 **상태**: active
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-23
 **관련 페이지**: [../issues/resolved/](../index.md#이슈-issues), [../components/form.md](../components/form.md)
 
 ## 요약
@@ -27,11 +27,11 @@
 | `sort=title,asc` 하나만 보내면 `GRID_INVALID_SORT` (detail `sort field=asc`) | `@RequestParam List<String>` 이 쉼표로 쪼갬 | `MultiValueMap` 원본 값 사용 — [ISSUE-007](../issues/resolved/ISSUE-007.md) |
 | 기동 실패 `그리드 정의 오류 (…posts.xml): …` | XML 이 스키마·규칙 위반 (정상 동작: 잘못된 정의를 조용히 넘기지 않음) | 메시지의 줄 번호·필드 수정 ([grid.md](../components/grid.md#로더가-거부하는-정의-기동-실패)) |
 | 그리드 링크를 누르면 수정이 안 되고 이동함 | `link` 와 `editable` 같은 컬럼 | 로더가 거부. 링크는 다른 컬럼(번호)에 |
-| 트리 체크박스를 눌러도 체크가 안 바뀜 | click 핸들러에서 `preventDefault()` → 핸들러 뒤 브라우저가 상태를 되돌림 | preventDefault 하지 않고 상태만 동기화 (board-ui.js) |
+| 트리 체크박스를 눌러도 체크가 안 바뀜 | click 핸들러에서 `preventDefault()` → 핸들러 뒤 브라우저가 상태를 되돌림 | preventDefault 하지 않고 상태만 동기화 (xiper-ui.js) |
 | 레이어 팝업 조각의 `<script>` 가 안 돌아감 | innerHTML 삽입은 스크립트를 실행하지 않음 (의도) | `data-popup-value` / `data-popup-reload` / `data-popup-close` 사용 |
-| 저장·삭제·로그인이 403 "보안 확인 값이 맞지 않습니다" | CSRF 토큰 없음: form 에 `th:action` 없이 `action=` 사용, 또는 직접 `fetch` 에 헤더 없음, 세션 만료로 토큰 바뀜 | `th:action`, `BoardUI.ajax` 사용 / fetch 에 `X-CSRF-TOKEN: BoardUI.csrfToken()` / 화면 새로 고침 ([security](../components/security.md)) |
+| 저장·삭제·로그인이 403 "보안 확인 값이 맞지 않습니다" | CSRF 토큰 없음: form 에 `th:action` 없이 `action=` 사용, 또는 직접 `fetch` 에 헤더 없음, 세션 만료로 토큰 바뀜 | `th:action`, `XiperUI.ajax` 사용 / fetch 에 `X-CSRF-TOKEN: XiperUI.csrfToken()` / 화면 새로 고침 ([security](../components/security.md)) |
 | 버튼 `onclick=` 이 동작 안 함, 콘솔 "Refused to execute inline …" | CSP 가 인라인 스크립트·핸들러 차단 (의도) | 화면 스크립트 `pages/*.js` events 로 ([page-script](../components/page-script.md)) |
-| 화면 스크립트가 전혀 동작 안 함 | `<body data-page>` 이름과 `define` 이름 불일치, 스크립트 미로드, 액션 이름 오타 | 콘솔의 `BoardPage[…]` 오류·경고 확인, 영역에 `data-page-ready="true"` 붙었는지 |
+| 화면 스크립트가 전혀 동작 안 함 | `<body data-page>` 이름과 `define` 이름 불일치, 스크립트 미로드, 액션 이름 오타 | 콘솔의 `XiperPage[…]` 오류·경고 확인, 영역에 `data-page-ready="true"` 붙었는지 |
 | 바깥 정의의 이벤트가 안쪽 영역 버튼에 반응 안 함 | 안쪽 `data-page` 영역은 그 정의 몫 (의도) | 안쪽 정의에서 `this.emit()` → 바깥 `'안쪽이름:이벤트'` |
 | 메시지에 `{0}` 이나 작은따옴표가 사라짐 | MessageFormat: 인자가 있는 문구의 `'` 는 이스케이프 문자 | `''` 로 두 번 ([i18n](../components/i18n.md#주의)) |
 | 화면에 `valid.post.title.required` 같은 키가 그대로 | Validator 에 MessageSource 미연결 (standalone MockMvc 테스트에서 흔함) | `TestMessages.validator()` 사용 |
@@ -47,4 +47,4 @@
 | `/actions/x/…` 가 404 `NOT_FOUND` | 등록되지 않은 서비스 ID (`@ServiceId` 컨트롤러 없음) | 서비스 ID 오타 확인 |
 | 그리드가 404 `GRID_NOT_FOUND` | 그리드 XML `service` 와 화면 서비스 ID 다름 | XML `service` 를 그 화면 서비스 ID 로 |
 | 403 `ACCESS_DENIED` (서비스) | `ServiceAuthorizer` 가 거부 | 권한 구현·데이터 확인 |
-| `BoardUI.url: 서비스 화면이 아닙니다` | /actions 가 아닌 화면(로그인 등)에서 호출 | `BoardUI.contextUrl()` 또는 두 번째 인자로 서비스 ID |
+| `XiperUI.url: 서비스 화면이 아닙니다` | /actions 가 아닌 화면(로그인 등)에서 호출 | `XiperUI.contextUrl()` 또는 두 번째 인자로 서비스 ID |

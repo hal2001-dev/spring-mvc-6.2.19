@@ -234,3 +234,13 @@ SQL 로그는 Mapper 로거(DEBUG 에 바인딩 값 = 개인정보 → 운영 IN
 DB 종류는 설정 키를 추가하지 않고 `db.url` 로 판단 (`DbType`). 기본은 PostgreSQL, Oracle 드라이버는 `-Poracle` 에서만 포함.
 ### 결과
 PostgreSQL 전용 문법(ILIKE, FILTER, DISTINCT ON, RETURNING)을 쓰지 않는다 — `MapperXmlTest` 가 검사. 스키마 변경 시 DDL 두 벌을 함께 고친다 — `DbTypeTest` 가 컬럼을 비교.
+
+## ADR-023: 패키지는 {시스템}.{업무}.{계층}, 화면 스크립트 이름은 Xiper*
+**날짜**: 2026-12-23 · **상태**: accepted (사용자 요청)
+### 배경
+계층 우선 구조(`web`, `service`, `mapper`, `domain`)라 업무 하나를 고칠 때 여러 폴더를 오가야 했다.
+### 결정
+`com.example.board` → `com.example.xiper.{업무}.{계층}`. 업무가 아닌 것은 `common`. 화면 스크립트와 CSS 도 `xiper-*` / `XiperUI`·`XiperPage`·`XiperGrid` 로 통일.
+### 결과
+이전 ADR·log·changelog·이슈에 나오는 `com.example.board`, `BoardUI`, `board-ui.js` 등은 당시 이름이다.
+URL, DB 이름·계정(`board`), `BOARD_CONFIG_KEY`, `board.war`, Maven artifactId, 리소스 폴더 구조는 바꾸지 않았다.

@@ -1,7 +1,7 @@
 # 설정 값 암호화 (context.properties `ENC(...)`)
 
 **상태**: active
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-23
 **관련 페이지**: [../config/files.md](../config/files.md), [system-info.md](system-info.md), [security.md](security.md), ADR-020
 
 ## 요약
@@ -12,7 +12,7 @@ AES-256-GCM + PBKDF2. **마스터 비밀번호는 환경 변수 `BOARD_CONFIG_KE
 ```sh
 mvn -q compile                                         # target/classes 에 도구 포함
 export BOARD_CONFIG_KEY='서버별 마스터 비밀번호(8자 이상)'
-java -cp target/classes com.example.board.common.crypto.ConfigCrypto encrypt
+java -cp target/classes com.example.xiper.common.crypto.ConfigCrypto encrypt
 암호화할 값: ********                                   # 입력이 화면에 안 보인다 (파이프 입력도 가능)
 ENC(v1:nqV35005UVGfwoGm...)
 ```

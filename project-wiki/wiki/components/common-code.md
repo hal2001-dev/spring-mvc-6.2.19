@@ -1,7 +1,7 @@
 # 공통코드 (CodeService, `@codes`)
 
 **상태**: active
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-23
 **관련 페이지**: [form.md](form.md), [../roadmap.md](../roadmap.md)
 
 ## 요약
@@ -61,5 +61,5 @@ select·radio·checkbox 값은 브라우저 개발자 도구로 바꿀 수 있�
   메서드 시그니처를 유지하면 화면·컨트롤러는 그대로다.
 
 ## 구현 위치 / 테스트
-- `src/main/java/com/example/board/common/code/{CodeService,CodeItem}.java` (빈 이름 `codes`, Root 컨텍스트)
+- `common/code/{CodeService,CodeItem}.java` (빈 이름 `codes`, Root 컨텍스트)
 - 테스트: `FormMetadataTest#공통코드`

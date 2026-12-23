@@ -5,6 +5,11 @@
 
 작업 기록 (최신이 위). 형식: 날짜 — 무엇을 / 왜 / 검증 / 관련 문서.
 
+## 2026-12-23 — 패키지 업무별 재구성, 화면 스크립트 이름 변경 (FR-24)
+- 요청: `com.example.board` → `xiper`(시스템) / 업무 / controller·mapper·service, `board-*.js` → `xiper-*.js`, 전역 객체·CSS 도 변경, README·위키 반영
+- 방식: 업무 6개 + `common` (ADR-023). 리소스는 위치 유지, 안의 클래스 이름만 변경. log·changelog·issues·기존 ADR 은 기록이라 예전 이름 유지
+- 검증: mvn test 98, PostgreSQL 실서버 E2E 35 PASS (패키지·파일명·전역 객체 변경마다 실행), 화면 7개 200, 통계 배치 SUCCESS
+
 ## 2026-12-23 — Oracle 12c 옵션 (FR-23)
 - 요청: Oracle 12c 버전을 옵션으로, DB 설치 없이 소스만, 기본은 PostgreSQL
 - 방식: Mapper 를 복제하지 않고 공용 SQL 로 통일, DDL·샘플 데이터만 DB 별 (ADR-022)

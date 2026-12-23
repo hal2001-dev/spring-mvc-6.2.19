@@ -5,7 +5,9 @@
 **관련 페이지**: [../components/README.md](../components/README.md), [../components/form.md](../components/form.md), [../components/exception.md](../components/exception.md)
 
 ## 요약
-"회원(member)" 목록·등록 화면을 예로, 공통 컴포넌트만 써서 새 기능을 추가하는 순서. 게시판(`posts`) 코드가 완성된 예다.
+"회원(member)" 목록·등록 화면을 예로, 공통 컴포넌트만 써서 새 기능을 추가하는 순서. 게시판(`post`) 코드가 완성된 예다.
+
+새 업무는 `com.example.xiper.member` 아래에 `controller` / `service` / `mapper` / `domain` 을 만든다. 스캔 설정은 고치지 않아도 된다 ([code-map.md](../architecture/code-map.md)).
 
 ## 1. 테이블 — `db/schema.sql`
 ```sql
@@ -18,7 +20,7 @@ CREATE TABLE IF NOT EXISTS member (
 ```
 → [data/schema.md](../data/schema.md) 에 표 추가.
 
-## 2. 도메인·폼 — `domain/`
+## 2. 도메인·폼 — `member/domain/`
 ```java
 public record Member(Long id, String name, String region, LocalDateTime createdAt) { }   // 조회용 (컬럼 자동 매핑)
 
@@ -31,12 +33,12 @@ public class MemberForm {                                                       
 }
 ```
 
-## 3. 오류 코드 — `exception/ErrorCode`
+## 3. 오류 코드 — `common/exception/ErrorCode`
 ```java
 MEMBER_NOT_FOUND(HttpStatus.NOT_FOUND, "회원 정보를 찾을 수 없습니다."),
 ```
 
-## 4. Mapper — `mapper/MemberMapper` + `resources/mapper/MemberMapper.xml` (MyBatis)
+## 4. Mapper — `member/mapper/MemberMapper` + `resources/mapper/MemberMapper.xml` (MyBatis)
 ```java
 @Mapper
 public interface MemberMapper {
@@ -50,7 +52,7 @@ public interface MemberMapper {
 }
 ```
 ```xml
-<mapper namespace="com.example.board.mapper.MemberMapper">
+<mapper namespace="com.example.xiper.member.mapper.MemberMapper">
     <select id="findById" resultType="Member">
         SELECT id, name, region, created_at FROM member WHERE id = #{id}
     </select>
@@ -86,7 +88,7 @@ public class MemberService {
 }
 ```
 
-## 6. 컨트롤러 — 주소는 `/actions/{서비스ID}` ([service-url.md](../components/service-url.md)) — `web/MemberController`
+## 6. 컨트롤러 — 주소는 `/actions/{서비스ID}` ([service-url.md](../components/service-url.md)) — `member/controller/MemberController`
 ```java
 @Controller
 @ServiceId("member")
@@ -142,13 +144,13 @@ public class MemberController {
 템플릿 `<body data-page="members-form">` + body 끝 `<script th:src="@{/js/pages/members-form.js}"></script>`.
 `onclick`·인라인 `<script>` 는 CSP 로 막힌다.
 ```js
-BoardPage.define('members-form', {
+XiperPage.define('members-form', {
     elements: { name: '[name=name]' },
     events: { 'click #btnCheckName': 'checkName' },
     actions: {
         async checkName() {
-            const r = await BoardUI.ajax('GET', '/actions/member/api/members/exists?name=' + encodeURIComponent(this.el.name.value));
-            BoardUI.toast(r.exists ? this.t('js.member.exists') : this.t('js.member.available'));
+            const r = await XiperUI.ajax('GET', '/actions/member/api/members/exists?name=' + encodeURIComponent(this.el.name.value));
+            XiperUI.toast(r.exists ? this.t('js.member.exists') : this.t('js.member.available'));
         }
     }
 });
@@ -172,7 +174,7 @@ BoardPage.define('members-form', {
 - [ ] 사용자 메시지는 ErrorCode/어노테이션에 있고, 컨트롤러에서 try-catch 로 문자열을 만들지 않았다
 - [ ] 코드값은 서버에서 다시 검증했다
 - [ ] 화면 문구는 messages 키 (`#{…}`), ko·en 두 파일 함께 ([i18n.md](../components/i18n.md))
-- [ ] 컨트롤러 `@ServiceId("…")` + `/actions/{서비스ID}`, messages 에 `service.{서비스ID}` 이름, JS 주소는 `BoardUI.url()`
+- [ ] 컨트롤러 `@ServiceId("…")` + `/actions/{서비스ID}`, messages 에 `service.{서비스ID}` 이름, JS 주소는 `XiperUI.url()`
 - [ ] form 은 `th:action` (CSRF 토큰 자동), 화면 JS 는 `pages/*.js` ([security.md](../components/security.md))
 - [ ] `th:utext` 를 쓰지 않았다
 - [ ] 등록·수정·삭제 후 redirect (PRG)

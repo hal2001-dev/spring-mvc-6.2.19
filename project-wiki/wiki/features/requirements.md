@@ -21,14 +21,15 @@
 | FR-10 | JSON 일 때 XSS 문제 여부 | 답변 + 실측 | – | `raw/research` XSS 절 |
 | FR-11 | 웹폼 요소(input·select·checkbox) 정형화 | done | `fragments/form.html`, `FormMetadata`, `CodeService`, `/actions/sample-form` | FormMetadataTest 3, 실서버 렌더링·검증 |
 | FR-12 | 형제 프로젝트 형식으로 위키 + 컴포넌트 사용법 문서 | done | `project-wiki/` | – |
-| FR-13 | 그리드: 정렬·페이징, 서버 XML 로 컬럼 관리(타이틀·정렬·필드·변환 Class·넓이·수정 가능), 라이브러리 추천 | done | `grids/*.xml`, `grid/*`, `GridApiController`, `board-grid.js`, Tabulator 6.7.1 | Grid*Test 17, 브라우저 E2E |
+| FR-13 | 그리드: 정렬·페이징, 서버 XML 로 컬럼 관리(타이틀·정렬·필드·변환 Class·넓이·수정 가능), 라이브러리 추천 | done | `grids/*.xml`, `common/grid/*`, `GridApiController`, `xiper-grid.js`, Tabulator 6.7.1 | Grid*Test 17, 브라우저 E2E |
 | FR-14 | 그리드 정렬을 서버에서도 실행 | done | `sortMode="server"`(기본)/`client`, `PostMapper.xml#findGridPage` | GridServiceTest, E2E(헤더 클릭 → sort 파라미터) |
-| FR-15 | 트리, 레이어 팝업, Toast, Message, Ajax loader, Progress 컴포넌트 | done | `board-ui.js`, `TreeNode`, `TaskProgressRegistry`, `/actions/sample-ui` | TreeNodeTest, TaskProgressRegistryTest, E2E 21항목 |
-| FR-16 | CSRF·보안 헤더·Jackson HTML-safe (승인 "응") | done | `web/security/*`, `HtmlCharacterEscapes` | SecurityTest 6, E2E |
+| FR-15 | 트리, 레이어 팝업, Toast, Message, Ajax loader, Progress 컴포넌트 | done | `xiper-ui.js`, `TreeNode`, `TaskProgressRegistry`, `/actions/sample-ui` | TreeNodeTest, TaskProgressRegistryTest, E2E 21항목 |
+| FR-16 | CSRF·보안 헤더·Jackson HTML-safe (승인 "응") | done | `common/security/*`, `HtmlCharacterEscapes` | SecurityTest 6, E2E |
 | FR-17 | 다국어 message | done | `messages(_en).properties`, `Messages`, 쿠키 언어 | I18nTest 5, E2E |
-| FR-18 | 화면 JS 생성·정의·이벤트·액션을 한 스크립트에서, 컴포넌트 여러 개, 사용자 정의 컴포넌트 | done | `board-page.js`, `pages/*.js`, `components/file-upload.js` | E2E 4항목 |
-| FR-19 | DB 접근 MyBatis 전환 (승인 "응") | done | `mapper/PostMapper`, `access/AccessLogMapper`, `batch/BatchExecutionMapper`, `resources/mapper/*.xml`, `RootConfig#sqlSessionFactory` | MapperXmlTest 4, 실서버 curl, E2E |
-| FR-20 | 보안에 위배되지 않는 한도에서 메시지·설정·서버 환경 조회 UI | done | `/actions/system-info`, `admin/*`, `web/admin/*` | SystemInfoTest 4, E2E 3 |
+| FR-18 | 화면 JS 생성·정의·이벤트·액션을 한 스크립트에서, 컴포넌트 여러 개, 사용자 정의 컴포넌트 | done | `xiper-page.js`, `pages/*.js`, `components/file-upload.js` | E2E 4항목 |
+| FR-19 | DB 접근 MyBatis 전환 (승인 "응") | done | `post/mapper/PostMapper`, `access/mapper/AccessLogMapper`, `batch/mapper/BatchExecutionMapper`, `resources/mapper/*.xml`, `RootConfig#sqlSessionFactory` | MapperXmlTest 4, 실서버 curl, E2E |
+| FR-20 | 보안에 위배되지 않는 한도에서 메시지·설정·서버 환경 조회 UI | done | `/actions/system-info`, `system/*` | SystemInfoTest 4, E2E 3 |
 | FR-21 | context.properties 암호화 | done | `common/crypto/*`, `@PropertySource(factory)` | ConfigCryptoTest 4, 실측 (키 없음 기동 실패·키 있음 정상) |
-| FR-22 | URL `contextroot/actions/{서비스ID}/…` 통일, 서비스 ID 로 권한 제어 (권한은 정의만, 화면 단위 서비스, API 는 서비스 아래 /api) | done | `common/service/*`, `web/service/*`, 모든 컨트롤러 `@ServiceId`, `BoardUI.url` | ServiceRuleTest 4, GridApiControllerTest, E2E 35 |
-| FR-23 | Oracle 12c 옵션 (기본 PostgreSQL, 소스만) | needs-review | `config/DbType`, `common/sql/GeneratedKey`, `db/oracle/*.sql`, `resources/mapper/*.xml`, pom 프로필 `oracle` | DbTypeTest 4, MapperXmlTest 5, PostgreSQL E2E 35. Oracle 실서버 미검증 |
+| FR-22 | URL `contextroot/actions/{서비스ID}/…` 통일, 서비스 ID 로 권한 제어 (권한은 정의만, 화면 단위 서비스, API 는 서비스 아래 /api) | done | `common/service/*`, `common/service/*`, 모든 컨트롤러 `@ServiceId`, `XiperUI.url` | ServiceRuleTest 4, GridApiControllerTest, E2E 35 |
+| FR-23 | Oracle 12c 옵션 (기본 PostgreSQL, 소스만) | needs-review | `common/config/DbType`, `common/sql/GeneratedKey`, `db/oracle/*.sql`, `resources/mapper/*.xml`, pom 프로필 `oracle` | DbTypeTest 4, MapperXmlTest 5, PostgreSQL E2E 35. Oracle 실서버 미검증 |
+| FR-24 | 패키지 `xiper`(시스템) / 업무 / 계층, 화면 스크립트 `xiper-*`·`Xiper*` | done | `com.example.xiper.*` ([code-map](../architecture/code-map.md)), `static/js/xiper-*.js`, `static/css/xiper-ui.css` | mvn test 98, E2E 35 |

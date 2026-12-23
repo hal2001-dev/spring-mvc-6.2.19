@@ -1,7 +1,7 @@
 # spring-mvc.6.2.19 위키
 
 **상태**: active
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-23
 
 Spring MVC 6.2.19(Boot 없음) + JDK 17 + PostgreSQL 게시판 샘플. 공통 컴포넌트를 갖춘 **사내 웹 표준 틀**을 목표로 한다.
 처음이면 → [onboarding/setup.md](onboarding/setup.md) → [components/README.md](components/README.md) → [onboarding/new-screen.md](onboarding/new-screen.md)
@@ -19,8 +19,8 @@ Spring MVC 6.2.19(Boot 없음) + JDK 17 + PostgreSQL 게시판 샘플. 공통 �
 | [components/common-code.md](components/common-code.md) | 공통코드 `@codes` |
 | [components/grid.md](components/grid.md) | **그리드** — 서버 XML 컬럼 정의, 서버 정렬·페이징, 출력 변환 Class, 셀 수정, 라이브러리 비교 |
 | [components/ui.md](components/ui.md) | **UI** — toast, alert/confirm, 레이어 팝업, ajax 로딩, 진행률, 트리 |
-| [components/page-script.md](components/page-script.md) | **화면 스크립트 (BoardPage)** — 정의·생성·이벤트·액션 한 파일, 컴포넌트 여러 개·사용자 정의 컴포넌트·정의 여러 개 |
-| [components/service-url.md](components/service-url.md) | **URL 규칙 · 서비스 ID · 권한** — `/actions/{서비스ID}/…`, `@ServiceId`, `ServiceAuthorizer`, `BoardUI.url` |
+| [components/page-script.md](components/page-script.md) | **화면 스크립트 (XiperPage)** — 정의·생성·이벤트·액션 한 파일, 컴포넌트 여러 개·사용자 정의 컴포넌트·정의 여러 개 |
+| [components/service-url.md](components/service-url.md) | **URL 규칙 · 서비스 ID · 권한** — `/actions/{서비스ID}/…`, `@ServiceId`, `ServiceAuthorizer`, `XiperUI.url` |
 | [components/mybatis.md](components/mybatis.md) | **데이터 접근 (MyBatis)** — Mapper 규칙, 동적 SQL, `#{}`/`${}`, record 매핑, SQL 로그 |
 | [components/system-info.md](components/system-info.md) | **시스템 정보 화면** — 서버 환경·설정·메시지 조회, 보여 주지 않는 것, 접근 제어 |
 | [components/config-encryption.md](components/config-encryption.md) | **설정 암호화** — `ENC(...)`, 마스터 비밀번호, 암호화 도구 |

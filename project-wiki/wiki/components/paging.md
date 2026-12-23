@@ -54,4 +54,4 @@ SELECT ... FROM member ORDER BY id DESC OFFSET #{offset} ROWS FETCH NEXT #{limit
 - 페이지 마크업은 아직 조각이 아니다 (3곳 복사). 조각화는 roadmap.
 
 ## 구현 위치
-- `domain/PageResult.java`, 사용: `PostService`, `BatchMonitorService`, `AccessMonitorService`
+- `common/paging/PageResult.java`, 사용: `PostService`, `BatchMonitorService`, `AccessMonitorService`

@@ -1,23 +1,23 @@
 # UI 컴포넌트 — Toast · 메시지 · 레이어 팝업 · Ajax 로딩 · 진행률 · 트리
 
 **상태**: active
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-23
 **관련 페이지**: [grid.md](grid.md), [exception.md](exception.md), [form.md](form.md), ADR-014
 
 ## 요약
-`static/js/board-ui.js` (의존 라이브러리 없음, 약 700줄) + `static/css/board-ui.css`.
-`fragments/common :: head` 가 **모든 화면에 로드**하므로 화면에서는 `BoardUI.xxx()` 를 바로 호출한다.
+`static/js/xiper-ui.js` (의존 라이브러리 없음, 약 700줄) + `static/css/xiper-ui.css`.
+`fragments/common :: head` 가 **모든 화면에 로드**하므로 화면에서는 `XiperUI.xxx()` 를 바로 호출한다.
 견본: `/actions/sample-ui` (메뉴 "UI 견본") — 모든 기능을 눌러 볼 수 있다.
 
 | 기능 | 함수 | 반환 |
 |---|---|---|
-| Toast | `BoardUI.toast(text, {type, duration})` | `{close()}` |
-| 메시지 | `BoardUI.alert(text, opts)` / `BoardUI.confirm(text, opts)` / `BoardUI.errorAlert(error)` | `Promise<void>` / `Promise<boolean>` |
-| 레이어 팝업 | `BoardUI.popup({title, url \| content, width})` | `{element, close(v), result: Promise}` |
-| Ajax + 로딩 | `BoardUI.ajax(method, url, body, {loader, errorAlert})` | `Promise<JSON>` |
-| 전체 로딩 | `BoardUI.loader.show(text)` / `hide()` / `wrap(promise, text)` | |
-| 진행률 | `BoardUI.progress(el)` → `set(p, text)` `indeterminate(text)` `done(text)` `fail(text)` / `BoardUI.pollProgress(bar, url)` | `Promise` |
-| 트리 | `BoardUI.tree(el, {url \| data, checkable, onSelect, onCheck})` | `{reload, getChecked, getSelected, find, expandAll, collapseAll, ready}` |
+| Toast | `XiperUI.toast(text, {type, duration})` | `{close()}` |
+| 메시지 | `XiperUI.alert(text, opts)` / `XiperUI.confirm(text, opts)` / `XiperUI.errorAlert(error)` | `Promise<void>` / `Promise<boolean>` |
+| 레이어 팝업 | `XiperUI.popup({title, url \| content, width})` | `{element, close(v), result: Promise}` |
+| Ajax + 로딩 | `XiperUI.ajax(method, url, body, {loader, errorAlert})` | `Promise<JSON>` |
+| 전체 로딩 | `XiperUI.loader.show(text)` / `hide()` / `wrap(promise, text)` | |
+| 진행률 | `XiperUI.progress(el)` → `set(p, text)` `indeterminate(text)` `done(text)` `fail(text)` / `XiperUI.pollProgress(bar, url)` | `Promise` |
+| 트리 | `XiperUI.tree(el, {url \| data, checkable, onSelect, onCheck})` | `{reload, getChecked, getSelected, find, expandAll, collapseAll, ready}` |
 
 ## 공통 규칙
 - 넣는 문자열은 모두 `textContent` → **자동 escape**. 서버 메시지·사용자 입력을 그대로 넘겨도 된다.
@@ -30,11 +30,11 @@
 ## Toast
 
 ```js
-BoardUI.toast('저장되었습니다.');                                  // success, 3초
-BoardUI.toast('새 글이 3건 있습니다.', { type: 'info' });
-BoardUI.toast('입력하지 않은 항목이 있습니다.', { type: 'warn' });
-BoardUI.toast('저장하지 못했습니다.\n다시 시도해 주세요.', { type: 'error' });  // 6초, role=alert
-BoardUI.toast('업로드 중…', { type: 'info', duration: 0 }).close;  // 0 = 직접 닫을 때까지
+XiperUI.toast('저장되었습니다.');                                  // success, 3초
+XiperUI.toast('새 글이 3건 있습니다.', { type: 'info' });
+XiperUI.toast('입력하지 않은 항목이 있습니다.', { type: 'warn' });
+XiperUI.toast('저장하지 못했습니다.\n다시 시도해 주세요.', { type: 'error' });  // 6초, role=alert
+XiperUI.toast('업로드 중…', { type: 'info', duration: 0 }).close;  // 0 = 직접 닫을 때까지
 ```
 - 오른쪽 위에 쌓임, 마우스를 올리면 사라지지 않음, `\n` 줄바꿈.
 - **언제**: 결과 알림(저장됨, 복사됨). 사용자가 꼭 읽고 결정해야 하면 toast 대신 `alert`/`confirm`.
@@ -42,12 +42,12 @@ BoardUI.toast('업로드 중…', { type: 'info', duration: 0 }).close;  // 0 = 
 ## 메시지 (alert / confirm)
 
 ```js
-await BoardUI.alert('처리가 완료되었습니다.');
-await BoardUI.alert('필수 항목을 입력하세요.', { title: '확인', type: 'warn' });
+await XiperUI.alert('처리가 완료되었습니다.');
+await XiperUI.alert('필수 항목을 입력하세요.', { title: '확인', type: 'warn' });
 
-if (await BoardUI.confirm('정말 삭제할까요?\n되돌릴 수 없습니다.', { okText: '삭제', danger: true })) {
-    await BoardUI.ajax('DELETE', '/actions/post/api/posts/' + id);
-    BoardUI.toast('삭제되었습니다.');
+if (await XiperUI.confirm('정말 삭제할까요?\n되돌릴 수 없습니다.', { okText: '삭제', danger: true })) {
+    await XiperUI.ajax('DELETE', '/actions/post/api/posts/' + id);
+    XiperUI.toast('삭제되었습니다.');
 }
 ```
 | 옵션 | 기본 |
@@ -63,8 +63,8 @@ if (await BoardUI.confirm('정말 삭제할까요?\n되돌릴 수 없습니다.'
 
 ### 서버 오류를 메시지로 — `errorAlert`
 ```js
-BoardUI.ajax('POST', '/actions/post/api/posts', form, { errorAlert: false })
-    .catch(e => BoardUI.errorAlert(e));      // ajax 기본값이면 자동으로 이렇게 된다
+XiperUI.ajax('POST', '/actions/post/api/posts', form, { errorAlert: false })
+    .catch(e => XiperUI.errorAlert(e));      // ajax 기본값이면 자동으로 이렇게 된다
 ```
 서버 `message` + `fieldErrors` 목록 + **추적 ID** 를 보여 준다 → 사용자가 추적 ID 를 알려 주면
 `/actions/access-monitor?traceId=` 로 바로 찾는다 ([access-log.md](access-log.md)).
@@ -73,7 +73,7 @@ BoardUI.ajax('POST', '/actions/post/api/posts', form, { errorAlert: false })
 
 ### A. 서버 조각 (권장 — 검색·선택 팝업)
 ```js
-const picked = await BoardUI.popup({ title: '게시글 선택', url: '/actions/sample-ui/popup/posts', width: 720 }).result;
+const picked = await XiperUI.popup({ title: '게시글 선택', url: '/actions/sample-ui/popup/posts', width: 720 }).result;
 if (picked) { console.log(picked.id, picked.title); }      // 닫기·Esc 면 undefined
 ```
 컨트롤러는 **조각만** 돌려준다:
@@ -113,7 +113,7 @@ public String postPicker(@RequestParam(defaultValue = "") String keyword, Model 
 </div>
 ```
 ```js
-const p = BoardUI.popup({ title: '메모', content: document.getElementById('memoPopup'), width: 420 });
+const p = XiperUI.popup({ title: '메모', content: document.getElementById('memoPopup'), width: 420 });
 document.getElementById('memoSave').onclick = () => p.close(document.getElementById('memo').value);
 const memo = await p.result;      // 닫히면 영역은 원래 자리로 돌아가고 다시 hidden
 ```
@@ -125,9 +125,9 @@ const memo = await p.result;      // 닫히면 영역은 원래 자리로 돌아
 ## Ajax + 로딩
 
 ```js
-const page = await BoardUI.ajax('GET', '/actions/post/api/posts?page=1');                 // 로딩 표시 + 오류 시 메시지 창
-await BoardUI.ajax('PUT', '/actions/post/api/posts/3', { title, author, content }, { loader: '저장 중…' });
-await BoardUI.ajax('GET', '/api/x', undefined, { loader: false, errorAlert: false });   // 둘 다 끄기
+const page = await XiperUI.ajax('GET', '/actions/post/api/posts?page=1');                 // 로딩 표시 + 오류 시 메시지 창
+await XiperUI.ajax('PUT', '/actions/post/api/posts/3', { title, author, content }, { loader: '저장 중…' });
+await XiperUI.ajax('GET', '/api/x', undefined, { loader: false, errorAlert: false });   // 둘 다 끄기
 ```
 | 동작 | |
 |---|---|
@@ -139,14 +139,14 @@ await BoardUI.ajax('GET', '/api/x', undefined, { loader: false, errorAlert: fals
 | 네트워크 끊김 | "서버에 연결할 수 없습니다…" |
 | 주소 | 사이트 내부 경로만 (`/…`) |
 
-직접 fetch 를 쓰는 기존 코드는 `BoardUI.loader.wrap(fetch(...), '불러오는 중…')` 으로 로딩만 붙일 수 있다.
+직접 fetch 를 쓰는 기존 코드는 `XiperUI.loader.wrap(fetch(...), '불러오는 중…')` 으로 로딩만 붙일 수 있다.
 영역 안 작은 로딩(팝업 본문·트리 하위)은 컴포넌트가 알아서 표시한다.
 
 ## 진행률
 
 ### 브라우저에서 아는 진행 (업로드 등)
 ```js
-const bar = BoardUI.progress(document.getElementById('progress'));   // <div id="progress"></div>
+const bar = XiperUI.progress(document.getElementById('progress'));   // <div id="progress"></div>
 bar.set(40, '업로드 중');        // "업로드 중 · 40%"
 bar.indeterminate('준비 중…');   // 끝을 모를 때 (움직이는 막대)
 bar.done('완료');  bar.fail('실패');
@@ -165,8 +165,8 @@ public TaskProgress task(@PathVariable String id, HttpSession s) {
 ```
 화면:
 ```js
-const { id } = await BoardUI.ajax('POST', '/api/xxx/tasks', undefined, { loader: false });
-await BoardUI.pollProgress(bar, '/api/xxx/tasks/' + id, 500);   // DONE → resolve, FAILED → reject
+const { id } = await XiperUI.ajax('POST', '/api/xxx/tasks', undefined, { loader: false });
+await XiperUI.pollProgress(bar, '/api/xxx/tasks/' + id, 500);   // DONE → resolve, FAILED → reject
 ```
 응답 형식 `{percent, status: RUNNING|DONE|FAILED, message}`. 견본 `SampleUiController#startTask` 는 스레드를 붙잡지 않고
 `TaskScheduler` 로 다음 단계를 예약한다.
@@ -175,7 +175,7 @@ await BoardUI.pollProgress(bar, '/api/xxx/tasks/' + id, 500);   // DONE → reso
 ## 트리
 
 ```js
-const tree = BoardUI.tree(document.getElementById('menuTree'), {
+const tree = XiperUI.tree(document.getElementById('menuTree'), {
     url: '/actions/sample-ui/api/tree',          // 최상위: GET url, 하위(지연 로딩): GET url?parentId={id}
     checkable: true,                   // 체크박스 (부모↔자식 연쇄, 부분 체크 표시)
     onSelect: node => console.log(node.id, node.label, node.data),
@@ -184,7 +184,7 @@ const tree = BoardUI.tree(document.getElementById('menuTree'), {
 await tree.ready;
 tree.getChecked();  tree.getSelected();  tree.find('M1');  tree.expandAll();  tree.collapseAll();  tree.reload();
 ```
-데이터를 직접 넣을 수도 있다: `BoardUI.tree(el, { data: [ {id, label, children:[…]} ] })`.
+데이터를 직접 넣을 수도 있다: `XiperUI.tree(el, { data: [ {id, label, children:[…]} ] })`.
 
 ### 노드 형식 — 서버 `common/tree/TreeNode`
 ```json
@@ -206,12 +206,12 @@ List<TreeNode> tree = TreeNode.build(rows, Menu::id, Menu::parentId, Menu::name)
 ## 주의
 1. 이 컴포넌트들은 화면 편의 기능이다. **권한·검증은 항상 서버에서** (팝업 선택값·트리 체크값도 서버에서 다시 확인).
 2. 팝업 조각에 `th:utext` 금지 — innerHTML 로 들어가므로 escape 가 깨지면 그대로 실행된다.
-3. `BoardUI.request/ajax` 는 상태 변경 요청에 `X-CSRF-TOKEN` 을 자동으로 붙인다 ([security.md](security.md)). 화면에서 이 함수들을 부르는 코드는 화면 스크립트(BoardPage) 의 액션에 둔다 ([page-script.md](page-script.md)). 트리·진행률은 `data-component="tree|progress"` 로도 만든다.
+3. `XiperUI.request/ajax` 는 상태 변경 요청에 `X-CSRF-TOKEN` 을 자동으로 붙인다 ([security.md](security.md)). 화면에서 이 함수들을 부르는 코드는 화면 스크립트(XiperPage) 의 액션에 둔다 ([page-script.md](page-script.md)). 트리·진행률은 `data-component="tree|progress"` 로도 만든다.
 4. 큰 기능(드래그 정렬 트리, 수천 노드 가상 스크롤)이 필요하면 라이브러리 검토: 트리는 Tabulator `dataTree`(그리드형) 또는 jsTree(jQuery 필요).
 
 ## 출처
-- 코드: `static/js/board-ui.js`, `static/css/board-ui.css`, `common/tree/TreeNode`, `common/task/*`, `web/sample/SampleUiController`, `templates/samples/ui.html`, `samples/popup-posts.html`
+- 코드: `static/js/xiper-ui.js`, `static/css/xiper-ui.css`, `common/tree/TreeNode`, `common/task/*`, `sample/controller/SampleUiController`, `templates/samples/ui.html`, `samples/popup-posts.html`
 - 테스트: `TreeNodeTest` 2, `TaskProgressRegistryTest` 2, 브라우저 E2E `e2e/ui-e2e.mjs` (21 항목 PASS, 2026-12-22)
 
 ## 주소 만들기 (2026-12-22)
-화면 JS 의 서버 주소는 `BoardUI.url('/api/…')` (지금 화면 서비스, contextRoot 포함), 다른 서비스는 `BoardUI.url('/…', '서비스ID')`, 서비스 아닌 주소는 `BoardUI.contextUrl('/login')` — [service-url.md](service-url.md).
+화면 JS 의 서버 주소는 `XiperUI.url('/api/…')` (지금 화면 서비스, contextRoot 포함), 다른 서비스는 `XiperUI.url('/…', '서비스ID')`, 서비스 아닌 주소는 `XiperUI.contextUrl('/login')` — [service-url.md](service-url.md).

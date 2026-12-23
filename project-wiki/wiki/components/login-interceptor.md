@@ -1,7 +1,7 @@
 # 로그인 체크 인터셉터 (ControlInterceptor)
 
 **상태**: active
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-23
 **관련 페이지**: [exception.md](exception.md), [access-log.md](access-log.md), [../architecture/decisions.md](../architecture/decisions.md) ADR-008
 
 ## 요약
@@ -55,6 +55,6 @@ Spring Security 등으로 로그인을 바꾸더라도 세션 키 `RequestContex
 - CSRF 방어가 아직 없다 ([ISSUE-006](../issues/resolved/ISSUE-006.md)).
 
 ## 구현 위치 / 테스트
-- `web/interceptor/ControlInterceptor.java`, 등록 `WebConfig#addInterceptors`
-- `web/LoginController.java`, `templates/login.html`
+- `common/interceptor/ControlInterceptor.java`, 등록 `WebConfig#addInterceptors`
+- `login/controller/LoginController.java`, `templates/login.html`
 - 테스트: `ControlInterceptorTest` (리다이렉트·401·AJAX·통과·복귀·오픈 리다이렉트 6개)

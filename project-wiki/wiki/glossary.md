@@ -1,7 +1,7 @@
 # Glossary
 
 **상태**: active
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-23
 
 | 용어 | 뜻 |
 |---|---|
@@ -30,9 +30,9 @@
 | 출력 escape | 화면에 쓸 때 `<` → `&lt;` 변환 (`th:text`). XSS 기본 방어 |
 | CSP | Content-Security-Policy. 실행 가능한 스크립트 출처를 제한하는 응답 헤더. 이 프로젝트는 self + nonce |
 | nonce | 요청마다 바뀌는 난수. 인라인 스크립트에 같은 값이 있어야 실행됨 |
-| BoardPage | 화면 스크립트 틀. 정의·생성·이벤트·액션 ([page-script](components/page-script.md)) |
-| 정의(영역) | `data-page` 가 붙은 요소와 그 `BoardPage.define` |
-| 컴포넌트(BoardPage) | `data-component` 로 생성되는 부품. 기본 grid·tree·progress + 사용자 정의 |
+| XiperPage | 화면 스크립트 틀. 정의·생성·이벤트·액션 ([page-script](components/page-script.md)) |
+| 정의(영역) | `data-page` 가 붙은 요소와 그 `XiperPage.define` |
+| 컴포넌트(XiperPage) | `data-component` 로 생성되는 부품. 기본 grid·tree·progress + 사용자 정의 |
 | 메시지 키 | messages.properties 의 문구 이름 (`post.write`, `error.POST_NOT_FOUND`) |
 | Mapper | MyBatis 의 SQL 호출 인터페이스 (`@Mapper`) + 같은 이름 XML ([mybatis](components/mybatis.md)) |
 | `#{}` / `${}` | MyBatis 값 바인딩 / 문자열 치환. `${}` 는 서버가 정한 값에만 |

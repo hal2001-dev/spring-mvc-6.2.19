@@ -4,6 +4,11 @@
 **마지막 업데이트**: 2026-12-23
 
 ## 2026-12-23
+### 변경 (호환성 깨짐)
+- Java 패키지 `com.example.board` → `com.example.xiper.{업무}.{계층}` (ADR-023, 위치는 [code-map](architecture/code-map.md)). Mapper namespace, 그리드 `formClass`·`formatter`, logback 로거 이름도 변경
+- `board-{ui,page,grid}.js` → `xiper-{ui,page,grid}.js`, `board-ui.css` → `xiper-ui.css`, CSS 클래스 `board-grid` → `xiper-grid`
+- 전역 객체 `BoardUI`·`BoardPage`·`BoardGrid` → `XiperUI`·`XiperPage`·`XiperGrid`, `BOARD_MESSAGES` → `XIPER_MESSAGES` (예전 이름 없음)
+
 ### 추가
 - Oracle 12c 옵션 (기본은 PostgreSQL): Maven 프로필 `oracle`, `DbType`, `db/oracle/{schema,data,create-user}.sql`, `GeneratedKey`
 ### 변경

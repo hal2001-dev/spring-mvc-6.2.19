@@ -1,7 +1,7 @@
 # 배치 모니터링 (@BatchJob)
 
 **상태**: active
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-23
 **관련 페이지**: [../data/schema.md](../data/schema.md), [../config/files.md](../config/files.md), [../architecture/decisions.md](../architecture/decisions.md) ADR-007
 
 ## 요약
@@ -27,7 +27,7 @@ public class SettlementJob {
 # context.properties — 초 분 시 일 월 요일
 batch.daily-settlement.cron=0 30 2 * * *
 ```
-위치: `com.example.board.batch.job` 아래 (Root 컨텍스트 컴포넌트 스캔 대상).
+위치: `com.example.xiper.{업무}.service` 아래 (Root 컨텍스트 컴포넌트 스캔 대상).
 
 ## @BatchJob 속성
 
@@ -78,7 +78,7 @@ batch.daily-settlement.cron=0 30 2 * * *
 | `access-log-cleanup` | `AccessLogCleanupJob` | 매일 03:10 | `access-log.retention-days` 이전 접속 로그 삭제 |
 
 ## 구현 위치 / 테스트
-- `batch/{BatchJob,BatchMonitorAspect,BatchExecutionRecorder,BatchExecutionMapper,BatchFormats,BatchMonitorService}.java`
-- `config/BatchConfig.java` (`@EnableScheduling`, `@EnableAspectJAutoProxy`, 스케줄러)
-- `web/BatchMonitorController.java`, `templates/batch/monitor.html`
+- `common/batch/BatchJob.java`, `batch/service/{BatchMonitorAspect,BatchExecutionRecorder,BatchMonitorService}.java`, `batch/mapper/BatchExecutionMapper.java`, `batch/domain/BatchFormats.java`
+- `common/config/BatchConfig.java` (`@EnableScheduling`, `@EnableAspectJAutoProxy`, 스케줄러)
+- `batch/controller/BatchMonitorController.java`, `templates/batch/monitor.html`
 - 테스트: `BatchMonitorAspectTest` 7개 (성공·실패·이름 기본값·기록 실패·비대상·cause 체인·소요 표시)

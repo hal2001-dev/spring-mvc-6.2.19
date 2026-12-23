@@ -10,9 +10,9 @@ SQL 은 **`src/main/resources/mapper/{이름}Mapper.xml`**, 호출은 **`@Mapper
 
 | Mapper | XML | 테이블 |
 |---|---|---|
-| `mapper/PostMapper` | `mapper/PostMapper.xml` | post (게시판·그리드·통계 배치) |
-| `access/AccessLogMapper` | `mapper/AccessLogMapper.xml` | access_log |
-| `batch/BatchExecutionMapper` | `mapper/BatchExecutionMapper.xml` | batch_execution |
+| `post/mapper/PostMapper` | `mapper/PostMapper.xml` | post (게시판·그리드·통계 배치) |
+| `access/mapper/AccessLogMapper` | `mapper/AccessLogMapper.xml` | access_log |
+| `batch/mapper/BatchExecutionMapper` | `mapper/BatchExecutionMapper.xml` | batch_execution |
 
 ## 빠른 시작
 ```java
@@ -33,20 +33,20 @@ public interface MemberMapper {
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.example.board.mapper.MemberMapper">   <!-- = 인터페이스 전체 이름 -->
+<mapper namespace="com.example.xiper.member.mapper.MemberMapper">   <!-- = 인터페이스 전체 이름 -->
 
     <sql id="columns">id, name, region, created_at</sql>
 
     <sql id="searchWhere">
         <where>
             <if test="keyword != null and keyword.trim() != ''">
-                <bind name="pattern" value="@com.example.board.common.sql.SqlLike@contains(keyword)"/>
+                <bind name="pattern" value="@com.example.xiper.common.sql.SqlLike@contains(keyword)"/>
                 AND UPPER(name) LIKE UPPER(#{pattern}) ESCAPE '\'
             </if>
         </where>
     </sql>
 
-    <select id="findPage" resultType="com.example.board.domain.Member">   <!-- domain 패키지는 resultType="Member" 도 가능 -->
+    <select id="findPage" resultType="com.example.xiper.member.domain.Member">   <!-- domain 패키지는 resultType="Member" 도 가능 -->
         SELECT <include refid="columns"/> FROM member
         <include refid="searchWhere"/>
          ORDER BY id DESC
@@ -120,16 +120,18 @@ record 는 OGNL 에서 `s.column()` 처럼 **메서드 호출**로 쓴다 (`s.co
 | 항목 | 값 |
 |---|---|
 | Mapper XML 위치 | `classpath*:mapper/**/*.xml` |
-| 별칭 | `com.example.board.domain` (그 외는 전체 이름, 중첩 record 는 `AccessStats$Overview`) |
+| 별칭 | `com.example.xiper.*.domain` (그 외는 전체 이름, 중첩 record 는 `AccessStats$Overview`) |
 | 문장 타임아웃 | `db.statement-timeout-seconds` (기본 30) |
 | fetch size | `db.fetch-size` (기본 500) |
-| Mapper 스캔 | `@MapperScan(basePackages = "com.example.board", annotationClass = Mapper.class)` |
+| Mapper 스캔 | `@MapperScan(basePackages = "com.example.xiper", annotationClass = Mapper.class)` |
 
 ## SQL 로그
-로거 이름 = `Mapper 이름.메서드` (`com.example.board.mapper.PostMapper.findPage`). `logback.xml`:
+로거 이름 = `Mapper 이름.메서드` (`com.example.xiper.post.mapper.PostMapper.findPage`). `logback.xml`:
 - DEBUG = SQL + 바인딩 값, TRACE = 결과 행까지
 - **바인딩 값에 사용자 ID·IP 가 찍힌다 → 운영은 INFO 이상**
 - `AccessLogMapper` 는 요청마다 실행돼 개발에서도 INFO
+- 새 업무의 Mapper 는 상위 로거(`com.example.xiper`)의 수준을 따른다. 운영에서 낮출 때는 업무별 Mapper 로거도 함께 확인
+
 등록된 SQL 목록은 시스템 정보 화면 "그리드 · SQL" 탭 ([system-info.md](system-info.md)).
 
 ## 주의
@@ -139,5 +141,5 @@ record 는 OGNL 에서 `s.column()` 처럼 **메서드 호출**로 쓴다 (`s.co
 - 하나의 트랜잭션 안에서 같은 select 를 두 번 하면 1차 캐시 결과 (SESSION 범위). 다른 트랜잭션의 변경을 보려면 새 트랜잭션
 
 ## 테스트
-- `mapper.MapperXmlTest` (DB 불필요): XML 파싱, 인터페이스 메서드 ↔ SQL id, 동적 SQL 결과(그리드 ORDER BY, 검색 조건, enum), LIKE 이스케이프, 한쪽 DB 전용 문법 금지
+- `common.config.MapperXmlTest` (DB 불필요): XML 파싱, 인터페이스 메서드 ↔ SQL id, 동적 SQL 결과(그리드 ORDER BY, 검색 조건, enum), LIKE 이스케이프, 한쪽 DB 전용 문법 금지
 - 실제 실행·매핑: 실서버 curl + E2E (roadmap: Testcontainers)

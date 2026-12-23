@@ -19,21 +19,21 @@ grids/posts.xml ──(기동 시 XSD 검증·로드)──▶ GridRegistry ─�
                                                           │  출력 변환 Class 적용      GET  /actions/{서비스ID}/api/grids/{id}/data
                                                           ▼                            PATCH /actions/{서비스ID}/api/grids/{id}/rows/{key}
                                          GridDataProvider (빈, 예: postGridProvider)
-화면: <div data-grid="posts"> + board-grid.js ──▶ Tabulator (remote 페이징·정렬, 더블클릭 수정)
+화면: <div data-grid="posts"> + xiper-grid.js ──▶ Tabulator (remote 페이징·정렬, 더블클릭 수정)
 ```
 
 | 파일 | 역할 |
 |---|---|
 | `src/main/resources/grids/grid.xsd` | XML 스키마 (속성 오타·잘못된 값 → 줄 번호와 함께 기동 실패, IDE 자동완성) |
 | `src/main/resources/grids/*.xml` | 그리드 정의 |
-| `grid/GridDefinitionLoader` | XML → 정의. XXE 차단, 스키마로 못 하는 규칙 검사 |
-| `grid/GridRegistry` | 정의 보관, `grid.reload=true` 면 요청마다 다시 읽음 (개발용) |
-| `grid/GridService` | meta / data / update. 정렬·수정 화이트리스트, 출력 변환 |
-| `grid/GridDataProvider` | **개발자가 구현**: `fetch(GridQuery)`, `update(key, changes)` |
-| `grid/GridFormatter` | **출력 변환 Class 인터페이스** |
-| `grid/format/*` | 기본 출력 변환: `NumberFormatter`, `DateTimeFormatter`, `RelativeTimeFormatter`, `CodeLabelFormatter` |
-| `web/api/GridApiController` | 공통 API (그리드 수와 무관하게 하나) |
-| `static/js/board-grid.js` | meta → Tabulator 설정 변환, 수정 저장, 오류 toast |
+| `common/grid/GridDefinitionLoader` | XML → 정의. XXE 차단, 스키마로 못 하는 규칙 검사 |
+| `common/grid/GridRegistry` | 정의 보관, `grid.reload=true` 면 요청마다 다시 읽음 (개발용) |
+| `common/grid/GridService` | meta / data / update. 정렬·수정 화이트리스트, 출력 변환 |
+| `common/grid/GridDataProvider` | **개발자가 구현**: `fetch(GridQuery)`, `update(key, changes)` |
+| `common/grid/GridFormatter` | **출력 변환 Class 인터페이스** |
+| `common/grid/format/*` | 기본 출력 변환: `NumberFormatter`, `DateTimeFormatter`, `RelativeTimeFormatter`, `CodeLabelFormatter` |
+| `common/grid/GridApiController` | 공통 API (그리드 수와 무관하게 하나) |
+| `static/js/xiper-grid.js` | meta → Tabulator 설정 변환, 수정 저장, 오류 toast |
 
 견본: `/actions/post-grid` (메뉴 "그리드").
 
@@ -43,14 +43,14 @@ grids/posts.xml ──(기동 시 XSD 검증·로드)──▶ GridRegistry ─�
 <grid xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="grid.xsd"
       id="posts" title="게시글" provider="postGridProvider" rowKey="id"
       pageSize="10" pageSizes="10,20,50" sortMode="server" defaultSort="id desc"
-      formClass="com.example.board.domain.PostForm">
+      formClass="com.example.xiper.post.domain.PostForm">
 
     <column field="id" title="번호" width="80" align="center" sortable="true" link="/actions/post/{id}"/>
     <column field="title" title="제목" minWidth="240" sortable="true" editable="true"/>
     <column field="viewCount" title="조회수" width="100" align="right" sortable="true"
-            formatter="com.example.board.grid.format.NumberFormatter"/>
+            formatter="com.example.xiper.common.grid.format.NumberFormatter"/>
     <column field="createdAt" title="작성일" width="170" sortable="true"
-            formatter="com.example.board.grid.format.DateTimeFormatter">
+            formatter="com.example.xiper.common.grid.format.DateTimeFormatter">
         <param name="pattern" value="yyyy-MM-dd HH:mm"/>
     </column>
 </grid>
@@ -101,12 +101,12 @@ grids/posts.xml ──(기동 시 XSD 검증·로드)──▶ GridRegistry ─�
 ```xml
 <grid xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="grid.xsd"
       id="members" title="회원" provider="memberGridProvider" defaultSort="name asc"
-      formClass="com.example.board.domain.MemberForm">
+      formClass="com.example.xiper.member.domain.MemberForm">
     <column field="id" title="번호" width="80" align="center" sortable="true"/>
     <column field="name" title="이름" width="140" sortable="true" editable="true"/>
     <column field="region" title="지역" width="120" sortable="true" editable="true" editor="select" codeGroup="REGION"/>
     <column field="createdAt" title="가입일" width="130" sortable="true"
-            formatter="com.example.board.grid.format.DateTimeFormatter">
+            formatter="com.example.xiper.common.grid.format.DateTimeFormatter">
         <param name="pattern" value="yyyy-MM-dd"/>
     </column>
 </grid>
@@ -158,14 +158,14 @@ public class MemberGridProvider implements GridDataProvider {
 ### 3. 화면
 ```html
 <form id="memberSearch" class="search"><input type="search" name="keyword"><button class="btn">검색</button></form>
-<div id="memberGrid" class="board-grid" data-grid="members" data-search-form="memberSearch"></div>
+<div id="memberGrid" class="xiper-grid" data-grid="members" data-search-form="memberSearch"></div>
 
 <link rel="stylesheet" th:href="@{/vendor/tabulator/6.7.1/tabulator_simple.min.css}">
 <script th:src="@{/vendor/tabulator/6.7.1/tabulator.min.js}"></script>
-<script th:src="@{/js/board-grid.js}"></script>
-<script>BoardGrid.create(document.getElementById('memberGrid'));</script>
+<script th:src="@{/js/xiper-grid.js}"></script>
+<script>XiperGrid.create(document.getElementById('memberGrid'));</script>
 ```
-`BoardGrid.create` 는 Tabulator 인스턴스를 Promise 로 돌려준다 → `.then(t => t.on('rowClick', …))` 로 추가 이벤트.
+`XiperGrid.create` 는 Tabulator 인스턴스를 Promise 로 돌려준다 → `.then(t => t.on('rowClick', …))` 로 추가 이벤트.
 
 ## 출력 변환 Class 만들기
 
@@ -180,7 +180,7 @@ public class MaskFormatter implements GridFormatter {          // 예: 010-1234-
 }
 ```
 ```xml
-<column field="phone" title="연락처" formatter="com.example.board.grid.format.MaskFormatter"/>
+<column field="phone" title="연락처" formatter="com.example.xiper.common.grid.format.MaskFormatter"/>
 ```
 - Spring 이 생성 (`createBean`) → 생성자로 빈 주입 가능 (`CodeLabelFormatter` 가 `CodeService` 를 받는 예)
 - 클래스당 1개를 모든 요청이 공유 → **필드에 상태 저장 금지**, `DecimalFormat` 같은 비스레드안전 객체는 메서드 안에서 생성
@@ -207,7 +207,7 @@ public class MaskFormatter implements GridFormatter {          // 예: 010-1234-
 > `sort=title,asc` 하나만 보낼 때 `@RequestParam List<String>` 은 쉼표로 쪼개 `["title","asc"]` 로 만든다 →
 > 컨트롤러는 `MultiValueMap` 원본 값을 쓴다 (GridApiControllerTest).
 
-## 화면 동작 (board-grid.js)
+## 화면 동작 (xiper-grid.js)
 - 헤더 클릭 정렬, **Shift/Ctrl+클릭 다중 정렬** (서버에 sort 여러 개, 최대 3)
 - 정렬·검색이 바뀌면 1페이지로
 - 수정: **더블클릭** → Enter 저장 / Esc 취소. 클라이언트 검증(required·maxLength) → 서버 PATCH → 성공 toast, 실패 시 **원래 값 복원 + 오류 toast**
@@ -240,6 +240,6 @@ public class MaskFormatter implements GridFormatter {          // 예: 010-1234-
 - Grid.js: 가볍지만 편집 기능이 없어 요구(수정 가능)에 맞지 않음.
 
 ## 출처
-- 코드: `grid/*`, `web/api/GridApiController`, `service/grid/PostGridProvider`, `mapper/PostMapper#findGridPage` + `mapper/PostMapper.xml`, `static/js/board-grid.js`
+- 코드: `common/grid/*`, `common/grid/GridApiController`, `post/service/PostGridProvider`, `post/mapper/PostMapper#findGridPage` + `mapper/PostMapper.xml`, `static/js/xiper-grid.js`
 - 테스트: `GridDefinitionLoaderTest` 7, `GridServiceTest` 8, `GridApiControllerTest` 2, `FormattersTest` 2, 브라우저 E2E `e2e/ui-e2e.mjs`
 - Tabulator: https://tabulator.info/docs/6.7 (remote pagination·sorting, editing)

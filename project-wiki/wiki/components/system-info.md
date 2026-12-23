@@ -1,7 +1,7 @@
 # 시스템 정보 화면 (/actions/system-info)
 
 **상태**: active
-**마지막 업데이트**: 2026-12-22
+**마지막 업데이트**: 2026-12-23
 **관련 페이지**: [config-encryption.md](config-encryption.md), [i18n.md](i18n.md), [mybatis.md](mybatis.md), [security.md](security.md), ADR-019
 
 ## 요약
@@ -40,7 +40,7 @@
 | 세션·쿠키·CSRF 토큰 | |
 | DB 연결 오류 메시지 | 접속 정보가 섞일 수 있어 예외 종류만 |
 
-### 값 가리기 (`admin/Masking`)
+### 값 가리기 (`system/service/Masking`)
 - 키 이름에 `password` `passwd` `pwd` `secret` `token` `credential` `private` `api-key` `access-key` `.key` → `******` (비어 있으면 "(비어 있음)" — 설정 여부는 보이게)
 - 값 안의 `user:비밀번호@` (URL 계정), `password=…` 파라미터 → 그 부분만 `******`
 - 새 비밀 설정은 **키 이름에 위 단어를 넣는다** (예: `mail.smtp.password`, `api.partner.secret`)
@@ -50,5 +50,5 @@
 - 탭 추가: 서비스 메서드 → 컨트롤러 model → `admin/system.html` 탭·패널 (`data-tab`/`data-panel`, 표는 `data-table` + 검색칸 `data-filter`) — 화면 스크립트 `pages/admin-system.js` 는 그대로 동작
 
 ## 구현 위치 / 테스트
-- `admin/{AdminAccess,Masking,SystemInfoService}`, `web/admin/{AdminInterceptor,SystemInfoController}`, `templates/admin/system.html`, `static/js/pages/admin-system.js`
-- `admin.SystemInfoTest` 4 (가리기, 접근 규칙, 설정 = 파일 키만·실제 값·출처·주석, 메시지 누락), `ConfigCryptoTest` (암호화 값 미복호화), E2E 3 (403·메뉴, 탭·가림·검색, 메시지 누락 0·키보드·DB·SQL)
+- `system/service/{AdminAccess,Masking,SystemInfoService}`, `system/controller/{AdminInterceptor,SystemInfoController}`, `templates/admin/system.html`, `static/js/pages/admin-system.js`
+- `system.service.SystemInfoTest` 4 (가리기, 접근 규칙, 설정 = 파일 키만·실제 값·출처·주석, 메시지 누락), `ConfigCryptoTest` (암호화 값 미복호화), E2E 3 (403·메뉴, 탭·가림·검색, 메시지 누락 0·키보드·DB·SQL)
