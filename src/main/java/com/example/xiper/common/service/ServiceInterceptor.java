@@ -49,7 +49,7 @@ public class ServiceInterceptor implements HandlerInterceptor {
         return true;
     }
 
-    /** 화면(템플릿)에 서비스 ID — 공통 head 의 <meta name="service-id"> → BoardUI.url(). */
+    /** 화면(템플릿)에 서비스 ID — 공통 head 의 <meta name="service-id"> → XiperUI.url(). */
     @Override
     public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler,
                            org.springframework.web.servlet.ModelAndView modelAndView) {

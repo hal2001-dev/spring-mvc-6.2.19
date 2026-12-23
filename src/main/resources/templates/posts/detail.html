@@ -22,7 +22,7 @@
     <div class="actions">
         <a th:href="@{/actions/post}" class="btn" th:text="#{common.list}">목록</a>
         <a th:href="@{/actions/post/{id}/edit(id=${post.id})}" class="btn" th:text="#{common.edit}">수정</a>
-        <!-- data-confirm: BoardUI 가 확인 창을 띄우고 "확인"이면 제출 (onsubmit 인라인은 CSP 로 막힘) -->
+        <!-- data-confirm: XiperUI 가 확인 창을 띄우고 "확인"이면 제출 (onsubmit 인라인은 CSP 로 막힘) -->
         <form th:action="@{/actions/post/{id}(id=${post.id})}" th:method="delete" class="inline"
               th:attr="data-confirm=#{post.confirmDelete}">
             <button type="submit" class="btn danger" th:text="#{common.delete}">삭제</button>

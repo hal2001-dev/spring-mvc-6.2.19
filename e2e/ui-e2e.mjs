@@ -106,16 +106,16 @@ try {
   })()`);
   check('금지어 → 값 복원 + 오류 toast', bad.cell === '샘플 게시글 23' && /광고/.test(bad.toast || ''), JSON.stringify(bad) + ' ' + events.join(' | '));
   // 되돌리기
-  await evalJs(`fetch('/actions/post-grid/api/grids/posts/rows/23',{method:'PATCH',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':BoardUI.csrfToken()},body:JSON.stringify({author:'김철수'})}).then(r=>r.status)`);
+  await evalJs(`fetch('/actions/post-grid/api/grids/posts/rows/23',{method:'PATCH',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':XiperUI.csrfToken()},body:JSON.stringify({author:'김철수'})}).then(r=>r.status)`);
 
   // XSS: 제목에 스크립트 → 텍스트로만
   const xss = await evalJs(`(async () => {
-     await fetch('/actions/post-grid/api/grids/posts/rows/22',{method:'PATCH',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':BoardUI.csrfToken()},body:JSON.stringify({title:'<img src=x onerror=window.__xss=1>'})});
+     await fetch('/actions/post-grid/api/grids/posts/rows/22',{method:'PATCH',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':XiperUI.csrfToken()},body:JSON.stringify({title:'<img src=x onerror=window.__xss=1>'})});
      document.querySelector('#postGridSearch button').click();
      await new Promise(r=>setTimeout(r,1200));
      const cell=[...document.querySelectorAll('#postGrid .tabulator-cell[tabulator-field="title"]')].find(c=>c.textContent.includes('onerror'));
      const r = { text: cell?.textContent, img: !!cell?.querySelector('img'), fired: !!window.__xss };
-     await fetch('/actions/post-grid/api/grids/posts/rows/22',{method:'PATCH',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':BoardUI.csrfToken()},body:JSON.stringify({title:'샘플 게시글 22'})});
+     await fetch('/actions/post-grid/api/grids/posts/rows/22',{method:'PATCH',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':XiperUI.csrfToken()},body:JSON.stringify({title:'샘플 게시글 22'})});
      return r; })()`);
   check('그리드 XSS 텍스트 출력', xss.text && !xss.img && !xss.fired, JSON.stringify(xss));
 
@@ -123,11 +123,11 @@ try {
   const csrf = await evalJs(`(async () => {
      const r = await fetch('/actions/post-grid/api/grids/posts/rows/23',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({author:'x'})});
      const body = await r.json();
-     const meta = !!BoardUI.csrfToken();
+     const meta = !!XiperUI.csrfToken();
      return { status: r.status, code: body.code, meta }; })()`);
   check('CSRF: 토큰 없는 PATCH 403', csrf.status === 403 && csrf.code === 'CSRF_INVALID' && csrf.meta, JSON.stringify(csrf));
 
-  // 게시글 삭제 확인: onsubmit 대신 data-confirm → BoardUI.confirm, 취소하면 제출 안 됨
+  // 게시글 삭제 확인: onsubmit 대신 data-confirm → XiperUI.confirm, 취소하면 제출 안 됨
   await go('http://127.0.0.1:8007/actions/post/23'); await sleep(500);
   const del = await evalJs(`(async () => {
      const form = document.querySelector('form[data-confirm]');
@@ -143,7 +143,7 @@ try {
   const en = await evalJs(`({ lang: document.documentElement.lang, nav: document.querySelector('.nav a').textContent,
      h1: document.querySelector('h1').textContent,
      headers: [...document.querySelectorAll('#postGrid .tabulator-col-title')].map(e=>e.textContent),
-     t: BoardUI.t('js.ok'), relative: document.querySelector('#postGrid .tabulator-cell[tabulator-field="updatedAt"]')?.textContent })`);
+     t: XiperUI.t('js.ok'), relative: document.querySelector('#postGrid .tabulator-cell[tabulator-field="updatedAt"]')?.textContent })`);
   check('영어: html lang·메뉴·그리드 제목(titleKey)·JS 문구·출력 변환', en.lang === 'en' && en.nav === 'Board' && en.h1 === 'Post grid'
      && en.headers.join() === 'No.,Title,Author,Views,Created,Last edited' && en.t === 'OK' && / ago|just now/.test(en.relative || ''), JSON.stringify(en));
   await go('http://127.0.0.1:8007/actions/post/new'); await sleep(500);
@@ -162,22 +162,22 @@ try {
   const t = await evalJs(`document.querySelector('[data-toast=error]').click(); document.querySelector('.ui-toast-error')?.getAttribute('role')`);
   check('toast error role=alert', t === 'alert', t);
 
-  const conf = await evalJs(`(async () => { const p = BoardUI.confirm('삭제?', {danger:true});
+  const conf = await evalJs(`(async () => { const p = XiperUI.confirm('삭제?', {danger:true});
      await new Promise(r=>setTimeout(r,100));
      const d = document.querySelector('dialog.ui-message'); const open = d.open; const focused = document.activeElement.textContent;
      d.querySelector('.btn.danger').click(); return { open, focused, result: await p, left: !!document.querySelector('dialog') }; })()`);
   check('confirm: 모달 열림·기본 포커스 취소·확인 true·닫힌 뒤 제거', conf.open && conf.focused === '취소' && conf.result === true && !conf.left, JSON.stringify(conf));
 
-  const esc = await evalJs(`(async () => { const p = BoardUI.confirm('x'); await new Promise(r=>setTimeout(r,100));
+  const esc = await evalJs(`(async () => { const p = XiperUI.confirm('x'); await new Promise(r=>setTimeout(r,100));
      document.querySelector('dialog').dispatchEvent(new Event('cancel')); document.querySelector('dialog').close(); return await p; })()`);
   check('confirm Esc → false', esc === false, esc);
 
-  const errA = await evalJs(`(async () => { await BoardUI.ajax('GET', BoardUI.url('/api/posts/99999999', 'post')).catch(()=>{});
+  const errA = await evalJs(`(async () => { await XiperUI.ajax('GET', XiperUI.url('/api/posts/99999999', 'post')).catch(()=>{});
      await new Promise(r=>setTimeout(r,100)); const d=document.querySelector('dialog.ui-message-error');
      const r={ text: d?.querySelector('.ui-message-text').textContent, trace: d?.querySelector('.ui-message-detail')?.textContent }; d?.close(); return r; })()`);
   check('ajax 오류 → 서버 메시지 + 추적 ID', /게시글을 찾을 수 없습니다/.test(errA.text || '') && /추적 ID: [0-9a-f]{12}/.test(errA.trace || ''), JSON.stringify(errA));
 
-  const pop = await evalJs(`(async () => { const h = BoardUI.popup({title:'게시글 선택', url:'/actions/sample-ui/popup/posts'});
+  const pop = await evalJs(`(async () => { const h = XiperUI.popup({title:'게시글 선택', url:'/actions/sample-ui/popup/posts'});
      await new Promise(r=>setTimeout(r,800));
      const body = h.element.querySelector('.ui-popup-body'); const rows = body.querySelectorAll('tbody tr').length;
      body.querySelector('input[name=keyword]').value = '게시글 2';
@@ -192,10 +192,10 @@ try {
      const back = document.getElementById('inlinePopup'); return { inDialog, backHidden: back.hidden, parentIsCard: back.parentElement.classList.contains('ui-card') }; })()`);
   check('화면 영역 팝업 → 닫으면 원위치', inl.inDialog && inl.backHidden && inl.parentIsCard, JSON.stringify(inl));
 
-  const ld = await evalJs(`(async () => { const p = BoardUI.ajax('GET','/actions/sample-ui/api/slow?ms=1000'); await new Promise(r=>setTimeout(r,500));
+  const ld = await evalJs(`(async () => { const p = XiperUI.ajax('GET','/actions/sample-ui/api/slow?ms=1000'); await new Promise(r=>setTimeout(r,500));
      const shown = document.querySelector('.ui-loader-overlay')?.classList.contains('ui-show'); await p;
      const hidden = !document.querySelector('.ui-loader-overlay').classList.contains('ui-show');
-     await BoardUI.ajax('GET','/actions/sample-ui/api/slow?ms=50'); return { shown, hidden }; })()`);
+     await XiperUI.ajax('GET','/actions/sample-ui/api/slow?ms=50'); return { shown, hidden }; })()`);
   check('로딩: 느린 요청 표시 → 끝나면 숨김', ld.shown && ld.hidden, JSON.stringify(ld));
 
   const pr = await evalJs(`(async () => { const el = document.getElementById('taskProgress'); const seen = new Set();
@@ -223,7 +223,7 @@ try {
   check('트리: 최상위·지연로딩·체크 연쇄·부분체크·선택·키보드',
     tr.top.join() === '메뉴,공통코드' && tr.kids.join() === '지역,서울,부산,대구,인천,광주,기타' && tr.allChecked
     && tr.parentState === 'mixed' && tr.ind && /부산/.test(tr.result) && tr.focused === 'CODE:REGION:BUSAN', JSON.stringify(tr));
-  // ---------------- BoardPage: 화면 스크립트 틀
+  // ---------------- XiperPage: 화면 스크립트 틀
   const bp = await evalJs(`(async () => {
      const ready = { page: document.body.dataset.pageReady, memo: document.querySelector('[data-page=memo-box]').dataset.pageReady };
      // 안쪽 정의(memo-box)의 .js-save → memo-box 액션만, 바깥 정의는 'memo-box:saved' 로 받음
@@ -243,7 +243,7 @@ try {
      const dt = new DataTransfer(); dt.items.add(new File(['a'], 'a.txt')); dt.items.add(new File(['bb'], 'b.txt'));
      fi.files = dt.files; fi.dispatchEvent(new Event('change', { bubbles: true }));
      const attach = document.getElementById('attachResult').textContent;
-     const page = await BoardPage.of(document.body);
+     const page = await XiperPage.of(document.body);
      const api = page.components.attach.files().length;
      const dt2 = new DataTransfer(); for (let i = 0; i < 4; i++) dt2.items.add(new File(['x'], i + '.txt'));
      fi.files = dt2.files; fi.dispatchEvent(new Event('change', { bubbles: true }));
@@ -251,10 +251,10 @@ try {
      const warn = !!document.querySelector('.ui-toast-warn');
      return { ready, count, memo, toasts1, toasts2, attach, api, over, warn, comps: Object.keys(page.components).sort() };
   })()`);
-  check('BoardPage: 시작·안쪽 정의 범위 분리·정의 간 이벤트', bp.ready.page === 'true' && bp.ready.memo === 'true' && bp.count === '3 / 20'
+  check('XiperPage: 시작·안쪽 정의 범위 분리·정의 간 이벤트', bp.ready.page === 'true' && bp.ready.memo === 'true' && bp.count === '3 / 20'
      && bp.memo === '메모: 메모A' && bp.toasts1.some(t => t.startsWith('memo-box → samples-ui')) && !bp.toasts1.includes('바깥 영역의 저장 버튼')
      && bp.toasts2.includes('바깥 영역의 저장 버튼'), JSON.stringify(bp));
-  check('BoardPage: 사용자 정의 컴포넌트(file-upload)·컴포넌트 이벤트·공개 기능', bp.attach === '첨부: 2개 (a.txt, b.txt)' && bp.api === 2
+  check('XiperPage: 사용자 정의 컴포넌트(file-upload)·컴포넌트 이벤트·공개 기능', bp.attach === '첨부: 2개 (a.txt, b.txt)' && bp.api === 2
      && bp.over === '첨부: 0개' && bp.warn && bp.comps.join() === 'attach,sample,task', JSON.stringify(bp));
 
   events.length = 0;
@@ -264,13 +264,13 @@ try {
      await new Promise(r => setTimeout(r, 2000));
      return { disabled, after: b.disabled }; })()`);
   const slowCalls = events.filter(e => e.includes('/actions/sample-ui/api/slow')).length;
-  check('BoardPage: 비동기 액션 중 버튼 잠금(중복 요청 없음)', lock.disabled && !lock.after && slowCalls === 1, JSON.stringify(lock) + ' calls=' + slowCalls);
+  check('XiperPage: 비동기 액션 중 버튼 잠금(중복 요청 없음)', lock.disabled && !lock.after && slowCalls === 1, JSON.stringify(lock) + ' calls=' + slowCalls);
 
   await go('http://127.0.0.1:8007/actions/post-grid'); await sleep(1500);
   const rowClick = await evalJs(`(async () => {
      document.querySelector('#postGrid .tabulator-row .tabulator-cell[tabulator-field="author"]').click();
      await new Promise(r => setTimeout(r, 200)); return document.getElementById('postGridStatus').textContent; })()`);
-  check('BoardPage: 그리드 컴포넌트 이벤트(rowClick @posts)', rowClick === '#23 샘플 게시글 23', rowClick);
+  check('XiperPage: 그리드 컴포넌트 이벤트(rowClick @posts)', rowClick === '#23 샘플 게시글 23', rowClick);
 
   // ---------------- CSP: 모든 화면을 열어 인라인 스크립트 차단(Refused …) 이 없는지
   // ---------------- 시스템 정보 (/actions/system-info): 관리자만, 값 가리기, 탭·검색

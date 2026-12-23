@@ -3,7 +3,7 @@
  * 자기 영역 안의 .js-save 만 받는다 (바깥에 같은 class 버튼이 있어도 무관).
  * 저장하면 this.emit('saved', 메모) → 바깥 정의가 'memo-box:saved' 로 받는다.
  */
-BoardPage.define('memo-box', {
+XiperPage.define('memo-box', {
     elements: { input: '.memo-input', count: '.memo-count' },
 
     events: {
@@ -18,7 +18,7 @@ BoardPage.define('memo-box', {
         save() {
             var memo = this.el.input.value.trim();
             if (!memo) {
-                return BoardUI.alert('메모를 입력하세요.', { type: 'warn' });
+                return XiperUI.alert('메모를 입력하세요.', { type: 'warn' });
             }
             this.emit('saved', memo);
             this.el.input.value = '';

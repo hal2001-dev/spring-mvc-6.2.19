@@ -1,7 +1,7 @@
 package com.example.xiper.common.task;
 
 /**
- * BoardUI.pollProgress 가 읽는 진행 상태.
+ * XiperUI.pollProgress 가 읽는 진행 상태.
  *
  * @param percent 0~100
  * @param status  RUNNING / DONE / FAILED

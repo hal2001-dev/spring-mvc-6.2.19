@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import java.util.List;
 
 /**
- * BoardUI.tree 가 그리는 노드. JSON 으로 그대로 내려 준다.
+ * XiperUI.tree 가 그리는 노드. JSON 으로 그대로 내려 준다.
  *
  * @param children null 이면 "아직 안 불러옴" → 펼칠 때 ?parentId={id} 로 요청 (지연 로딩).
  *                 빈 목록이면 하위 없음.

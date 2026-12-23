@@ -2,7 +2,7 @@
  * 배치 모니터링 (/batch) — <body data-page="batch-monitor" data-refresh-seconds="10">.
  * 자동 새로고침: 체크 상태는 브라우저(localStorage)에 기억, 타이머는 destroy 에서 해제.
  */
-BoardPage.define('batch-monitor', {
+XiperPage.define('batch-monitor', {
     elements: { autoRefresh: '#autoRefresh' },
 
     events: {

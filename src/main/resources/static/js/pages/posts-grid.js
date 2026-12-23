@@ -3,7 +3,7 @@
  * 그리드 자체(컬럼·정렬·페이징·수정)는 서버 grids/posts.xml + data-component="grid" 가 처리한다.
  * 이 파일은 화면 고유의 동작만: 행 선택 표시, 저장 후 상태 표시.
  */
-BoardPage.define('posts-grid', {
+XiperPage.define('posts-grid', {
     elements: { status: '#postGridStatus' },
 
     events: {

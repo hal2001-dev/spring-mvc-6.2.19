@@ -1,17 +1,17 @@
 /*
- * BoardUI — 공통 화면 컴포넌트 (의존 라이브러리 없음). fragments/common :: head 에서 모든 화면에 로드된다.
+ * XiperUI — 공통 화면 컴포넌트 (의존 라이브러리 없음). fragments/common :: head 에서 모든 화면에 로드된다.
  *
- *   BoardUI.toast('저장되었습니다.')                         잠깐 떴다 사라지는 알림
- *   BoardUI.alert('내용') / BoardUI.confirm('삭제할까요?')    메시지 창 (Promise)
- *   BoardUI.popup({ title, url | content, width })           레이어 팝업 (Promise 로 선택값 반환)
- *   BoardUI.ajax('GET', '/api/...')                          JSON 호출 + 로딩 표시 + 공통 오류 처리
- *   BoardUI.loader.show() / hide() / wrap(promise)           전체 화면 로딩
- *   BoardUI.progress(element)                                진행률 막대
- *   BoardUI.tree(element, { url | data, checkable })         트리
- *   BoardUI.t('js.saved')                                    다국어 문구 (서버 messages 의 js.* 키)
+ *   XiperUI.toast('저장되었습니다.')                         잠깐 떴다 사라지는 알림
+ *   XiperUI.alert('내용') / XiperUI.confirm('삭제할까요?')    메시지 창 (Promise)
+ *   XiperUI.popup({ title, url | content, width })           레이어 팝업 (Promise 로 선택값 반환)
+ *   XiperUI.ajax('GET', '/api/...')                          JSON 호출 + 로딩 표시 + 공통 오류 처리
+ *   XiperUI.loader.show() / hide() / wrap(promise)           전체 화면 로딩
+ *   XiperUI.progress(element)                                진행률 막대
+ *   XiperUI.tree(element, { url | data, checkable })         트리
+ *   XiperUI.t('js.saved')                                    다국어 문구 (서버 messages 의 js.* 키)
  *
  * 선언형 (CSP 때문에 onclick·onsubmit 인라인 대신):
- *   <form data-confirm="삭제할까요?">   제출 전 BoardUI.confirm
+ *   <form data-confirm="삭제할까요?">   제출 전 XiperUI.confirm
  *   <button data-history-back>          뒤로 가기
  *
  * 규칙
@@ -24,8 +24,8 @@
     var doc = global.document;
 
     // ------------------------------------------------------------------ 다국어
-    // fragments/common :: head 가 window.BOARD_MESSAGES = { 'js.ok': '확인', … } 를 먼저 내려 준다.
-    var MESSAGES = global.BOARD_MESSAGES || {};
+    // fragments/common :: head 가 window.XIPER_MESSAGES = { 'js.ok': '확인', … } 를 먼저 내려 준다.
+    var MESSAGES = global.XIPER_MESSAGES || {};
 
     /** 문구. 키가 없으면 fallback(또는 키). {0} {1} 은 args 로 치환. */
     function t(key, fallback) {
@@ -36,9 +36,9 @@
 
     /**
      * 주소 규칙: {contextRoot}/actions/{서비스ID}/... — 화면 JS 는 주소를 직접 쓰지 말고 이 함수로.
-     *   BoardUI.url('/api/tasks')            → /ctx/actions/{지금 화면의 서비스 ID}/api/tasks
-     *   BoardUI.url('/23', 'post')           → /ctx/actions/post/23   (다른 서비스 — 그 서비스 권한 필요)
-     *   BoardUI.contextUrl('/login')         → /ctx/login             (서비스가 아닌 주소)
+     *   XiperUI.url('/api/tasks')            → /ctx/actions/{지금 화면의 서비스 ID}/api/tasks
+     *   XiperUI.url('/23', 'post')           → /ctx/actions/post/23   (다른 서비스 — 그 서비스 권한 필요)
+     *   XiperUI.contextUrl('/login')         → /ctx/login             (서비스가 아닌 주소)
      * 서비스 ID·contextRoot 는 공통 head 의 <meta name="service-id">, <meta name="context-path">.
      */
     function meta(name) {
@@ -58,7 +58,7 @@
     function url(rest, otherServiceId) {
         var id = otherServiceId || serviceId();
         if (!id) {
-            throw new Error('BoardUI.url: 서비스 화면이 아닙니다 (/actions/{서비스ID}/… 에서만). 다른 서비스는 두 번째 인자로');
+            throw new Error('XiperUI.url: 서비스 화면이 아닙니다 (/actions/{서비스ID}/… 에서만). 다른 서비스는 두 번째 인자로');
         }
         return contextUrl('/actions/' + id + (rest || ''));
     }
@@ -145,7 +145,7 @@
         }
         dialog.addEventListener('close', function () {
             closed = true;
-            if (global.BoardPage) { global.BoardPage.unmount(dialog); }
+            if (global.XiperPage) { global.XiperPage.unmount(dialog); }
             dialog.remove();
             resolveFn(value);
         });
@@ -303,10 +303,10 @@
         var spin = loaderInto(body);
         return request('GET', url, undefined, { accept: 'text/html' })
             .then(function (html) {
-                if (global.BoardPage) { global.BoardPage.unmount(body); }   // 다시 불러오면 이전 내용 정리
+                if (global.XiperPage) { global.XiperPage.unmount(body); }   // 다시 불러오면 이전 내용 정리
                 body.innerHTML = html;      // 같은 사이트 서버 템플릿(th:text 로 escape 된 출력)만 들어온다
                 // 조각 안의 data-page / data-component 시작 (조각의 <script> 는 실행되지 않으므로 이 방식으로)
-                if (global.BoardPage) { global.BoardPage.mount(body); }
+                if (global.XiperPage) { global.XiperPage.mount(body); }
                 var first = body.querySelector('input, select, textarea, button, a[href]');
                 if (first) { first.focus(); }
             })
@@ -424,7 +424,7 @@
         if (options.errorAlert !== false) {
             p = p.catch(function (e) {
                 if (e.status !== 401) { errorAlert(e); }
-                e.alerted = true;          // BoardPage 가 같은 오류를 또 띄우지 않게
+                e.alerted = true;          // XiperPage 가 같은 오류를 또 띄우지 않게
                 throw e;
             });
         }
@@ -434,7 +434,7 @@
     // ------------------------------------------------------------------ Progress
     /**
      * 진행률 막대. element 안에 막대를 그린다.
-     *   var bar = BoardUI.progress(el);  bar.set(40, '2/5 처리');  bar.done();  bar.fail('실패');
+     *   var bar = XiperUI.progress(el);  bar.set(40, '2/5 처리');  bar.done();  bar.fail('실패');
      *   bar.indeterminate('준비 중…')     끝을 모를 때
      */
     function progress(element) {
@@ -765,7 +765,7 @@
         }
     });
 
-    global.BoardUI = {
+    global.XiperUI = {
         url: url,
         contextUrl: contextUrl,
         serviceId: serviceId,

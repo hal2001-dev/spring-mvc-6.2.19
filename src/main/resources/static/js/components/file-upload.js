@@ -6,7 +6,7 @@
  * 이벤트: change({count, names})   공개 기능: files(), clear()
  * 화면에서: events { 'change @attach': '액션' },  this.components.attach.files()
  */
-BoardPage.component('file-upload', {
+XiperPage.component('file-upload', {
     create: function (el, options, ctx) {
         var max = Number(options.max || 5);
         var input = el.querySelector('input[type=file]');
@@ -23,7 +23,7 @@ BoardPage.component('file-upload', {
 
         function onChange() {
             if (input.files.length > max) {
-                BoardUI.toast(ctx.t('js.file.tooMany', '파일은 {0}개까지 선택할 수 있습니다.', max), { type: 'warn' });
+                XiperUI.toast(ctx.t('js.file.tooMany', '파일은 {0}개까지 선택할 수 있습니다.', max), { type: 'warn' });
                 input.value = '';
             }
             render();

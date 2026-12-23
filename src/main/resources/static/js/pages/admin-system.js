@@ -2,7 +2,7 @@
  * 시스템 정보 (/admin/system) — templates/admin/system.html, <body data-page="admin-system">.
  * 탭 전환(주소 #해시 기억, ← → 키), 표 검색, "번역 누락만"·"파일 값이 아닌 것만" 필터.
  */
-BoardPage.define('admin-system', {
+XiperPage.define('admin-system', {
 
     elements: {
         onlyMissing: '#onlyMissing',

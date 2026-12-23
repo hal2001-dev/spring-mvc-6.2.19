@@ -1,5 +1,5 @@
 /*
- * BoardPage — 화면 스크립트 틀. 화면의 JS 를 "정의 · 생성 · 이벤트 · 액션" 으로 한 파일에 모은다.
+ * XiperPage — 화면 스크립트 틀. 화면의 JS 를 "정의 · 생성 · 이벤트 · 액션" 으로 한 파일에 모은다.
  * 사용법 전체: 위키 components/page-script.md
  *
  * ── 화면(또는 화면 일부) 정의 ─────────────────────────────────────────────
@@ -8,9 +8,9 @@
  *     <section data-page="address-search">…</section>              ← 화면 안의 다른 정의 (자기 영역만 담당)
  *   <script th:src="@{/js/pages/order-admin.js}"></script>
  *
- *   BoardPage.define('order-admin', {
+ *   XiperPage.define('order-admin', {
  *       elements: { total: '#total' },                       // 1. 정의: 이름 → 선택자 (this.el.total)
- *       create(page) { return { bar: BoardUI.progress(…) }; },// 2. 생성: 코드로 만드는 컴포넌트 (data-component 는 자동)
+ *       create(page) { return { bar: XiperUI.progress(…) }; },// 2. 생성: 코드로 만드는 컴포넌트 (data-component 는 자동)
  *       events: {                                             // 3. 이벤트 → 액션
  *           'click #btnSave': 'save',                         //    DOM 이벤트: '이벤트 선택자'
  *           'submit #search': 'search',                       //    submit 은 기본 동작(이동)을 자동으로 막음
@@ -25,7 +25,7 @@
  *   });
  *
  * ── 사용자 정의 컴포넌트 ─────────────────────────────────────────────────
- *   BoardPage.component('file-upload', {
+ *   XiperPage.component('file-upload', {
  *       create(el, options, ctx) {          // options = data-* (문자열), ctx.emit(이벤트, 값), ctx.t(키)
  *           …; return { files() {…} };      // 반환값 = 화면에서 쓰는 기능 (this.components.attach.files())
  *       },
@@ -39,14 +39,14 @@
  *
  * ── 규칙 ────────────────────────────────────────────────────────────────
  *   - 선택자·이벤트는 자기 영역(root) 안에서만 찾는다. 안쪽 data-page 영역은 그 정의 몫이라 제외된다.
- *   - 동적으로 넣은 HTML 은 BoardPage.mount(요소) / 없앨 때 BoardPage.unmount(요소). 레이어 팝업은 자동.
+ *   - 동적으로 넣은 HTML 은 XiperPage.mount(요소) / 없앨 때 XiperPage.unmount(요소). 레이어 팝업은 자동.
  *   - 이름 오타(없는 액션·컴포넌트 종류)는 시작할 때 바로 오류. 없는 요소는 경고.
  */
 (function (global) {
     'use strict';
 
     var doc = global.document;
-    var EVENT_PREFIX = 'boardpage:';          // 컴포넌트·정의 사이 이벤트의 DOM 이벤트 이름 앞부분
+    var EVENT_PREFIX = 'xiperpage:';          // 컴포넌트·정의 사이 이벤트의 DOM 이벤트 이름 앞부분
     var definitions = {};
     var componentTypes = {};
     var instances = new Map();                 // root 요소 → page
@@ -55,7 +55,7 @@
 
     function define(name, definition) {
         if (definitions[name]) {
-            throw new Error('BoardPage: 화면 정의 중복 ' + name);
+            throw new Error('XiperPage: 화면 정의 중복 ' + name);
         }
         definitions[name] = definition;
         if (doc.readyState !== 'loading') {
@@ -65,10 +65,10 @@
 
     function component(type, spec) {
         if (componentTypes[type]) {
-            throw new Error('BoardPage: 컴포넌트 종류 중복 ' + type);
+            throw new Error('XiperPage: 컴포넌트 종류 중복 ' + type);
         }
         if (!spec || typeof spec.create !== 'function') {
-            throw new Error('BoardPage: 컴포넌트 ' + type + ' 에 create(el, options, ctx) 필요');
+            throw new Error('XiperPage: 컴포넌트 ' + type + ' 에 create(el, options, ctx) 필요');
         }
         componentTypes[type] = spec;
     }
@@ -110,7 +110,7 @@
                 started = start(root, name, definitions[name]);
             } catch (e) {
                 // 정의 오류(없는 액션·컴포넌트 종류 등)는 개발자 실수 → 콘솔에 크게, 다른 정의는 계속 시작
-                if (global.console) { console.error('BoardPage[' + name + '] 시작 실패', e); }
+                if (global.console) { console.error('XiperPage[' + name + '] 시작 실패', e); }
                 started = Promise.reject(e);
             }
             started.catch(function () { /* 위에서 보고함 */ });
@@ -137,7 +137,7 @@
             $: function (selector) { return scoped(root, selector)[0] || null; },
             $$: function (selector) { return scoped(root, selector); },
             t: function () {
-                return global.BoardUI ? global.BoardUI.t.apply(null, arguments) : (arguments[1] || arguments[0]);
+                return global.XiperUI ? global.XiperUI.t.apply(null, arguments) : (arguments[1] || arguments[0]);
             },
             run: function (actionName) {
                 return invoke(actionName, null, Array.prototype.slice.call(arguments, 1));
@@ -159,22 +159,22 @@
         var actions = def.actions || {};
 
         function warn(message) {
-            if (global.console) { console.warn('BoardPage[' + name + ']: ' + message); }
+            if (global.console) { console.warn('XiperPage[' + name + ']: ' + message); }
         }
 
         function report(e) {
-            if (global.console) { console.error('BoardPage[' + name + ']', e); }
-            if (global.BoardUI && e && e.status !== 401 && !e.alerted) {
+            if (global.console) { console.error('XiperPage[' + name + ']', e); }
+            if (global.XiperUI && e && e.status !== 401 && !e.alerted) {
                 e.alerted = true;
-                global.BoardUI.errorAlert(e);
+                global.XiperUI.errorAlert(e);
             }
         }
 
-        /** 액션 실행: Promise 면 버튼 잠금, 실패하면 오류 창 (BoardUI.ajax 가 이미 띄웠으면 생략). */
+        /** 액션 실행: Promise 면 버튼 잠금, 실패하면 오류 창 (XiperUI.ajax 가 이미 띄웠으면 생략). */
         function invoke(actionName, lockTarget, args) {
             var fn = actions[actionName];
             if (typeof fn !== 'function') {
-                throw new Error('BoardPage[' + name + ']: 액션 없음 ' + actionName);
+                throw new Error('XiperPage[' + name + ']: 액션 없음 ' + actionName);
             }
             var lock = lockTarget && lockTarget.closest ? lockTarget.closest('button, input[type=submit]') : null;
             if (lock && lock.dataset.pageBusy === 'true') {
@@ -223,7 +223,7 @@
         Object.keys(def.events || {}).forEach(function (key) {
             var actionName = def.events[key];
             if (typeof actions[actionName] !== 'function') {
-                throw new Error('BoardPage[' + name + ']: 이벤트 "' + key + '" 의 액션 없음 ' + actionName);
+                throw new Error('XiperPage[' + name + ']: 이벤트 "' + key + '" 의 액션 없음 ' + actionName);
             }
             var space = key.indexOf(' ');
             var type = space < 0 ? key : key.slice(0, space);
@@ -264,14 +264,14 @@
             var spec = componentTypes[type];
             var cname = el.dataset.name || el.id;
             if (!spec) {
-                throw new Error('BoardPage[' + name + ']: 등록되지 않은 컴포넌트 종류 ' + type
-                    + ' (BoardPage.component 로 등록했는지, 스크립트를 불렀는지 확인)');
+                throw new Error('XiperPage[' + name + ']: 등록되지 않은 컴포넌트 종류 ' + type
+                    + ' (XiperPage.component 로 등록했는지, 스크립트를 불렀는지 확인)');
             }
             if (!cname) {
-                throw new Error('BoardPage[' + name + ']: data-component="' + type + '" 에 data-name 필요');
+                throw new Error('XiperPage[' + name + ']: data-component="' + type + '" 에 data-name 필요');
             }
             if (page.components[cname]) {
-                throw new Error('BoardPage[' + name + ']: 컴포넌트 이름 중복 ' + cname);
+                throw new Error('XiperPage[' + name + ']: 컴포넌트 이름 중복 ' + cname);
             }
             var ctx = {
                 name: cname,
@@ -294,7 +294,7 @@
             .then(function (made) {
                 var extra = made || {};
                 return Promise.all(Object.keys(extra).map(function (k) {
-                    if (page.components[k]) { throw new Error('BoardPage[' + name + ']: 컴포넌트 이름 중복 ' + k); }
+                    if (page.components[k]) { throw new Error('XiperPage[' + name + ']: 컴포넌트 이름 중복 ' + k); }
                     return Promise.resolve(extra[k]).then(function (v) { page.components[k] = v; });
                 }));
             })
@@ -334,10 +334,10 @@
      */
     component('grid', {
         create: function (el, o, ctx) {
-            if (!global.BoardGrid) {
+            if (!global.XiperGrid) {
                 throw new Error('grid 컴포넌트: /js/xiper-grid.js 와 Tabulator 를 먼저 불러야 합니다.');
             }
-            return global.BoardGrid.create(el, { onSaved: function (row) { ctx.emit('saved', row); } })
+            return global.XiperGrid.create(el, { onSaved: function (row) { ctx.emit('saved', row); } })
                 .then(function (table) {
                     table.on('rowClick', function (e, row) { ctx.emit('rowClick', row.getData()); });
                     table.on('dataLoaded', function () { ctx.emit('loaded'); });
@@ -353,7 +353,7 @@
      */
     component('tree', {
         create: function (el, o, ctx) {
-            var tree = global.BoardUI.tree(el, {
+            var tree = global.XiperUI.tree(el, {
                 url: o.url,
                 checkable: bool(o.checkable),
                 expandAll: bool(o.expandAll),
@@ -366,7 +366,7 @@
 
     /** progress: <div data-component="progress" data-name="bar"> — 공개 기능: set/indeterminate/done/fail */
     component('progress', {
-        create: function (el) { return global.BoardUI.progress(el); }
+        create: function (el) { return global.XiperUI.progress(el); }
     });
 
     // ===================================================================== 시작 시점
@@ -376,18 +376,18 @@
         // 스크립트를 안 불러서 시작 못 한 정의 알림
         Array.prototype.forEach.call(doc.querySelectorAll('[data-page]'), function (root) {
             if (!definitions[root.dataset.page] && global.console) {
-                console.warn('BoardPage: 정의 없음 "' + root.dataset.page + '" — /js/pages/' + root.dataset.page
+                console.warn('XiperPage: 정의 없음 "' + root.dataset.page + '" — /js/pages/' + root.dataset.page
                     + '.js 를 불렀는지 확인');
             }
         });
     });
 
-    global.BoardPage = {
+    global.XiperPage = {
         define: define,
         component: component,
         mount: mount,
         unmount: unmount,
-        /** 요소의 page 객체 Promise (테스트·디버깅용). BoardPage.of(document.body).then(p => p.components) */
+        /** 요소의 page 객체 Promise (테스트·디버깅용). XiperPage.of(document.body).then(p => p.components) */
         of: function (root) { return instances.get(root) || Promise.resolve(null); }
     };
 })(window);

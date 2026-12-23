@@ -65,7 +65,7 @@ public class SampleUiController {
         return "samples/ui";
     }
 
-    /** 레이어 팝업 내용 — 조각만 돌려준다 (BoardUI.popup({url}) 이 innerHTML 로 넣음). */
+    /** 레이어 팝업 내용 — 조각만 돌려준다 (XiperUI.popup({url}) 이 innerHTML 로 넣음). */
     @GetMapping("/popup/posts")
     public String postPicker(@RequestParam(defaultValue = "") String keyword,
                              @RequestParam(defaultValue = "1") int page, Model model) {

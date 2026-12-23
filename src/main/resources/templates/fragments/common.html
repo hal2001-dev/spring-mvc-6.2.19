@@ -3,27 +3,27 @@
 <!--
   공통 조각.
   - head(title): title 은 이미 번역된 문구를 넘긴다 → head(#{post.list.title})
-  - 화면 JS 문구(js.* 키)와 CSRF 토큰을 여기서 내려 준다 (BoardUI·그리드가 사용)
-  - 화면 JS 는 /js/pages/{화면}.js (BoardPage) 로만 쓴다. 인라인 스크립트는 아래 다국어 문구 하나뿐이며
+  - 화면 JS 문구(js.* 키)와 CSRF 토큰을 여기서 내려 준다 (XiperUI·그리드가 사용)
+  - 화면 JS 는 /js/pages/{화면}.js (XiperPage) 로만 쓴다. 인라인 스크립트는 아래 다국어 문구 하나뿐이며
     th:nonce="${cspNonce}" 가 있어야 실행된다 (CSP)
 -->
 <head th:fragment="head(title)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" th:content="${csrfToken}">
-    <!-- 주소 규칙 {contextRoot}/actions/{서비스ID}/… — JS 는 BoardUI.url() 로 주소를 만든다 -->
+    <!-- 주소 규칙 {contextRoot}/actions/{서비스ID}/… — JS 는 XiperUI.url() 로 주소를 만든다 -->
     <meta name="context-path" th:content="@{/}">
     <meta name="service-id" th:if="${serviceId != null}" th:content="${serviceId}">
     <title th:text="${title} + ' - ' + #{app.title.suffix}">게시판</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
-    <link rel="stylesheet" th:href="@{/css/board-ui.css}">
+    <link rel="stylesheet" th:href="@{/css/xiper-ui.css}">
     <!-- 화면 JS 다국어 문구: messages 의 js.* 키만 (javascript 인라인이 JSON 으로 escape) -->
     <script th:nonce="${cspNonce}" th:inline="javascript">
-        window.BOARD_MESSAGES = /*[[${@i18n.js()}]]*/ {};
+        window.XIPER_MESSAGES = /*[[${@i18n.js()}]]*/ {};
     </script>
     <!-- 공통 컴포넌트(toast·메시지·팝업·로딩·진행률·트리). 정의만 하므로 head 에서 바로 실행해도 된다 -->
     <script th:src="@{/js/xiper-ui.js}"></script>
-    <!-- 화면 스크립트 틀 (BoardPage.define / component). 화면별 스크립트는 각 템플릿 끝에서 /js/pages/{화면}.js -->
+    <!-- 화면 스크립트 틀 (XiperPage.define / component). 화면별 스크립트는 각 템플릿 끝에서 /js/pages/{화면}.js -->
     <script th:src="@{/js/xiper-page.js}"></script>
 </head>
 <body>

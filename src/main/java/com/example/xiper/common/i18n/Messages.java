@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
  * <pre>
  * Java:      messages.get("post.created")            messages.get("login.welcome", userId)
  * 템플릿:    #{post.created}                         #{login.welcome(${userId})}
- * JS:        BoardUI.t('js.saved')                   (head 에서 js.* 키만 내려줌 — {@link #js()})
+ * JS:        XiperUI.t('js.saved')                   (head 에서 js.* 키만 내려줌 — {@link #js()})
  * </pre>
  */
 @Component("i18n")
