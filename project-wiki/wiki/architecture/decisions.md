@@ -244,3 +244,4 @@ PostgreSQL 전용 문법(ILIKE, FILTER, DISTINCT ON, RETURNING)을 쓰지 않는
 ### 결과
 이전 ADR·log·changelog·이슈에 나오는 `com.example.board`, `BoardUI`, `board-ui.js` 등은 당시 이름이다.
 URL, DB 이름·계정(`board`), `BOARD_CONFIG_KEY`, `board.war`, Maven artifactId, 리소스 폴더 구조는 바꾸지 않았다.
+참조 규칙은 ArchUnit 테스트(`ArchitectureTest`)로 강제한다. import 정규식 검사는 전체 클래스 이름으로 쓴 참조를 놓쳐 쓰지 않는다 (실제로 `WebConfig` → `AdminInterceptor` 가 그렇게 숨어 있었다).

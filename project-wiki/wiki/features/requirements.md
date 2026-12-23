@@ -33,3 +33,4 @@
 | FR-22 | URL `contextroot/actions/{서비스ID}/…` 통일, 서비스 ID 로 권한 제어 (권한은 정의만, 화면 단위 서비스, API 는 서비스 아래 /api) | done | `common/service/*`, `common/service/*`, 모든 컨트롤러 `@ServiceId`, `XiperUI.url` | ServiceRuleTest 4, GridApiControllerTest, E2E 35 |
 | FR-23 | Oracle 12c 옵션 (기본 PostgreSQL, 소스만) | needs-review | `common/config/DbType`, `common/sql/GeneratedKey`, `db/oracle/*.sql`, `resources/mapper/*.xml`, pom 프로필 `oracle` | DbTypeTest 4, MapperXmlTest 5, PostgreSQL E2E 35. Oracle 실서버 미검증 |
 | FR-24 | 패키지 `xiper`(시스템) / 업무 / 계층, 화면 스크립트 `xiper-*`·`Xiper*` | done | `com.example.xiper.*` ([code-map](../architecture/code-map.md)), `static/js/xiper-*.js`, `static/css/xiper-ui.css` | mvn test 98, E2E 35 |
+| FR-25 | 패키지 참조 규칙을 테스트로 강제 | done | `src/test/.../ArchitectureTest`, `system/controller/SystemWebConfigurer` | ArchitectureTest 5, 위반 코드로 실패 확인 |

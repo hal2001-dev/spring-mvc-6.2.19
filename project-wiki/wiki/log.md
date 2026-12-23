@@ -5,6 +5,11 @@
 
 작업 기록 (최신이 위). 형식: 날짜 — 무엇을 / 왜 / 검증 / 관련 문서.
 
+## 2026-12-23 — 패키지 참조 규칙 테스트 (FR-25)
+- 요청: 업무 간 참조 규칙을 테스트로 강제
+- 발견: import 만 보고 "지켜짐" 이라 판단했으나 `WebConfig` 가 전체 클래스 이름으로 `system` 의 `AdminAccess`·`AdminInterceptor` 를 참조 (공통 → 업무, 순환). 예외를 두지 않고 `SystemWebConfigurer` 로 등록 이동
+- 검증: 복사본에 위반 코드를 넣어 규칙 5개가 각각 실패하는 것 확인. mvn test 103, E2E 35 PASS, 시스템 정보 접근 관리자 200 / 일반 403 / 미로그인 302
+
 ## 2026-12-23 — 패키지 업무별 재구성, 화면 스크립트 이름 변경 (FR-24)
 - 요청: `com.example.board` → `xiper`(시스템) / 업무 / controller·mapper·service, `board-*.js` → `xiper-*.js`, 전역 객체·CSS 도 변경, README·위키 반영
 - 방식: 업무 6개 + `common` (ADR-023). 리소스는 위치 유지, 안의 클래스 이름만 변경. log·changelog·issues·기존 ADR 은 기록이라 예전 이름 유지

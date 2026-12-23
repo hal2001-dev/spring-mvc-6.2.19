@@ -50,5 +50,5 @@
 - 탭 추가: 서비스 메서드 → 컨트롤러 model → `admin/system.html` 탭·패널 (`data-tab`/`data-panel`, 표는 `data-table` + 검색칸 `data-filter`) — 화면 스크립트 `pages/admin-system.js` 는 그대로 동작
 
 ## 구현 위치 / 테스트
-- `system/service/{AdminAccess,Masking,SystemInfoService}`, `system/controller/{AdminInterceptor,SystemInfoController}`, `templates/admin/system.html`, `static/js/pages/admin-system.js`
+- `system/service/{AdminAccess,Masking,SystemInfoService}`, `system/controller/{AdminInterceptor,SystemInfoController,SystemWebConfigurer}`, `templates/admin/system.html`, `static/js/pages/admin-system.js`
 - `system.service.SystemInfoTest` 4 (가리기, 접근 규칙, 설정 = 파일 키만·실제 값·출처·주석, 메시지 누락), `ConfigCryptoTest` (암호화 값 미복호화), E2E 3 (403·메뉴, 탭·가림·검색, 메시지 누락 0·키보드·DB·SQL)

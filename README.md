@@ -79,7 +79,7 @@ mvn jetty:run "-Dbatch.post-statistics.cron=*/15 * * * * *" "-Dbatch.external-sy
 ```
 
 ```sh
-mvn test                      # 단위·MockMvc 테스트 98개 (DB 불필요)
+mvn test                      # 단위·MockMvc 테스트 103개 (DB 불필요)
 mvn package                   # target/board.war
 ```
 
@@ -104,7 +104,7 @@ com.example.xiper                 시스템
     └── crypto, json, sql, task, tree, web
 ```
 
-패키지는 `com.example.xiper.{업무}.{계층}` 이다. `common` 은 업무 코드를 참조하지 않는다. 리소스(Mapper XML·템플릿)는 업무별로 나누지 않았다.
+패키지는 `com.example.xiper.{업무}.{계층}` 이다. `common` 은 업무 코드를 참조하지 않는다 (`ArchitectureTest` 가 검사). 리소스(Mapper XML·템플릿)는 업무별로 나누지 않았다.
 
 컨텍스트는 두 개로 나뉜다. Root 컨텍스트(`RootConfig`)는 Service·Mapper·배치·접속 로그를,
 Servlet 컨텍스트(`WebConfig`)는 Controller·ViewResolver·인터셉터·예외 리졸버를 담는다.
@@ -253,7 +253,7 @@ java -cp target/classes com.example.xiper.common.crypto.ConfigCrypto encrypt   #
 ## 테스트
 
 ```sh
-mvn test                                   # 98 tests (DB 불필요)
+mvn test                                   # 103 tests (DB 불필요)
 node e2e/ui-e2e.mjs "$PWD/e2e/profile"     # 브라우저 E2E 35항목 (서버·DB 실행 중, 헤드리스 Chrome)
 ```
 

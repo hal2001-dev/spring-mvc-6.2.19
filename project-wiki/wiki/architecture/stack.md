@@ -17,6 +17,7 @@ Spring Boot 없이 Spring Framework 6.2.19 를 Java Config 로 직접 구성. �
 | 커넥션 풀 | HikariCP | 6.3.3 | Java 11+ 라인 |
 | DB | PostgreSQL | 16 (Docker) | 요구사항 |
 | JDBC | postgresql | 42.7.15 | |
+| 테스트 | ArchUnit | 1.5.1 | 패키지 참조 규칙 검사 (ADR-023) |
 | DB (옵션) | Oracle 12c + ojdbc11 | 21.21.0.0 | Maven 프로필 `oracle`. 12c 를 지원하는 21c 드라이버 계열 (ADR-022) |
 | 검증 | Hibernate Validator + Expressly(EL) | 8.0.6 / 5.0.0 | Jakarta Validation 3.0 |
 | JSON | Jackson databind + jsr310 | 2.20.2 (BOM) | REST API, 오류 JSON |

@@ -27,11 +27,19 @@ com.example.xiper                 시스템
 ```
 
 ## 규칙
-- 업무 코드는 자기 업무와 `common` 만 참조한다. 다른 업무가 필요하면 그 업무의 `service` 를 부른다 (지금은 `sample` → `PostService` 한 곳).
-- `common` 은 업무 코드를 참조하지 않는다.
+`ArchitectureTest`(ArchUnit)가 `mvn test` 에서 검사한다. 업무 이름을 적지 않아 새 업무도 자동으로 대상이 된다.
+1. `common` 은 업무 코드를 참조하지 않는다.
+2. 다른 업무는 `service` 와 `domain` 만 참조한다 (지금은 `sample` → `PostService` 한 곳).
+3. 업무끼리 순환 참조하지 않는다.
+4. `controller` 는 `mapper` 를 직접 부르지 않는다.
+5. `service`·`mapper` 는 `controller` 를 참조하지 않는다.
+
+검사하지 못하는 것: 문자열로 연결된 참조(Mapper XML namespace, 그리드 XML provider, 빈 이름), SQL 의 다른 업무 테이블 조회.
+
+그 밖의 약속
+- 업무 전용 인터셉터는 `WebConfig` 가 아니라 그 업무의 `WebMvcConfigurer` 에서 `order(1)` 이상으로 등록한다 (예: `SystemWebConfigurer`).
 - 배치 작업은 데이터를 가진 업무의 `service` 에 둔다.
 - 패키지는 업무 단위, URL 의 서비스 ID 는 화면 단위다 (`post` 업무에 서비스 ID `post`, `post-grid`).
-- 위 의존 규칙을 검사하는 테스트는 아직 없다.
 
 ## Java
 
@@ -51,7 +59,7 @@ com.example.xiper                 시스템
 | `batch/domain` | `BatchExecution`, `BatchFormats`, `BatchJobSummary`, `BatchStatus` |  |
 | `batch/mapper` | `BatchExecutionMapper` |  |
 | `batch/service` | `BatchExecutionRecorder`, `BatchHistoryCleanupJob`, `BatchMonitorAspect`, `BatchMonitorService`, `ExternalSyncDemoJob` | @BatchJob 감싸기(@Aspect), 이력 기록, 정리·데모 배치 |
-| `system/controller` | `AdminInterceptor`, `SystemInfoController` | 화면, 관리자 검사 |
+| `system/controller` | `AdminInterceptor`, `SystemInfoController`, `SystemWebConfigurer` | 화면, 관리자 검사와 등록 |
 | `system/service` | `AdminAccess`, `Masking`, `SystemInfoService` | 조회 항목, 접근 규칙, 값 가리기 ([system-info.md](../components/system-info.md)) |
 | `login/controller` | `LoginController` |  |
 | `sample/controller` | `SampleFormController`, `SampleUiController` | 폼·UI 견본 |

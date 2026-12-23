@@ -64,9 +64,6 @@ public class WebConfig implements WebMvcConfigurer {
     @Value("${error.include-detail:false}")
     private boolean includeErrorDetail;
 
-    @org.springframework.beans.factory.annotation.Autowired
-    private com.example.xiper.system.service.AdminAccess adminAccess;
-
     /** 서비스 권한 판단 (Root 빈 — 기본은 LoggedInServiceAuthorizer, 실제 구현으로 교체). */
     @org.springframework.beans.factory.annotation.Autowired
     private com.example.xiper.common.service.ServiceAuthorizer serviceAuthorizer;
@@ -135,9 +132,7 @@ public class WebConfig implements WebMvcConfigurer {
         // 서비스: /actions/{서비스ID}/** — 서비스 ID 확인(없으면 404) + 권한(ServiceAuthorizer, 없으면 403)
         registry.addInterceptor(new com.example.xiper.common.service.ServiceInterceptor(serviceRegistry(), serviceAuthorizer))
                 .addPathPatterns("/actions/**");
-        // 시스템 정보: 서비스 권한과 별도로 관리자만 (실제 권한을 ServiceAuthorizer 로 구현하면 합쳐도 된다)
-        registry.addInterceptor(new com.example.xiper.system.controller.AdminInterceptor(adminAccess))
-                .addPathPatterns("/actions/system-info", "/actions/system-info/**");
+        // 업무 전용 인터셉터는 여기 적지 않는다 — 그 업무의 WebMvcConfigurer 가 order(1 이상)로 등록 (예: SystemWebConfigurer)
     }
 
     /** th:action form 에 hidden _csrf 자동 추가. 빈 이름 고정 ("requestDataValueProcessor"). */

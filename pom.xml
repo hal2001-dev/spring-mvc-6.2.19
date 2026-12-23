@@ -31,6 +31,7 @@
         <junit.version>5.14.5</junit.version>
         <mockito.version>5.25.0</mockito.version>
         <assertj.version>3.27.7</assertj.version>
+        <archunit.version>1.5.1</archunit.version>
         <jackson.version>2.20.2</jackson.version>
         <aspectj.version>1.9.27</aspectj.version>
         <jetty.version>12.0.42</jetty.version>
@@ -181,6 +182,13 @@
             <groupId>org.assertj</groupId>
             <artifactId>assertj-core</artifactId>
             <version>${assertj.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <!-- 패키지 참조 규칙 검사 (ArchitectureTest) -->
+        <dependency>
+            <groupId>com.tngtech.archunit</groupId>
+            <artifactId>archunit-junit5</artifactId>
+            <version>${archunit.version}</version>
             <scope>test</scope>
         </dependency>
     </dependencies>

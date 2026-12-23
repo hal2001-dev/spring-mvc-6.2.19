@@ -5,7 +5,7 @@
 **관련 페이지**: [../features/requirements.md](../features/requirements.md)
 
 ## 요약
-`mvn test` — **98 tests, DB 불필요** (MockMvc standalone + Mockito). DB·렌더링·실제 흐름은 실서버에서 curl·psql 로 확인 (`raw/research/2026-12-22-verification.md`).
+`mvn test` — **103 tests, DB 불필요** (MockMvc standalone + Mockito). DB·렌더링·실제 흐름은 실서버에서 curl·psql 로 확인 (`raw/research/2026-12-22-verification.md`).
 
 | 테스트 클래스 | 수 | 대상 |
 |---|---|---|
@@ -24,6 +24,7 @@
 | `common.task.TaskProgressRegistryTest` | 2 | 진행·완료·실패, 다른 사용자 차단 |
 | `common.security.SecurityTest` | 6 | CSRF 토큰 없음 403·헤더/파라미터·다른 세션 토큰, 보안 헤더·nonce, 정적 파일 캐시, JSON escape, GET form 토큰 제외 |
 | `common.service.ServiceRuleTest` | 4 | 주소 → 서비스 ID·API 여부, 규칙 준수 → 서비스 목록, 위반 4종 → 기동 실패 메시지, 인터셉터 404·403·요청 속성·권한 재료 |
+| `ArchitectureTest` | 5 | 패키지 참조 규칙 (ArchUnit) — [code-map](../architecture/code-map.md) |
 | `common.config.DbTypeTest` | 4 | db.url → DB 종류, Oracle null 바인딩, Oracle 스크립트 문장 분리, 두 스키마의 컬럼 일치 |
 | `common.config.MapperXmlTest` | 5 | Mapper XML 파싱, 인터페이스 메서드 ↔ SQL id 전부, 동적 SQL(그리드 ORDER BY·검색 조건·enum), LIKE 이스케이프 |
 | `system.service.SystemInfoTest` | 4 | 값 가리기, 관리자 접근(403/404), 설정 = 파일 키만·실제 값·출처·주석, 메시지 번역 누락 |
