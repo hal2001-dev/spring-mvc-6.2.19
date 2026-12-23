@@ -22,9 +22,9 @@
         window.BOARD_MESSAGES = /*[[${@i18n.js()}]]*/ {};
     </script>
     <!-- 공통 컴포넌트(toast·메시지·팝업·로딩·진행률·트리). 정의만 하므로 head 에서 바로 실행해도 된다 -->
-    <script th:src="@{/js/board-ui.js}"></script>
+    <script th:src="@{/js/xiper-ui.js}"></script>
     <!-- 화면 스크립트 틀 (BoardPage.define / component). 화면별 스크립트는 각 템플릿 끝에서 /js/pages/{화면}.js -->
-    <script th:src="@{/js/board-page.js}"></script>
+    <script th:src="@{/js/xiper-page.js}"></script>
 </head>
 <body>
 <header th:fragment="header" class="site-header">

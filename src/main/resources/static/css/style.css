@@ -111,7 +111,7 @@ fieldset.form-group { border: 0; padding: 0; }
 .form-global-errors p { margin: 0; }
 
 /* ------------------------------------------------------------------
- * 그리드 (Tabulator + board-grid.js)
+ * 그리드 (Tabulator + xiper-grid.js)
  * ------------------------------------------------------------------ */
 .grid-search { margin: 12px 0; }
 .board-grid { font-size: 14px; border: 1px solid #d0d7de; }

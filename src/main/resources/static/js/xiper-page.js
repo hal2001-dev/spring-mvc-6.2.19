@@ -335,7 +335,7 @@
     component('grid', {
         create: function (el, o, ctx) {
             if (!global.BoardGrid) {
-                throw new Error('grid 컴포넌트: /js/board-grid.js 와 Tabulator 를 먼저 불러야 합니다.');
+                throw new Error('grid 컴포넌트: /js/xiper-grid.js 와 Tabulator 를 먼저 불러야 합니다.');
             }
             return global.BoardGrid.create(el, { onSaved: function (row) { ctx.emit('saved', row); } })
                 .then(function (table) {

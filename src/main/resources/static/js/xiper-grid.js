@@ -38,7 +38,7 @@
     /** 서버 JSON 호출 — BoardUI.request (CSRF 헤더·401 → 로그인·오류 응답 해석) 를 쓴다. */
     function request(method, url, body) {
         if (!global.BoardUI) {
-            return Promise.reject(new Error('board-ui.js 가 먼저 로드되어야 합니다.'));
+            return Promise.reject(new Error('xiper-ui.js 가 먼저 로드되어야 합니다.'));
         }
         return global.BoardUI.request(method, url, body);
     }
